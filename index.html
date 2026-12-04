@@ -12,48 +12,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <!-- Three.js for Real-Time 3D Roblox-Style Virtual Office -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- Firebase SDK for Permanent Cloud Persistence across Refreshes -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    window._orcaCloudReady = false;
-    (async () => {
-      try {
-        if (typeof __firebase_config === 'undefined') return;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'orca-virtual-office';
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        const user = auth.currentUser;
-        if (!user) return;
-
-        const stateDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'orca_office', 'main_state');
-        window._orcaCloudDocRef = stateDocRef;
-        window._orcaSetDoc = setDoc;
-        window._orcaCloudReady = true;
-
-        onSnapshot(stateDocRef, (snap) => {
-          if (snap.exists() && typeof window.applyCloudSnapshot === 'function') {
-            window.applyCloudSnapshot(snap.data());
-          }
-        }, (err) => {
-          console.warn('Cloud sync listener:', err);
-        });
-      } catch (e) {
-        console.warn('Cloud init fallback:', e);
-      }
-    })();
-  </script>
 
   <script>
     tailwind.config = {
@@ -139,19 +97,6 @@
       overflow: hidden;
     }
 
-    .station-hotspot {
-      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-      cursor: pointer;
-    }
-    .station-hotspot:hover {
-      transform: translate(-50%, -50%) scale(1.12);
-      z-index: 40 !important;
-    }
-    .station-hotspot.selected {
-      transform: translate(-50%, -50%) scale(1.14);
-      z-index: 45 !important;
-    }
-
     .roster-hotspot {
       transition: all 0.2s ease;
       cursor: pointer;
@@ -164,46 +109,6 @@
       background: rgba(251, 191, 36, 0.22);
       border-color: #fbbf24;
       box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
-    }
-
-    .glow-gold {
-      box-shadow: 0 0 22px rgba(251, 191, 36, 0.65), 0 0 8px rgba(251, 191, 36, 0.9);
-      border-color: #fbbf24 !important;
-    }
-
-    .glow-blue {
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
-    }
-
-    @keyframes pingRing {
-      0% { transform: scale(0.95); opacity: 0.95; }
-      70% { transform: scale(1.85); opacity: 0; }
-      100% { transform: scale(1.85); opacity: 0; }
-    }
-    .status-ping {
-      animation: pingRing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-    }
-
-    /* Live AI Movement & Typing Animations */
-    @keyframes agentBobbing {
-      0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
-      50% { transform: translate(-50%, -50%) translateY(-4px); }
-    }
-    .agent-working-anim {
-      animation: agentBobbing 1.4s ease-in-out infinite;
-    }
-
-    .agent-walking {
-      transition: left 2.4s cubic-bezier(0.22, 1, 0.36, 1), top 2.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
-    }
-
-    .calibration-draggable {
-      cursor: grab !important;
-      outline: 2px dashed #fbbf24;
-      outline-offset: 4px;
-    }
-    .calibration-draggable:active {
-      cursor: grabbing !important;
     }
   </style>
 </head>
@@ -286,8 +191,8 @@
 
         <!-- Real-time WIB Clock -->
         <div class="text-right leading-tight">
-          <div id="liveDate" class="text-[11px] text-slate-400 font-medium">Kamis, 3 Des 2026</div>
-          <div id="liveClock" class="text-sm sm:text-base font-bold text-white tracking-tight font-display">21:50 WIB</div>
+          <div id="liveDate" class="text-[11px] text-slate-400 font-medium">Jumat, 4 Des 2026</div>
+          <div id="liveClock" class="text-sm sm:text-base font-bold text-white tracking-tight font-display">11:12 WIB</div>
         </div>
 
         <!-- Notification Bell -->
@@ -318,14 +223,14 @@
   <main class="flex-1 flex flex-col relative">
 
     <!-- ===================================================================
-         VIEW 1: KANTOR VIRTUAL (ISOMETRIC 2.5D WORKSPACE + RIGHT SIDEBAR + BOTTOM ROSTER)
+         VIEW 1: KANTOR VIRTUAL (3D ROBLOX WORKSPACE + RIGHT SIDEBAR + BOTTOM ROSTER)
          =================================================================== -->
     <section id="view-office" class="tab-view flex-1 flex flex-col justify-between">
       
       <!-- Middle Workspace Area (Map + Floating Right Profile Drawer) -->
       <div class="relative flex-1 flex flex-col lg:flex-row min-h-[540px] lg:min-h-[600px]">
         
-        <!-- ISOMETRIC OFFICE STAGE -->
+        <!-- 3D OFFICE STAGE -->
         <div class="office-viewport flex-1 relative flex items-center justify-center p-2 sm:p-4 overflow-auto">
           
           <!-- Ambient Top-Left Controls / Legend Overlay -->
@@ -405,7 +310,7 @@
             <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700/70">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <h2 id="drawerHeaderTitle" class="font-display font-bold text-base sm:text-lg text-white">IT & Content</h2>
+                <h2 id="drawerHeaderTitle" class="font-display font-bold text-base sm:text-lg text-white">Direktur Utama</h2>
               </div>
               <button onclick="toggleDrawerCollapse()" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors" title="Tutup / Perkecil Panel">
                 <i class="fa-solid fa-xmark"></i>
@@ -415,14 +320,14 @@
             <!-- Agent Avatar & Identity Card -->
             <div class="flex items-center gap-4 mb-5 bg-navy-950/60 p-3.5 rounded-2xl border border-slate-700/60">
               <div id="drawerAvatarBox" class="relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-amber-400/80 shadow-lg shadow-amber-500/20 flex-shrink-0 bg-slate-800 flex items-center justify-center">
-                <!-- Inline SVG Anime/Corporate Avatar injected by JS -->
+                <!-- Inline SVG Avatar injected by JS -->
               </div>
               <div class="min-w-0 flex-1">
-                <h3 id="drawerAgentName" class="font-display font-bold text-base text-white truncate">IT & Content</h3>
-                <p id="drawerAgentGender" class="text-xs text-slate-400 mb-2">(Perempuan)</p>
+                <h3 id="drawerAgentName" class="font-display font-bold text-base text-white truncate">Direktur Utama</h3>
+                <p id="drawerAgentGender" class="text-xs text-slate-400 mb-2">(Laki-laki)</p>
                 <div id="drawerStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span>Bekerja</span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span>Siap</span>
                 </div>
               </div>
             </div>
@@ -433,14 +338,14 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
                   <i class="fa-solid fa-clipboard-list"></i> Tugas Saat Ini
                 </span>
-                <span id="drawerAgentRoleTag" class="text-[11px] text-slate-400 font-medium">AI Specialist</span>
+                <span id="drawerAgentRoleTag" class="text-[11px] text-slate-400 font-medium">Chief Executive Officer</span>
               </div>
 
               <!-- Task Title Box -->
               <div class="bg-navy-950/75 rounded-xl p-3 mb-3.5 border border-slate-800 flex items-start gap-2.5">
                 <i class="fa-regular fa-file-lines text-amber-400 mt-0.5"></i>
                 <p id="drawerTaskTitle" class="text-xs sm:text-sm font-medium text-slate-100 leading-relaxed">
-                  Membuat konten video promo GMR3 (30 detik)
+                  Monitoring KPI Harian & Persetujuan Strategis PT Modern Jayaland
                 </p>
               </div>
 
@@ -448,10 +353,10 @@
               <div class="mb-4">
                 <div class="flex items-center justify-between text-xs mb-1.5">
                   <span class="text-slate-400">Progres Pengerjaan</span>
-                  <span id="drawerProgressText" class="font-bold text-emerald-400">72%</span>
+                  <span id="drawerProgressText" class="font-bold text-emerald-400">100%</span>
                 </div>
                 <div class="w-full h-2.5 bg-navy-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
-                  <div id="drawerProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-400 transition-all duration-500" style="width: 72%"></div>
+                  <div id="drawerProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-400 transition-all duration-500" style="width: 100%"></div>
                 </div>
               </div>
 
@@ -461,14 +366,14 @@
                   <span class="text-slate-400 flex items-center gap-2">
                     <i class="fa-regular fa-clock text-slate-500 w-3.5"></i> Waktu Mulai
                   </span>
-                  <span id="drawerStartTime" class="font-semibold text-slate-200">09:05 WIB</span>
+                  <span id="drawerStartTime" class="font-semibold text-slate-200">08:30 WIB</span>
                 </div>
 
                 <div class="flex items-center justify-between">
                   <span class="text-slate-400 flex items-center gap-2">
                     <i class="fa-solid fa-hourglass-half text-slate-500 w-3.5"></i> Estimasi Selesai
                   </span>
-                  <span id="drawerEstTime" class="font-semibold text-slate-200">±09:40 WIB</span>
+                  <span id="drawerEstTime" class="font-semibold text-slate-200">Aktif</span>
                 </div>
 
                 <div class="flex items-center justify-between">
@@ -534,7 +439,7 @@
                 <i class="fa-solid fa-clipboard-check text-amber-400 text-xs"></i>
                 <h3 class="text-xs sm:text-sm font-bold text-white">Ringkasan Tugas Hari Ini</h3>
               </div>
-              <span id="summaryTotalText" class="text-xs font-semibold text-slate-300">Total: 6 Tugas</span>
+              <span id="summaryTotalText" class="text-xs font-semibold text-slate-300">Total: 7 Tugas</span>
             </div>
 
             <div class="grid grid-cols-3 gap-2 mb-2">
@@ -738,10 +643,10 @@
     <section id="view-settings" class="tab-view hidden flex-1 p-4 lg:p-6 max-w-[960px] w-full mx-auto space-y-6">
       <div>
         <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Pengaturan Sistem & Integrasi AI ORCA</h2>
-        <p class="text-xs sm:text-sm text-slate-400">Hubungkan otak Gemini AI, Webhook otomasi (n8n/Make), dan atur simulasi gerakan karyawan virtual.</p>
+        <p class="text-xs sm:text-sm text-slate-400">Hubungkan otak AI, WhatsApp Gateway, Google Sheets Auto-Sync, dan unduh file siap pakai.</p>
       </div>
 
-      <!-- Card 1: Koneksi Otak AI (Gemini API & Webhook) -->
+      <!-- Card 1: Koneksi Otak AI (Groq / Gemini / OpenAI & WhatsApp) -->
       <div class="glass-panel rounded-2xl p-6 space-y-5 border border-sky-500/30">
         <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
           <div class="flex items-center gap-2.5">
@@ -749,7 +654,7 @@
               <i class="fa-solid fa-brain"></i>
             </div>
             <div>
-              <h3 class="font-bold text-base text-white">Integrasi Gemini AI & Otomasi Webhook</h3>
+              <h3 class="font-bold text-base text-white">Integrasi AI & Koordinasi WhatsApp</h3>
               <p class="text-xs text-slate-400">Menghubungkan 15 agen virtual agar mampu menjawab instruksi & mengeksekusi tugas nyata.</p>
             </div>
           </div>
@@ -763,15 +668,15 @@
             <div>
               <label class="block text-slate-200 font-semibold mb-1.5">Pilih Provider Otak AI</label>
               <select id="aiProviderSelect" onchange="onAIProviderChange(this.value)" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400">
-                <option value="gemini">Google Gemini (gemini-3-flash-preview)</option>
                 <option value="groq">Groq Cloud Super Cepat (llama-3.3-70b-versatile)</option>
+                <option value="gemini">Google Gemini (gemini-3-flash-preview)</option>
                 <option value="openai">OpenAI / Codex (gpt-4o-mini)</option>
                 <option value="custom">Custom OpenAI-Compatible (OpenRouter / DeepSeek / Ollama)</option>
               </select>
             </div>
             <div>
               <label class="block text-slate-200 font-semibold mb-1.5">Nama Model AI</label>
-              <input type="text" id="aiModelNameInput" value="gemini-3-flash-preview" placeholder="Contoh: llama-3.3-70b-versatile" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400" />
+              <input type="text" id="aiModelNameInput" value="llama-3.3-70b-versatile" placeholder="Contoh: llama-3.3-70b-versatile" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400" />
             </div>
           </div>
 
@@ -788,7 +693,6 @@
                 Simpan Koneksi
               </button>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1">Catatan: Langganan <strong>ChatGPT Plus/Pro</strong> menggunakan kuota web berbeda dari <strong>OpenAI API Key (sk-...)</strong>. Jika ingin yang super cepat dan gratis kuota hariannya, pilih <strong>Groq Cloud</strong> (<code>gsk_...</code>).</p>
           </div>
 
           <!-- WhatsApp Gateway Integration Block -->
@@ -814,31 +718,26 @@
             <div>
               <label class="block text-slate-300 text-xs font-semibold mb-1">Endpoint URL Gateway (Default: Fonnte API)</label>
               <input type="url" id="waGatewayUrlInput" oninput="saveAIConfig(true)" value="https://api.fonnte.com/send" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
-              <p class="text-[11px] text-slate-400 mt-1">Jika Token diisi, pesan terkirim otomatis di latar belakang tanpa membuka tab baru. Jika kosong, sistem otomatis membuka WhatsApp Web/App dengan draf pesan siap kirim.</p>
             </div>
 
-            <!-- Auto-Sync Webhook Receiver (Incoming WA -> Auto Schedule & Task) -->
+            <!-- Auto-Sync Webhook Receiver (Incoming WA -> Auto Schedule & Task + Google Sheets DB) -->
             <div class="pt-3 border-t border-slate-700/60 space-y-2.5">
               <div class="flex items-center justify-between">
                 <label class="text-teal-300 font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-satellite-dish"></i> Auto-Sync Chat WA Masuk & Penjadwalan Otomatis
+                  <i class="fa-solid fa-satellite-dish"></i> URL Google Apps Script (Database & Auto-Sync WA)
                 </label>
-                <span id="waAutoSyncStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-600">Standby</span>
+                <span id="waAutoSyncStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Terhubung</span>
               </div>
-              <p class="text-[11px] text-slate-400">Masukkan URL Webhook JSON (dari n8n / Make.com / Google Apps Script) yang menampung chat WA masuk. Sistem otomatis membaca pesan baru setiap 15 detik, merangkumnya, dan <strong>membuat jadwal rapat/tugas otomatis</strong> di Virtual Office.</p>
               <div class="flex flex-col sm:flex-row gap-2">
-                <input type="url" id="waIncomingWebhookInput" oninput="saveAIConfig(true)" placeholder="https://n8n.domain-anda.com/webhook/orca-wa-inbox" class="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
+                <input type="url" id="waIncomingWebhookInput" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
                 <button type="button" onclick="saveAIConfig(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
                   <i class="fa-solid fa-floppy-disk"></i> Simpan WA & Sync
                 </button>
                 <button type="button" onclick="syncIncomingWAWebhook(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs whitespace-nowrap">
-                  <i class="fa-solid fa-rotate"></i> Tarik Pesan Sekarang
+                  <i class="fa-solid fa-rotate"></i> Tarik Pesan
                 </button>
                 <button type="button" onclick="simulateIncomingWAWebhook()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-xs whitespace-nowrap">
-                  <i class="fa-solid fa-bolt"></i> Simulasi WA Masuk
-                </button>
-                <button type="button" onclick="simulateAutoRoutingAndACCFromWA()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs whitespace-nowrap">
-                  <i class="fa-solid fa-check-double"></i> Simulasi ACC via WA
+                  <i class="fa-solid fa-bolt"></i> Simulasi WA
                 </button>
               </div>
             </div>
@@ -846,12 +745,12 @@
         </div>
       </div>
 
-      <!-- Card 2: Simulasi Pergerakan & Kantor -->
+      <!-- Card 2: Simulasi Pergerakan & Unduh HTML -->
       <div class="glass-panel rounded-2xl p-6 space-y-5">
         <div class="flex items-center justify-between pb-4 border-b border-slate-700/70">
           <div>
             <h4 class="font-bold text-sm text-white">Simulasi Pergerakan & Progres Tugas Otomatis</h4>
-            <p class="text-xs text-slate-400">Karyawan AI akan bergerak dinamis (bekerja, koordinasi antar meja, ke ruang meeting) & memperbarui progres tugas.</p>
+            <p class="text-xs text-slate-400">Karyawan AI akan bergerak dinamis di ruang 3D & memperbarui progres tugas.</p>
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
             <input type="checkbox" id="autoSimToggle" checked class="sr-only peer" onchange="toggleAutoSimulation(this.checked)">
@@ -859,21 +758,11 @@
           </label>
         </div>
 
-        <div class="flex items-center justify-between pb-4 border-b border-slate-700/70">
-          <div>
-            <h4 class="font-bold text-sm text-white">Kalibrasi Posisi Titik Divisi di Peta Kantor</h4>
-            <p class="text-xs text-slate-400">Sesuaikan koordinat titik masing-masing divisi agar tepat di atas meja kerja pada gambar kantor Anda.</p>
-          </div>
-          <button onclick="switchTab('office'); toggleCalibrationMode()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition-colors">
-            Atur Posisi Titik
-          </button>
-        </div>
-
-        <!-- Unduh Aplikasi Jadi (.HTML) - Terpusat di Pengaturan -->
+        <!-- Unduh Aplikasi Jadi (.HTML) -->
         <div class="bg-gradient-to-r from-indigo-950/80 to-slate-900/80 p-4 rounded-xl border border-indigo-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <div class="font-bold text-white text-xs sm:text-sm">Unduh Aplikasi Jadi (.HTML)</div>
-            <p class="text-[11px] text-slate-300 mt-0.5">Simpan 1 file utuh lengkap dengan konfigurasi AI, Nomor WA &amp; Auto-Sync Anda.</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">Simpan 1 file utuh lengkap dengan konfigurasi AI, Nomor WA &amp; Google Apps Script Anda.</p>
           </div>
           <button type="button" onclick="exportStandaloneHTML()" class="px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs whitespace-nowrap shadow-lg flex items-center gap-2">
             <i class="fa-solid fa-download"></i> Unduh Sekarang
@@ -899,12 +788,11 @@
        ===================================================================== -->
   <div id="chatModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="glass-panel w-full max-w-lg rounded-2xl border border-slate-600/80 shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
-      <!-- Chat Header -->
       <div class="p-4 bg-navy-950/90 border-b border-slate-700/80 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div id="chatModalAvatar" class="w-11 h-11 rounded-xl border border-amber-400/70 overflow-hidden bg-slate-800 flex items-center justify-center"></div>
           <div>
-            <h3 id="chatModalTitle" class="font-bold text-sm sm:text-base text-white">Chat dengan IT & Content</h3>
+            <h3 id="chatModalTitle" class="font-bold text-sm sm:text-base text-white">Chat dengan Direktur Utama</h3>
             <p id="chatModalSubtitle" class="text-xs text-emerald-400 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Online • Siap Menerima Arahan Direksi
             </p>
@@ -915,12 +803,8 @@
         </button>
       </div>
 
-      <!-- Chat Messages Area -->
-      <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3 bg-navy-900/60 min-h-[280px]">
-        <!-- Messages injected here -->
-      </div>
+      <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3 bg-navy-900/60 min-h-[280px]"></div>
 
-      <!-- Quick Prompt Chips -->
       <div class="px-4 py-2 bg-navy-950/70 border-t border-slate-800 flex gap-2 overflow-x-auto">
         <button onclick="sendQuickChat('Bagaimana progres tugas saat ini?')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 whitespace-nowrap border border-slate-700">
           Cek progres tugas
@@ -933,7 +817,6 @@
         </button>
       </div>
 
-      <!-- Chat Input Form -->
       <form onsubmit="handleChatSubmit(event)" class="p-3 bg-navy-950 border-t border-slate-700/80 flex items-center gap-2">
         <input id="chatInputField" type="text" placeholder="Ketik instruksi atau pertanyaan untuk AI..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400" required />
         <button type="button" onclick="forwardLastChatToWA()" class="px-3 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 font-bold text-sm transition-colors" title="Teruskan hasil chat terakhir ke WhatsApp">
@@ -960,9 +843,7 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div id="detailModalBody" class="p-5 space-y-4 text-sm">
-        <!-- Populated by JS -->
-      </div>
+      <div id="detailModalBody" class="p-5 space-y-4 text-sm"></div>
     </div>
   </div>
 
@@ -982,9 +863,7 @@
       <form onsubmit="handleCreateTask(event)" class="p-5 space-y-4 text-xs sm:text-sm">
         <div>
           <label class="block text-slate-300 font-semibold mb-1.5">Pilih Divisi / Personil AI</label>
-          <select id="newTaskAgentSelect" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-amber-400">
-            <!-- Populated by JS -->
-          </select>
+          <select id="newTaskAgentSelect" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-amber-400"></select>
         </div>
         <div>
           <label class="block text-slate-300 font-semibold mb-1.5">Deskripsi Tugas / Instruksi</label>
@@ -1013,14 +892,6 @@
           <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold">Mulai Eksekusi AI</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- Toast Notification Banner -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="glass-panel px-4 py-3 rounded-xl border border-amber-400/60 shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-semibold text-white">
-      <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
-      <span id="toastMessage">Aksi berhasil dijalankan!</span>
     </div>
   </div>
 
@@ -1128,106 +999,21 @@
           <textarea id="waRawChatInput" rows="5" placeholder="[09:10] Pak Direktur: Tolong cek progres video promo GMR3 dan siapkan PO baja ringan sebelum jam 2 siang...&#10;[09:12] Marketing 1: Leads masuk hari ini sudah 48 prospek Pak..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-teal-400 leading-relaxed"></textarea>
 
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-shield-halved text-teal-400"></i> Browser tidak bisa menyadap WA secara diam-diam demi privasi, sehingga metode Paste / Export Chat ini 100% aman.</span>
+            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-shield-halved text-teal-400"></i> Tempel chat atau gunakan Auto-Sync Google Apps Script untuk otomatis membagi tugas.</span>
             <button type="button" onclick="summarizeWhatsAppChat()" id="waSummarizeBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-navy-950 font-bold text-xs whitespace-nowrap shadow-lg flex items-center gap-1.5">
               <i class="fa-solid fa-wand-magic-sparkles"></i> Rangkum & Analisis AI
             </button>
           </div>
         </div>
-
-          <div class="flex items-center justify-between pb-4 border-b border-slate-700/70">
-            <div>
-              <h4 class="font-bold text-sm text-white">Kalibrasi Posisi Titik Divisi di Peta Kantor</h4>
-              <p class="text-xs text-slate-400">Sesuaikan koordinat titik masing-masing divisi agar tepat di atas meja kerja pada gambar kantor Anda.</p>
-            </div>
-            <button onclick="switchTab('office'); toggleCalibrationMode()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition-colors">
-              Atur Posisi Titik
-            </button>
-          </div>
-
-          <!-- Database & Cloud Sync Section -->
-          <div class="pb-4 border-b border-slate-700/70 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h4 class="font-bold text-sm text-indigo-300 flex items-center gap-1.5">
-                  <i class="fa-solid fa-database"></i> Penyimpanan Database (Auto-Save & Cloud Sync)
-                </h4>
-                <p class="text-xs text-slate-400">Tugas, jadwal rapat, dan ACC direksi otomatis tersimpan di perangkat. Tambahkan URL Cloud Sync (Supabase / Google Apps Script) jika ingin sinkron antar HP & Laptop.</p>
-              </div>
-              <span id="dbSyncStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">
-                Auto-Save Aktif
-              </span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div>
-                <label class="block text-slate-300 font-semibold mb-1">URL Cloud Sync Endpoint (Opsional)</label>
-                <input type="url" id="cloudDbUrlInput" placeholder="https://script.google.com/macros/s/.../exec atau Supabase REST URL" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-400" />
-              </div>
-              <div>
-                <label class="block text-slate-300 font-semibold mb-1">API Key / Bearer Token Cloud (Opsional)</label>
-                <input type="password" id="cloudDbKeyInput" placeholder="Kosongkan jika memakai Google Apps Script" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-400" />
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-end gap-2">
-              <button type="button" onclick="saveCloudDbConfig()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Simpan & Sinkronkan Cloud
-              </button>
-              <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold text-xs">
-                <i class="fa-solid fa-file-export"></i> Ekspor Backup (.JSON)
-              </button>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-sky-300 flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-sky-500 text-navy-950 font-extrabold text-[11px] flex items-center justify-center">1</span>
-              Pasang Otak AI (Google Gemini API Key)
-            </span>
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-[11px] text-amber-300 hover:underline font-semibold">
-              Ambil API Key Gratis <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-            </a>
-          </div>
-          <p class="text-[11px] text-slate-400">Agar ke-15 karyawan AI bisa berpikir, menjawab chat, dan mengerjakan tugas nyata sesuai divisinya.</p>
-          <div class="flex gap-2">
-            <input type="password" id="wizardApiKeyInput" placeholder="Tempel API Key (AIzaSy...) di sini..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-400" />
-            <button type="button" onclick="testAndSaveWizardAPI()" id="wizardTestBtn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold whitespace-nowrap transition-colors">
-              Tes & Simpan
-            </button>
-          </div>
-          <div id="wizardApiStatus" class="text-[11px] text-slate-400">Status: Belum diuji (menggunakan mode simulasi cerdas).</div>
-        </div>
-
-        <!-- Step 2: Gambar Denah Kantor -->
-        <div class="bg-navy-950/75 p-4 rounded-xl border border-slate-700/70 space-y-2.5">
-          <span class="font-bold text-emerald-300 flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-emerald-500 text-navy-950 font-extrabold text-[11px] flex items-center justify-center">2</span>
-            Sambungkan Koordinasi WhatsApp (Opsional)
-          </span>
-          <p class="text-[11px] text-slate-400">Masukkan nomor WhatsApp Anda atau grup koordinasi agar laporan divisi AI bisa langsung diteruskan ke WA.</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input type="text" id="wizardWaPhoneInput" placeholder="No. WA (cth: 628123456789)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
-            <input type="password" id="wizardWaTokenInput" placeholder="Token Fonnte/Wablas (Opsional)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
-          </div>
-          <div class="flex justify-end">
-            <button type="button" onclick="saveWizardWhatsApp()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs">
-              Simpan Koneksi WA
-            </button>
-          </div>
-        </div>
-
-        <!-- Step 3: Download Standalone Package -->
-        <div class="bg-gradient-to-r from-indigo-950/80 to-slate-900/80 p-4 rounded-xl border border-indigo-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div>
-            <div class="font-bold text-white text-xs sm:text-sm">Simpan Sebagai File Aplikasi Siap Pakai (.HTML)</div>
-            <p class="text-[11px] text-slate-300 mt-0.5">Unduh 1 file lengkap yang sudah tertanam konfigurasi AI & WhatsApp Anda — tinggal klik 2x di browser atau upload ke hosting!</p>
-          </div>
-          <button type="button" onclick="exportStandaloneHTML()" class="px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs whitespace-nowrap shadow-lg flex items-center gap-2">
-            <i class="fa-solid fa-download"></i> Unduh Aplikasi Jadi
-          </button>
-        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="glass-panel px-4 py-3 rounded-xl border border-amber-400/60 shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-semibold text-white">
+      <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+      <span id="toastMessage">Aksi berhasil dijalankan!</span>
     </div>
   </div>
 
@@ -1617,7 +1403,7 @@
     const chatHistories = {};
 
     // =========================================================================
-    // PERSISTENT DATABASE ENGINE (PERMANENT CLOUD FIRESTORE + EMBEDDED CONFIG)
+    // PERSISTENT DATABASE ENGINE (GOOGLE APPS SCRIPT + EMBEDDED CONFIG)
     // =========================================================================
     window.__ORCA_EMBEDDED_CONFIG__ = Object.assign({
       orca_ai_provider: 'groq',
@@ -1688,32 +1474,16 @@
 
     async function saveStateToDatabase(pushToCloud = true) {
       const snapshot = buildFullSnapshot();
-      if (window._orcaCloudReady && window._orcaCloudDocRef && window._orcaSetDoc) {
-        try {
-          await window._orcaSetDoc(window._orcaCloudDocRef, snapshot, { merge: true });
-        } catch (e) {}
-      }
       if (pushToCloud) {
         syncStateWithCloud('POST', snapshot);
       }
     }
 
-    function loadStateFromDatabase() {
-      // Initialized via Cloud Firestore onSnapshot & embedded config
-    }
-
     async function syncStateWithCloud(method = 'GET', payload = null) {
       const dbUrl = getStoredVal('orca_cloud_db_url', '') || getStoredVal('orca_wa_incoming_webhook', '');
-      const dbKey = getStoredVal('orca_cloud_db_key', '');
-
-      const badge = document.getElementById('dbSyncStatusBadge');
       if (!dbUrl) return;
 
       const headers = { 'Content-Type': 'text/plain;charset=utf-8' };
-      if (dbKey) {
-        headers['Authorization'] = `Bearer ${dbKey}`;
-        headers['apikey'] = dbKey;
-      }
 
       try {
         if (method === 'POST' && payload) {
@@ -1722,10 +1492,6 @@
             headers,
             body: JSON.stringify({ key: 'orca_office_state', data: payload })
           });
-          if (badge) {
-            badge.textContent = 'Google Sheets Tersimpan';
-            badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap';
-          }
         } else if (method === 'GET') {
           const readUrl = dbUrl.includes('?') ? `${dbUrl}&mode=db` : `${dbUrl}?mode=db`;
           const res = await fetch(readUrl, { method: 'GET' });
@@ -1738,32 +1504,9 @@
       } catch (err) {}
     }
 
-    function saveCloudDbConfig() {
-      const dbUrl = document.getElementById('cloudDbUrlInput')?.value.trim() || '';
-      const dbKey = document.getElementById('cloudDbKeyInput')?.value.trim() || '';
-      setStoredVal('orca_cloud_db_url', dbUrl);
-      setStoredVal('orca_cloud_db_key', dbKey);
-      saveStateToDatabase(true);
-      showToast(dbUrl ? 'Konfigurasi Cloud Database disimpan & disinkronkan!' : 'Penyimpanan Cloud permanen aktif!');
-    }
-
-    function exportBackupJSON() {
-      const snapshot = buildFullSnapshot();
-      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ORCA_Backup_Database_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('File backup database .JSON berhasil diunduh!');
-    }
-
     // Application State
     let agents = JSON.parse(JSON.stringify(initialAgentsData));
-    let selectedAgentId = 'it_content'; // Default selected
+    let selectedAgentId = 'direktur'; // Default selected: Direktur Utama saat awal buka link
     let autoSimEnabled = true;
     let isMeetingMode = false;
     let cameraFollowCEO = false;
@@ -1800,7 +1543,7 @@
     let camYaw = 0.72;
     let camPitch = 0.68;
     let camDist = 31;
-    let camLookAt = new THREE.Vector3(0, 1.2, 0);
+    let camLookAt = null;
     let isDraggingCam = false;
     let dragStart = { x: 0, y: 0 };
     let pointerDownPos = { x: 0, y: 0 };
@@ -1809,8 +1552,13 @@
     function init3DRobloxOffice() {
       const container = document.getElementById('isoCanvasContainer');
       const canvas = document.getElementById('office3DCanvas');
-      if (!container || !canvas || typeof THREE === 'undefined') return;
+      if (!container || !canvas) return;
+      if (typeof THREE === 'undefined') {
+        container.innerHTML = '<div class="flex flex-col items-center justify-center h-full p-6 text-center text-slate-300"><i class="fa-solid fa-wifi text-amber-400 text-2xl mb-2"></i><p class="font-bold">Memuat Grafik 3D...</p><p class="text-xs text-slate-400 mt-1">Pastikan koneksi internet aktif untuk memuat library 3D, atau gunakan daftar avatar di bawah.</p></div>';
+        return;
+      }
 
+      camLookAt = new THREE.Vector3(0, 1.2, 0);
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x090e1c);
       scene.fog = new THREE.FogExp2(0x090e1c, 0.012);
@@ -1819,9 +1567,13 @@
       const height = container.clientHeight || 540;
       camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 200);
 
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      } catch (e) {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+      }
       renderer.setSize(width, height, false);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -1852,7 +1604,7 @@
 
       buildOfficeArchitecture();
       spawnRobloxCharacters();
-      setup3DControls(canvas, container);
+      setup3DControls(canvas);
 
       window.addEventListener('resize', () => {
         if (!container || !renderer || !camera) return;
@@ -1931,7 +1683,7 @@
       bannerMesh.position.set(-20.65, 2.7, -5.5);
       scene.add(bannerMesh);
 
-      // Glass Partitions (Direktur Room, Ruang Meeting, HRD, Purchasing, Konsultan, Musholla)
+      // Glass Partitions (Direktur Room, Ruang Meeting, HRD, Purchasing, Konsultan)
       const glassMat = new THREE.MeshPhysicalMaterial({
         color: 0x38bdf8,
         transparent: true,
@@ -1944,12 +1696,12 @@
         g.position.set(x, h / 2, z);
         scene.add(g);
       };
-      addGlassPartition(9, 3.4, 0.15, -14.5, -8.5); // Direktur Room front
-      addGlassPartition(0.15, 3.4, 7.5, -10.0, -12.2); // Direktur Room side
-      addGlassPartition(10.5, 3.4, 0.15, -2.5, -9.2); // Ruang Meeting front
-      addGlassPartition(0.15, 3.4, 6.8, 2.8, -12.6); // Ruang Meeting right
-      addGlassPartition(0.15, 3.4, 7.2, 8.8, -12.4); // HRD / Purchasing divider
-      addGlassPartition(0.15, 3.4, 7.2, 14.2, -12.4); // Purchasing / Konsultan divider
+      addGlassPartition(9, 3.4, 0.15, -14.5, -8.5);
+      addGlassPartition(0.15, 3.4, 7.5, -10.0, -12.2);
+      addGlassPartition(10.5, 3.4, 0.15, -2.5, -9.2);
+      addGlassPartition(0.15, 3.4, 6.8, 2.8, -12.6);
+      addGlassPartition(0.15, 3.4, 7.2, 8.8, -12.4);
+      addGlassPartition(0.15, 3.4, 7.2, 14.2, -12.4);
 
       // Center Courtyard Atrium Garden (Tree + Glowing Orbs)
       const planter = new THREE.Mesh(
@@ -1989,7 +1741,6 @@
         scene.add(foliage);
       });
 
-      // Glowing Garden Spheres
       const orbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       [[-1.4, 0.95, 1.2], [1.4, 0.95, 1.1], [0, 0.95, -1.3]].forEach(([ox, oy, oz]) => {
         const orb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), orbMat);
@@ -1997,7 +1748,7 @@
         scene.add(orb);
       });
 
-      // Conference Table in Ruang Meeting (-2.5, -12.5)
+      // Conference Table in Ruang Meeting
       const confTable = new THREE.Mesh(
         new THREE.BoxGeometry(5.2, 0.2, 2.2),
         new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.4 })
@@ -2006,7 +1757,7 @@
       confTable.castShadow = true;
       scene.add(confTable);
 
-      // Reception Desk (-16.5, -1.5)
+      // Reception Desk
       const recepDesk = new THREE.Mesh(
         new THREE.BoxGeometry(1.4, 1.1, 3.4),
         new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
@@ -2015,7 +1766,7 @@
       recepDesk.castShadow = true;
       scene.add(recepDesk);
 
-      // Musholla Prayer Area (Bottom Right: 17.5, 11.5)
+      // Musholla Prayer Area
       const mushollaCarpet = new THREE.Mesh(
         new THREE.BoxGeometry(4.4, 0.08, 4.4),
         new THREE.MeshStandardMaterial({ color: 0x047857 })
@@ -2052,7 +1803,6 @@
       });
     }
 
-    // Build Articulated Roblox-Style Blocky Character Mesh
     function createRobloxCharacter(options) {
       const { suitColor, hairColor, accentColor, isFemale, isHijab, isCEO } = options;
       const root = new THREE.Group();
@@ -2063,7 +1813,6 @@
       const hairMat = new THREE.MeshStandardMaterial({ color: hairColor || 0x1e293b, roughness: 0.7 });
       const tieMat = new THREE.MeshStandardMaterial({ color: accentColor || 0xf59e0b });
 
-      // Legs (Pivoted at Hip for Walking Swing)
       const leftLegPivot = new THREE.Group();
       leftLegPivot.position.set(-0.22, 0.75, 0);
       const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.75, 0.38), pantsMat);
@@ -2080,18 +1829,15 @@
 
       root.add(leftLegPivot, rightLegPivot);
 
-      // Torso
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.88, 0.46), suitMat);
       torso.position.y = 1.19;
       torso.castShadow = true;
       root.add(torso);
 
-      // Tie / Collar Accent
       const tie = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, 0.49), tieMat);
       tie.position.y = 1.24;
       root.add(tie);
 
-      // Arms (Pivoted at Shoulder)
       const leftArmPivot = new THREE.Group();
       leftArmPivot.position.set(-0.6, 1.55, 0);
       const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.82, 0.34), suitMat);
@@ -2108,13 +1854,11 @@
 
       root.add(leftArmPivot, rightArmPivot);
 
-      // Head (Roblox Rounded Block Head)
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.64, 0.64), skinMat);
       head.position.y = 1.98;
       head.castShadow = true;
       root.add(head);
 
-      // Eyes
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
       const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 0.05), eyeMat);
       leftEye.position.set(-0.15, 2.0, 0.33);
@@ -2122,7 +1866,6 @@
       rightEye.position.x = 0.15;
       root.add(leftEye, rightEye);
 
-      // Hair / Hijab / CEO Crown
       if (isHijab) {
         const hijab = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.74, 0.72), hairMat);
         hijab.position.set(0, 1.98, -0.04);
@@ -2147,7 +1890,6 @@
         root.add(crown);
       }
 
-      // Selection Halo Ring on Floor
       const halo = new THREE.Mesh(
         new THREE.RingGeometry(0.62, 0.82, 24),
         new THREE.MeshBasicMaterial({ color: isCEO ? 0x38bdf8 : 0xfbbf24, side: THREE.DoubleSide })
@@ -2157,7 +1899,6 @@
       halo.visible = !!isCEO;
       root.add(halo);
 
-      // Invisible Hitbox for Easy Clicking
       const hitbox = new THREE.Mesh(
         new THREE.BoxGeometry(1.35, 2.7, 1.35),
         new THREE.MeshBasicMaterial({ visible: false })
@@ -2179,7 +1920,6 @@
     }
 
     function spawnRobloxCharacters() {
-      // Spawn all 16 Personil (Direktur is player-controlled CEO, 15 others are AI employees)
       agents.forEach(agent => {
         const home = worldCoords3D[agent.id] || { x: 0, z: 0 };
         agent.home3D = { ...home };
@@ -2199,7 +1939,6 @@
         scene.add(char.root);
 
         if (agent.id === 'direktur') {
-          // Link Direktur directly as the player-controlled avatar
           ceoAvatar = {
             ...char,
             targetPos: null,
@@ -2216,8 +1955,7 @@
       });
     }
 
-    function setup3DControls(canvas, container) {
-      // Keyboard WASD / Arrow Keys / Spacebar Jump
+    function setup3DControls(canvas) {
       window.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
         const k = e.key.toLowerCase();
@@ -2238,7 +1976,6 @@
         if (k === 'd' || e.key === 'ArrowRight') moveKeys.right = false;
       });
 
-      // Mouse / Touch Orbit + Raycast Click (Select AI Agent or Walk CEO to Floor Point)
       canvas.addEventListener('pointerdown', (e) => {
         isDraggingCam = true;
         dragStart = { x: e.clientX, y: e.clientY };
@@ -2258,7 +1995,6 @@
         if (!isDraggingCam) return;
         isDraggingCam = false;
 
-        // If user clicked without dragging much, perform 3D Raycast
         const distMoved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
         if (distMoved < 6) {
           const rect = canvas.getBoundingClientRect();
@@ -2266,13 +2002,11 @@
           mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
           raycaster.setFromCamera(mouseVec, camera);
 
-          // 1. Check if clicked an AI Employee Character
           const charHits = raycaster.intersectObjects(clickableMeshes, false);
           if (charHits.length > 0) {
             const clickedId = charHits[0].object.userData.agentId;
             if (clickedId) {
               selectAgent(clickedId);
-              // Also walk CEO nearby to greet/inspect
               const targetChar = agent3DMap[clickedId];
               if (targetChar && ceoAvatar) {
                 ceoAvatar.targetPos = new THREE.Vector3(targetChar.root.position.x, 0, targetChar.root.position.z + 1.8);
@@ -2281,7 +2015,6 @@
             }
           }
 
-          // 2. Otherwise click floor to walk CEO character there (Roblox Click-to-Move)
           const floorHits = raycaster.intersectObject(floorPlaneMesh, false);
           if (floorHits.length > 0 && ceoAvatar) {
             const pt = floorHits[0].point;
@@ -2296,7 +2029,6 @@
         }
       });
 
-      // Mouse Wheel Zoom
       canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
         camDist = Math.max(14, Math.min(48, camDist + e.deltaY * 0.015));
@@ -2324,7 +2056,7 @@
       } else {
         btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-sky-300 hover:bg-slate-800/90 border border-sky-500/40 flex items-center gap-1.5 transition-all';
         txt.textContent = 'Kamera: Orbit Bebas';
-        camLookAt.set(0, 1.2, 0);
+        if (camLookAt) camLookAt.set(0, 1.2, 0);
       }
     }
 
@@ -2373,42 +2105,6 @@
       }
     }
 
-    function toggleAllHandsMeeting() {
-      isMeetingMode = !isMeetingMode;
-      const btn = document.getElementById('meetingAllBtn');
-      const txt = document.getElementById('meetingAllText');
-
-      if (isMeetingMode) {
-        const spots = [
-          { x: -5.4, z: -13.2 }, { x: -4.0, z: -14.2 }, { x: -2.5, z: -14.2 }, { x: -1.0, z: -14.2 },
-          { x: 0.4,  z: -13.2 }, { x: -4.2, z: -11.0 }, { x: -2.5, z: -11.0 }, { x: -0.8, z: -11.0 }
-        ];
-        agents.forEach((a, idx) => {
-          const s = spots[idx % spots.length];
-          const c = agent3DMap[a.id];
-          if (c) {
-            c.targetPos = new THREE.Vector3(s.x + (idx >= 8 ? 0.7 : 0), 0, s.z + (idx >= 8 ? 0.6 : 0));
-          }
-          a.activityBubble = idx === 0 ? '📊 Memimpin Briefing' : '📝 Rapat Direksi';
-        });
-        btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 border border-indigo-400 flex items-center gap-1.5 transition-all';
-        txt.textContent = 'Kembali ke Meja';
-        showToast('Seluruh karakter AI berjalan menuju Ruang Meeting!');
-        dispatchWhatsAppMessage(`📢 *PANGGILAN RAPAT DIREKSI — ORCA AI*\n\nSeluruh 15 personil AI telah berkumpul di *Ruang Meeting Utama*.\nWaktu: ${getCurrentTimeWIB()}\nAgenda: Briefing & Sinkronisasi Progres PT Modern Jayaland.\n\n_Virtual Office ORCA_`, true);
-      } else {
-        agents.forEach(a => {
-          const c = agent3DMap[a.id];
-          if (c && a.home3D) {
-            c.targetPos = new THREE.Vector3(a.home3D.x, 0, a.home3D.z);
-          }
-          a.activityBubble = '';
-        });
-        btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-300 hover:bg-slate-800/90 border border-indigo-500/40 flex items-center gap-1.5 transition-all';
-        txt.textContent = 'Panggil Rapat AI';
-        showToast('Seluruh personil AI kembali ke workstation masing-masing.');
-      }
-    }
-
     // =========================================================================
     // 2. REAL-TIME 3D ANIMATION LOOP & FLOATING 2D NAMEPLATES
     // =========================================================================
@@ -2422,7 +2118,6 @@
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
 
-      // 1. Update Controllable CEO Avatar (WASD + Click-to-Move + Jump)
       if (ceoAvatar) {
         let moveX = 0;
         let moveZ = 0;
@@ -2456,7 +2151,6 @@
           }
         }
 
-        // Jump Gravity Physics
         if (ceoAvatar.root.position.y > 0 || ceoAvatar.vy !== 0) {
           ceoAvatar.root.position.y += ceoAvatar.vy * dt;
           ceoAvatar.vy -= 18.0 * dt;
@@ -2466,7 +2160,6 @@
           }
         }
 
-        // Limb Swing Animation
         if (isMoving) {
           ceoAvatar.walkPhase += dt * 11;
           const swing = Math.sin(ceoAvatar.walkPhase) * 0.65;
@@ -2481,12 +2174,11 @@
           ceoAvatar.rightArmPivot.rotation.x *= 0.85;
         }
 
-        if (cameraFollowCEO) {
+        if (cameraFollowCEO && camLookAt) {
           camLookAt.lerp(new THREE.Vector3(ceoAvatar.root.position.x, 1.4, ceoAvatar.root.position.z), 0.12);
         }
       }
 
-      // 2. Update 15 AI Employees (Typing, Walking, Meeting Gathering)
       agents.forEach(agent => {
         if (agent.id === 'direktur') return;
         const char = agent3DMap[agent.id];
@@ -2497,7 +2189,6 @@
           char.halo.rotation.z += dt * 2.2;
         }
 
-        // Autonomous movement when autoSimEnabled & not in meeting
         if (autoSimEnabled && !isMeetingMode && !char.targetPos) {
           char.idleTimer -= dt;
           if (char.idleTimer <= 0) {
@@ -2555,7 +2246,6 @@
         }
       });
 
-      // 3. Update Orbit Camera Position
       const cx = camLookAt.x + camDist * Math.sin(camYaw) * Math.cos(camPitch);
       const cy = camLookAt.y + camDist * Math.sin(camPitch);
       const cz = camLookAt.z + camDist * Math.cos(camYaw) * Math.cos(camPitch);
@@ -2575,7 +2265,6 @@
       const h = container.clientHeight;
       let html = '';
 
-      // Project Direktur (Player-Controlled Avatar) Label
       if (ceoAvatar) {
         const pos = ceoAvatar.root.position.clone().add(new THREE.Vector3(0, 2.85, 0));
         pos.project(camera);
@@ -2586,7 +2275,6 @@
         }
       }
 
-      // Project 15 AI Agents Nameplates
       agents.forEach(agent => {
         if (agent.id === 'direktur') return;
         const char = agent3DMap[agent.id];
@@ -2629,19 +2317,15 @@
           </defs>
           <rect width="80" height="80" fill="url(#bg_${agent.id})"/>
           <circle cx="40" cy="40" r="34" fill="${bg}" fill-opacity="0.16"/>
-          <!-- Shoulders / Suit -->
           <path d="M16 76 C16 58, 64 58, 64 76 Z" fill="#0f172a" stroke="${bg}" stroke-width="1.5"/>
           <path d="M36 58 L40 72 L44 58 Z" fill="${bg}"/>
-          <!-- Neck & Head -->
           <rect x="35" y="46" width="10" height="10" rx="3" fill="#fed7aa"/>
           ${isFemale ? `<path d="M22 36 C22 20, 58 20, 58 36 L60 54 L20 54 Z" fill="${hair}"/>` : ''}
           <circle cx="40" cy="34" r="15" fill="#ffedd5"/>
-          <!-- Hair / Hijab -->
           ${agent.isHijab
             ? `<path d="M23 34 C23 18, 57 18, 57 34 C57 48, 50 56, 40 56 C30 56, 23 48, 23 34 Z" fill="none" stroke="${hair}" stroke-width="6"/>`
             : `<path d="M24 31 C24 18, 56 18, 56 31 C52 25, 28 25, 24 31 Z" fill="${hair}"/>`
           }
-          <!-- Eyes -->
           <circle cx="34.5" cy="34" r="2" fill="#0f172a"/>
           <circle cx="45.5" cy="34" r="2" fill="#0f172a"/>
           <path d="M36 40 Q40 43 44 40" stroke="#9a3412" stroke-width="1.6" fill="none" stroke-linecap="round"/>
@@ -2941,7 +2625,7 @@
         }
       });
       saveStateToDatabase(true);
-      selectAgent('it_content');
+      selectAgent('direktur');
       showToast('Database & posisi kantor 3D dikembalikan ke awal.');
     }
 
@@ -2971,7 +2655,7 @@
     }
 
     // =========================================================================
-    // 4. MULTI-PROVIDER AI CHAT ENGINE (GROQ / OPENAI CODEX / GEMINI / CUSTOM)
+    // 4. MULTI-PROVIDER AI CHAT ENGINE
     // =========================================================================
     function openAgentChatModal() {
       const agent = agents.find(a => a.id === selectedAgentId) || agents[0];
@@ -3089,19 +2773,13 @@
         } catch (err) {}
       }
 
-      // Smart offline simulation fallback
       await new Promise(r => setTimeout(r, 450));
       return `Siap Pak Direktur! Terkait <strong>${escapeHTML(userPrompt)}</strong>, divisi <strong>${agent.name}</strong> langsung menindaklanjuti pada proyek <em>"${agent.task.title}"</em> (progres saat ini <strong>${agent.task.progress}%</strong>). Laporan ringkas siap diteruskan ke WhatsApp kapan pun diperlukan.`;
     }
 
     // =========================================================================
-    // 5. SETUP WIZARD & SETTINGS SYNC
+    // 5. SETTINGS & CLEAN HTML EXPORT
     // =========================================================================
-    function openQuickSetupModal() {
-      loadAIConfig();
-      document.getElementById('quickSetupModal').classList.remove('hidden');
-    }
-
     function onAIProviderChange(provider) {
       const defaultModels = {
         groq: 'llama-3.3-70b-versatile',
@@ -3111,15 +2789,11 @@
       };
       const m = defaultModels[provider] || 'llama-3.3-70b-versatile';
       const sSel = document.getElementById('aiProviderSelect');
-      const wSel = document.getElementById('wizardProviderSelect');
       const sMod = document.getElementById('aiModelNameInput');
-      const wMod = document.getElementById('wizardModelInput');
       const customWrap = document.getElementById('customEndpointWrapper');
 
       if (sSel) sSel.value = provider;
-      if (wSel) wSel.value = provider;
       if (sMod) sMod.value = m;
-      if (wMod) wMod.value = m;
       if (customWrap) customWrap.classList.toggle('hidden', provider !== 'custom');
     }
 
@@ -3131,22 +2805,14 @@
       const waToken = getStoredVal('orca_wa_token', '');
       const waUrl = getStoredVal('orca_wa_url', 'https://api.fonnte.com/send');
       const waWebhook = getStoredVal('orca_wa_incoming_webhook', '');
-      const cloudDbUrl = getStoredVal('orca_cloud_db_url', '');
-      const cloudDbKey = getStoredVal('orca_cloud_db_key', '');
 
       onAIProviderChange(provider);
       if (document.getElementById('aiModelNameInput')) document.getElementById('aiModelNameInput').value = model;
-      if (document.getElementById('wizardModelInput')) document.getElementById('wizardModelInput').value = model;
       if (document.getElementById('geminiApiKeyInput')) document.getElementById('geminiApiKeyInput').value = key;
-      if (document.getElementById('wizardApiKeyInput')) document.getElementById('wizardApiKeyInput').value = key;
       if (document.getElementById('waTargetPhoneInput')) document.getElementById('waTargetPhoneInput').value = waPhone;
-      if (document.getElementById('wizardWaPhoneInput')) document.getElementById('wizardWaPhoneInput').value = waPhone;
       if (document.getElementById('waGatewayTokenInput')) document.getElementById('waGatewayTokenInput').value = waToken;
-      if (document.getElementById('wizardWaTokenInput')) document.getElementById('wizardWaTokenInput').value = waToken;
       if (document.getElementById('waGatewayUrlInput')) document.getElementById('waGatewayUrlInput').value = waUrl;
       if (document.getElementById('waIncomingWebhookInput')) document.getElementById('waIncomingWebhookInput').value = waWebhook;
-      if (document.getElementById('cloudDbUrlInput')) document.getElementById('cloudDbUrlInput').value = cloudDbUrl;
-      if (document.getElementById('cloudDbKeyInput')) document.getElementById('cloudDbKeyInput').value = cloudDbKey;
     }
 
     function saveAIConfig(silent = false) {
@@ -3170,35 +2836,12 @@
 
       saveStateToDatabase(true);
       if (!silent) {
-        showToast(`Nomor WA, URL Auto-Sync & Konfigurasi AI tersimpan permanen di Cloud!`);
+        showToast('Nomor WA, URL Google Apps Script & Konfigurasi AI tersimpan!');
       }
-    }
-
-    async function testAndSaveWizardAPI() {
-      const provider = document.getElementById('wizardProviderSelect').value;
-      const model = document.getElementById('wizardModelInput').value.trim();
-      const key = document.getElementById('wizardApiKeyInput').value.trim();
-      const statusEl = document.getElementById('wizardApiStatus');
-
-      if (!key) {
-        statusEl.innerHTML = '<span class="text-rose-400">Masukkan API Key terlebih dahulu.</span>';
-        return;
-      }
-
-      setStoredVal('orca_ai_provider', provider);
-      setStoredVal('orca_ai_model', model);
-      setStoredVal('orca_ai_key', key);
-
-      statusEl.innerHTML = '<span class="text-amber-300"><i class="fa-solid fa-spinner fa-spin"></i> Menguji koneksi ke ' + provider.toUpperCase() + '...</span>';
-      loadAIConfig();
-      saveStateToDatabase(true);
-      statusEl.innerHTML = '<span class="text-emerald-400 font-bold"><i class="fa-solid fa-circle-check"></i> Tersimpan Permanen! 15 Karyawan AI terhubung ke ' + provider.toUpperCase() + ' (' + model + ').</span>';
-      showToast('API Key AI berhasil dipasang & disimpan permanen!');
     }
 
     function exportStandaloneHTML() {
       const clone = document.documentElement.cloneNode(true);
-      // 1. Bersihkan atribut inline width/height canvas yang ter-capture saat download
       const clonedCanvas = clone.querySelector('#office3DCanvas');
       if (clonedCanvas) {
         clonedCanvas.removeAttribute('width');
@@ -3208,7 +2851,6 @@
       const clonedLabels = clone.querySelector('#office3DLabelsLayer');
       if (clonedLabels) clonedLabels.innerHTML = '';
 
-      // 2. Pastikan seluruh modal tertutup & tab default dibuka di Kantor Virtual 3D
       ['chatModal', 'detailModal', 'newTaskModal', 'meetingScheduleModal', 'waSummarizerModal', 'notifPopover'].forEach(mid => {
         const mEl = clone.querySelector('#' + mid);
         if (mEl) mEl.classList.add('hidden');
@@ -3225,12 +2867,8 @@
         }
       });
 
-      // 3. Hapus style tailwind hasil compile sementara & skrip embedded lama agar bersih
       clone.querySelectorAll('head style').forEach(st => {
         if (st.textContent && st.textContent.includes('tailwindcss v3')) st.remove();
-      });
-      clone.querySelectorAll('head script').forEach(sc => {
-        if (sc.textContent && sc.textContent.includes('__ORCA_EMBEDDED_CONFIG__')) sc.remove();
       });
 
       const embeddedScript = `<script>window.__ORCA_EMBEDDED_CONFIG__ = ${JSON.stringify(runtimeMemoryStore)};<\/script>`;
@@ -3246,13 +2884,11 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('File ORCA_Virtual_Office_Siap_Pakai.html berhasil diunduh bersih & siap dibuka!');
+      showToast('File ORCA_Virtual_Office_Siap_Pakai.html berhasil diunduh!');
     }
 
     // =========================================================================
     // 6. CLOCK, WHATSAPP DISPATCHER & UTILITIES
-    // =========================================================================
-    // 8. CLOCK, WHATSAPP DISPATCHER & UTILITIES
     // =========================================================================
     let scheduledMeetings = [
       {
@@ -3507,16 +3143,6 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       dispatchWhatsAppMessage(waText, false);
     }
 
-    function saveWizardWhatsApp() {
-      const phone = document.getElementById('wizardWaPhoneInput')?.value.trim() || '';
-      const token = document.getElementById('wizardWaTokenInput')?.value.trim() || '';
-      setStoredVal('orca_wa_phone', phone);
-      setStoredVal('orca_wa_token', token);
-      loadAIConfig();
-      saveStateToDatabase(true);
-      showToast('Nomor & koneksi WhatsApp berhasil disimpan permanen!');
-    }
-
     function sendAgentReportToWhatsApp() {
       const agent = agents.find(a => a.id === selectedAgentId) || agents[0];
       const msg = `📊 *LAPORAN PROGRES DIVISI — ORCA AI*\n\n👤 *Divisi:* ${agent.name} (${agent.role})\n📌 *Status:* ${agent.status}\n📋 *Tugas Aktif:* ${agent.task.title}\n📈 *Progres:* ${agent.task.progress}%\n⏱️ *Estimasi Selesai:* ${agent.task.estTime}\n\n_PT Modern Jayaland — ${getCurrentTimeWIB()}_`;
@@ -3618,9 +3244,6 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       return added;
     }
 
-    // =========================================================================
-    // SMART AUTO-ROUTING DIVISI & AUTO-ACC DARI WHATSAPP
-    // =========================================================================
     const processedWAMessageIds = new Set();
     const divisionKeywordsMap = [
       { agentId: 'it_content', pattern: /(konten|video|reels|tiktok|poster|desain|grafis|editing|thumbnail|sosmed)/i },
@@ -3657,7 +3280,6 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         const cleanBody = line.replace(/^\[.*?\]\s*[^:]+:\s*/, '').trim();
         if (!cleanBody) return;
 
-        // 1. Cek apakah ini balasan persetujuan dari WA ("ACC" / "SETUJU" / "ACC APP-001")
         if (/^(acc|setuju|approve|ok acc)\b/i.test(cleanBody)) {
           const codeMatch = cleanBody.match(/APP-\d+/i);
           const targetApproval = codeMatch
@@ -3667,12 +3289,10 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
           if (targetApproval) {
             approveItem(targetApproval.id);
             autoApprovedCount++;
-            showToast(`✅ Balasan WA diterima! ${targetApproval.division} (${targetApproval.id}) otomatis di-ACC!`);
           }
           return;
         }
 
-        // 2. Cek apakah ini permintaan ACC baru atau instruksi tugas spesifik ke divisi
         const isAskingApproval = /(minta acc|mohon acc|butuh acc|acc dong|persetujuan|review dong)/i.test(cleanBody);
         const isTaskInstruction = /(tolong|kerjakan|buatkan|siapkan|cek|proses|revisi|update)/i.test(cleanBody);
 
@@ -3695,11 +3315,9 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
                 submittedAt: getCurrentTimeWIB(),
                 budget: 'Sesuai Pengajuan WA',
                 priority: 'Tinggi',
-                summary: `Permintaan persetujuan otomatis terdeteksi dari ${sourceLabel} untuk divisi ${targetAgent.name}. Balas "ACC ${newAppId}" di WA atau klik Setujui di Virtual Office.`,
+                summary: `Permintaan persetujuan otomatis terdeteksi dari ${sourceLabel} untuk divisi ${targetAgent.name}.`,
                 status: 'pending'
               });
-
-              showToast(`🔔 Permintaan ACC baru diarahkan ke ${targetAgent.name} (${newAppId})!`);
             } else {
               targetAgent.status = 'Bekerja';
               targetAgent.task = {
@@ -3714,7 +3332,6 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
                   'Verifikasi hasil & laporan ke Direktur'
                 ]
               };
-              showToast(`🤖 Tugas dari WA otomatis diarahkan ke ${targetAgent.name}!`);
             }
           }
         }
@@ -3725,34 +3342,13 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         updateRightDrawer();
         renderBottomRoster();
         updateDashboardSummaryCounts();
-        if (!document.getElementById('view-approvals').classList.contains('hidden')) {
-          renderApprovalsView();
-        }
       }
       return { routedCount, autoApprovedCount };
     }
 
-    function simulateAutoRoutingAndACCFromWA() {
-      // 1. Simulasi chat masuk minta ACC konten -> otomatis masuk ke IT & Content + Meja ACC
-      const incomingReq = `[${getCurrentTimeWIB()}] Tim Kreatif (WA): Pak Direktur, draft video & poster konten promo GMR3 sudah siap, mohon ACC untuk tayang hari ini.`;
-      processIncomingWACommandsAndRouting(incomingReq, 'Simulasi WA Masuk');
-      selectAgent('it_content');
-      switchTab('approvals');
-    }
-
     async function syncIncomingWAWebhook(manualTrigger = false) {
       const webhookUrl = getStoredVal('orca_wa_incoming_webhook', '');
-
-      const badge = document.getElementById('waAutoSyncStatusBadge');
-      if (!webhookUrl) {
-        if (manualTrigger) showToast('Isi URL Webhook WA Masuk terlebih dahulu di Pengaturan.');
-        return;
-      }
-
-      if (badge) {
-        badge.textContent = 'Syncing...';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-      }
+      if (!webhookUrl) return;
 
       try {
         const res = await fetch(webhookUrl, { method: 'GET' });
@@ -3776,35 +3372,18 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         });
 
         if (newCount > 0) {
-          const inputEl = document.getElementById('waRawChatInput');
-          if (inputEl) inputEl.value = (inputEl.value ? inputEl.value + '\n' : '') + combinedNewChat.trim();
           extractAndApplyScheduleFromText(combinedNewChat, 'Auto-Webhook WA');
           processIncomingWACommandsAndRouting(combinedNewChat, 'Auto-Webhook WA');
-          if (manualTrigger) {
-            openWASummarizerModal();
-            summarizeWhatsAppChat();
-          }
         } else if (manualTrigger) {
-          showToast('Tidak ada pesan WA baru di webhook.');
-        }
-
-        if (badge) {
-          badge.textContent = 'Live Auto-Sync';
-          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          showToast('Tidak ada pesan WA baru di Google Apps Script.');
         }
       } catch (err) {
-        if (badge) {
-          badge.textContent = 'Webhook Offline';
-          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
-        }
-        if (manualTrigger) showToast('Gagal menghubungi URL Webhook WA.');
+        if (manualTrigger) showToast('Gagal menghubungi URL Google Apps Script.');
       }
     }
 
     function simulateIncomingWAWebhook() {
       const sampleIncoming = `[${getCurrentTimeWIB()}] Pak Direktur (WA): Tim, besok jam 10:00 WIB kita rapat evaluasi penjualan Cluster GMR3 dan cek progres lapangan Blok A ya.`;
-      const inputEl = document.getElementById('waRawChatInput');
-      if (inputEl) inputEl.value = sampleIncoming;
       extractAndApplyScheduleFromText(sampleIncoming, 'Simulasi WA Masuk');
       openMeetingScheduleModal();
     }
@@ -3823,7 +3402,6 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       const token = getStoredVal('orca_wa_token', '');
       const gatewayUrl = getStoredVal('orca_wa_url', 'https://api.fonnte.com/send');
 
-      // 1. If Gateway Token + Phone are configured, send automatically in background
       if (token && phone) {
         try {
           const formData = new FormData();
@@ -3841,7 +3419,6 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         }
       }
 
-      // 2. If manual action (not silent background), open WhatsApp Web / App directly
       if (!silentBackgroundOnly) {
         const encoded = encodeURIComponent(messageText);
         const waLink = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
@@ -3866,13 +3443,14 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
     }
 
     function escapeHTML(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     let toastTimer = null;
     function showToast(msg) {
       const banner = document.getElementById('toastBanner');
       const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
       msgEl.textContent = msg;
       banner.classList.remove('translate-y-24', 'opacity-0');
       clearTimeout(toastTimer);
@@ -3881,17 +3459,16 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       }, 3400);
     }
 
-    window.onload = function () {
+    window.addEventListener('DOMContentLoaded', function () {
       loadAIConfig();
-      loadStateFromDatabase();
-      syncStateWithCloud('GET');
       updateClock();
       setInterval(updateClock, 15000);
-      setInterval(() => syncIncomingWAWebhook(false), 15000);
-      init3DRobloxOffice();
       renderBottomRoster();
       updateRightDrawer();
-    };
+      init3DRobloxOffice();
+      syncStateWithCloud('GET');
+      setInterval(() => syncIncomingWAWebhook(false), 15000);
+    });
   </script>
 </body>
 </html>
