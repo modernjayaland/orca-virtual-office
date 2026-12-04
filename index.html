@@ -195,6 +195,12 @@
           <div id="liveClock" class="text-sm sm:text-base font-bold text-white tracking-tight font-display">11:12 WIB</div>
         </div>
 
+        <!-- Browser Push Notification Permission Toggle -->
+        <button id="pushNotifBtn" onclick="requestBrowserNotificationPermission()" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition-colors" title="Aktifkan Notifikasi Layar HP/Desktop & Suara Bel">
+          <i class="fa-solid fa-volume-high"></i>
+          <span id="pushNotifBtnText" class="hidden sm:inline">Aktifkan Notif</span>
+        </button>
+
         <!-- Notification Bell -->
         <button onclick="toggleNotifications()" class="relative p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition-colors" title="Notifikasi Direksi">
           <i class="fa-regular fa-bell"></i>
@@ -1509,7 +1515,74 @@
     let selectedAgentId = 'direktur'; // Default selected: Direktur Utama saat awal buka link
     let autoSimEnabled = true;
     let isMeetingMode = false;
+    let isBreakTime = false;
     let cameraFollowCEO = false;
+
+    // Area aman untuk jalan-jalan santai saat jam istirahat (12:00 - 13:00 WIB)
+    const breakWalkZones3D = [
+      { x: -17.8, z: -6.0 },  // Koridor lobi kiri atas
+      { x: -17.5, z: 3.5 },   // Area santai lobi depan
+      { x: -14.2, z: 11.8 },  // Sudut santai kiri bawah
+      { x: -7.5,  z: 12.2 },  // Lorong bawah kiri
+      { x: -1.5,  z: 11.8 },  // Lorong bawah tengah
+      { x: 4.5,   z: 12.4 },  // Lorong bawah kanan
+      { x: 10.5,  z: 12.2 },  // Area santai kanan bawah
+      { x: 17.5,  z: 11.5 },  // Area Musholla
+      { x: 18.2,  z: 4.5 },   // Koridor kanan tengah
+      { x: 18.0,  z: -2.5 },  // Area dekat kaca kanan
+      { x: 17.8,  z: -13.5 }, // Sudut belakang kanan
+      { x: 1.5,   z: -4.2 },  // Tepi taman atrium utara
+      { x: -4.5,  z: -0.5 },  // Tepi taman atrium barat
+      { x: 4.5,   z: 1.2 },   // Tepi taman atrium timur
+      { x: -1.2,  z: 4.3 }    // Tepi taman atrium selatan
+    ];
+
+    function getRandomBreakStrollTarget(seedIdx = 0) {
+      const base = breakWalkZones3D[(seedIdx + Math.floor(Math.random() * breakWalkZones3D.length)) % breakWalkZones3D.length];
+      return new THREE.Vector3(
+        Math.max(-18.8, Math.min(18.8, base.x + (Math.random() - 0.5) * 2.2)),
+        0,
+        Math.max(-14.0, Math.min(13.5, base.z + (Math.random() - 0.5) * 2.2))
+      );
+    }
+
+    function checkBreakSchedule(forceApply = false) {
+      const hour = new Date().getHours();
+      const nextBreakState = (hour === 12); // Otomatis aktif pukul 12:00 - 12:59 WIB
+
+      if (nextBreakState !== isBreakTime || forceApply) {
+        isBreakTime = nextBreakState;
+
+        if (isBreakTime) {
+          if (!isMeetingMode) {
+            agents.forEach((a, idx) => {
+              if (a.id === 'direktur') return;
+              const c = agent3DMap[a.id];
+              if (c) {
+                c.targetPos = getRandomBreakStrollTarget(idx);
+                c.idleTimer = 1.5 + Math.random() * 2.5;
+              }
+              a.activityBubble = '☕ Istirahat Siang';
+            });
+            updateRightDrawer();
+            renderBottomRoster();
+          }
+        } else {
+          if (!isMeetingMode) {
+            agents.forEach(a => {
+              if (a.id === 'direktur') return;
+              const c = agent3DMap[a.id];
+              if (c && a.home3D) {
+                c.targetPos = new THREE.Vector3(a.home3D.x, 0, a.home3D.z);
+              }
+              if (a.activityBubble === '☕ Istirahat Siang') a.activityBubble = '';
+            });
+            updateRightDrawer();
+            renderBottomRoster();
+          }
+        }
+      }
+    }
 
     // 3D World Coordinates Mapping for Each Division (X, Z in 3D floor space)
     const worldCoords3D = {
@@ -2091,17 +2164,22 @@
           const dirHome = worldCoords3D['direktur'] || { x: -13.5, z: -11.5 };
           ceoAvatar.targetPos = new THREE.Vector3(dirHome.x, 0, dirHome.z);
         }
-        agents.forEach(a => {
-          if (a.id === 'direktur') return;
-          const c = agent3DMap[a.id];
-          if (c && a.home3D) {
-            c.targetPos = new THREE.Vector3(a.home3D.x, 0, a.home3D.z);
-          }
-          a.activityBubble = '';
-        });
         btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-300 hover:bg-slate-800/90 border border-indigo-500/40 flex items-center gap-1.5 transition-all';
         txt.textContent = 'Panggil Rapat AI';
-        showToast('Seluruh personil kembali ke workstation masing-masing.');
+        if (isBreakTime) {
+          checkBreakSchedule(true);
+          showToast('Rapat selesai — tim kembali beristirahat di luar meja kerja.');
+        } else {
+          agents.forEach(a => {
+            if (a.id === 'direktur') return;
+            const c = agent3DMap[a.id];
+            if (c && a.home3D) {
+              c.targetPos = new THREE.Vector3(a.home3D.x, 0, a.home3D.z);
+            }
+            a.activityBubble = '';
+          });
+          showToast('Seluruh personil kembali ke workstation masing-masing.');
+        }
       }
     }
 
@@ -2189,7 +2267,13 @@
           char.halo.rotation.z += dt * 2.2;
         }
 
-        if (autoSimEnabled && !isMeetingMode && !char.targetPos) {
+        if (isBreakTime && !isMeetingMode && !char.targetPos) {
+          char.idleTimer -= dt;
+          if (char.idleTimer <= 0) {
+            char.targetPos = getRandomBreakStrollTarget(Math.floor(Math.random() * breakWalkZones3D.length));
+            char.idleTimer = 1.5 + Math.random() * 3.0;
+          }
+        } else if (autoSimEnabled && !isMeetingMode && !isBreakTime && !char.targetPos) {
           char.idleTimer -= dt;
           if (char.idleTimer <= 0) {
             char.idleTimer = 7 + Math.random() * 11;
@@ -2200,7 +2284,7 @@
               const pick = wanderAngles[Math.floor(Math.random() * wanderAngles.length)];
               char.targetPos = new THREE.Vector3(pick.x + (Math.random() - 0.5) * 1.6, 0, pick.z + (Math.random() - 0.5) * 1.6);
               setTimeout(() => {
-                if (!isMeetingMode && agent.home3D) {
+                if (!isMeetingMode && !isBreakTime && agent.home3D) {
                   char.targetPos = new THREE.Vector3(agent.home3D.x, 0, agent.home3D.z);
                 }
               }, 4500);
@@ -2215,18 +2299,21 @@
           const dist = Math.hypot(dx, dz);
           if (dist > 0.2) {
             const angle = Math.atan2(dx, dz);
-            char.root.position.x += Math.sin(angle) * char.speed * dt;
-            char.root.position.z += Math.cos(angle) * char.speed * dt;
+            const moveSpeed = isBreakTime ? char.speed * 0.65 : char.speed;
+            char.root.position.x += Math.sin(angle) * moveSpeed * dt;
+            char.root.position.z += Math.cos(angle) * moveSpeed * dt;
             char.root.rotation.y = angle;
             agentMoving = true;
           } else {
             char.targetPos = null;
-            char.root.rotation.y = Math.PI;
+            if (!isBreakTime) {
+              char.root.rotation.y = Math.PI;
+            }
           }
         }
 
         if (agentMoving) {
-          char.walkPhase += dt * 10;
+          char.walkPhase += dt * (isBreakTime ? 7.5 : 10);
           const swing = Math.sin(char.walkPhase) * 0.6;
           char.leftLegPivot.rotation.x = swing;
           char.rightLegPivot.rotation.x = -swing;
@@ -2235,7 +2322,7 @@
         } else {
           char.leftLegPivot.rotation.x *= 0.85;
           char.rightLegPivot.rotation.x *= 0.85;
-          if (agent.status === 'Bekerja') {
+          if (agent.status === 'Bekerja' && !isBreakTime) {
             char.walkPhase += dt * 14;
             char.leftArmPivot.rotation.x = -0.65 + Math.sin(char.walkPhase) * 0.18;
             char.rightArmPivot.rotation.x = -0.65 - Math.sin(char.walkPhase) * 0.18;
@@ -2350,7 +2437,10 @@
       document.getElementById('drawerAvatarBox').innerHTML = generateAvatarSVG(agent);
 
       const badge = document.getElementById('drawerStatusBadge');
-      if (agent.status === 'Bekerja') {
+      if (isBreakTime && agent.id !== 'direktur' && !isMeetingMode) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-orange-400"></span><span>☕ Istirahat (12:00–13:00)</span>`;
+      } else if (agent.status === 'Bekerja') {
         badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40';
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span><span>Bekerja</span>`;
       } else if (agent.status === 'Review') {
@@ -2380,7 +2470,9 @@
       const rosterAgents = agents.filter(a => a.inRoster).sort((a, b) => a.rosterIndex - b.rosterIndex);
       container.innerHTML = rosterAgents.map(agent => {
         const isSel = agent.id === selectedAgentId;
-        const dotColor = agent.status === 'Bekerja' ? 'bg-sky-400' : (agent.status === 'Review' ? 'bg-amber-400' : 'bg-emerald-400');
+        const dotColor = (isBreakTime && !isMeetingMode)
+          ? 'bg-orange-400'
+          : (agent.status === 'Bekerja' ? 'bg-sky-400' : (agent.status === 'Review' ? 'bg-amber-400' : 'bg-emerald-400'));
         return `
           <button onclick="selectAgent('${agent.id}')" class="roster-hotspot ${isSel ? 'selected' : ''} flex-shrink-0 w-[68px] p-1.5 rounded-xl border border-slate-700/70 bg-navy-950/60 flex flex-col items-center text-center">
             <div class="relative w-10 h-10 rounded-full overflow-hidden border ${isSel ? 'border-amber-400' : 'border-slate-600'} mb-1">
@@ -3239,7 +3331,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       if (added) {
         saveStateToDatabase(true);
         renderScheduledMeetings();
-        showToast('📅 Jadwal rapat baru otomatis ditambahkan dari chat WA!');
+        showToast('📅 Jadwal rapat baru otomatis ditambahkan dari chat WA!', true, 'Jadwal Rapat Baru — ORCA AI');
       }
       return added;
     }
@@ -3342,6 +3434,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         updateRightDrawer();
         renderBottomRoster();
         updateDashboardSummaryCounts();
+        showToast(`🔔 ${routedCount > 0 ? routedCount + ' tugas baru diarahkan ke tim AI' : autoApprovedCount + ' dokumen resmi di-ACC'} dari WA!`, true, 'Update Aktivitas ORCA AI');
       }
       return { routedCount, autoApprovedCount };
     }
@@ -3440,14 +3533,94 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       const clockEl = document.getElementById('liveClock');
       if (dateEl) dateEl.textContent = dateStr;
       if (clockEl) clockEl.textContent = timeStr;
+      checkBreakSchedule(false);
     }
 
     function escapeHTML(str) {
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
+    function playNotificationChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        // Nada "Ting-Tong" lembut khas notifikasi kantor
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.48);
+        });
+      } catch (e) {}
+    }
+
+    function updatePushNotifButtonUI() {
+      const btn = document.getElementById('pushNotifBtn');
+      const txt = document.getElementById('pushNotifBtnText');
+      if (!btn || !txt || !('Notification' in window)) return;
+
+      if (Notification.permission === 'granted') {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-colors';
+        txt.textContent = 'Notif Aktif';
+      } else if (Notification.permission === 'denied') {
+        btn.className = 'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-semibold transition-colors';
+        txt.textContent = 'Notif Diblokir';
+      }
+    }
+
+    async function requestBrowserNotificationPermission() {
+      playNotificationChime();
+      if (!('Notification' in window)) {
+        showToast('Suara bel notifikasi diaktifkan di browser ini!');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        updatePushNotifButtonUI();
+        triggerSystemPushNotification('ORCA Virtual Office Aktif', 'Notifikasi layar HP/Desktop & suara bel sudah siap digunakan!');
+        showToast('Notifikasi layar & suara bel sudah aktif!');
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updatePushNotifButtonUI();
+        if (perm === 'granted') {
+          triggerSystemPushNotification('ORCA Virtual Office — PT Modern Jayaland', 'Notifikasi berhasil diaktifkan! Anda akan mendapat pemberitahuan saat ada tugas atau ACC masuk.');
+          showToast('Notifikasi layar HP/Desktop berhasil diaktifkan!');
+        } else {
+          showToast('Izin notifikasi layar belum diaktifkan di browser.');
+        }
+      } catch (e) {
+        showToast('Suara bel notifikasi aktif.');
+      }
+    }
+
+    function triggerSystemPushNotification(title, bodyText) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        const cleanBody = String(bodyText).replace(/<[^>]*>/g, '');
+        const notif = new Notification(title, {
+          body: cleanBody,
+          tag: 'orca-virtual-office-alert'
+        });
+        notif.onclick = function () {
+          window.focus();
+          notif.close();
+        };
+      } catch (e) {}
+    }
+
     let toastTimer = null;
-    function showToast(msg) {
+    function showToast(msg, withAlert = false, pushTitle = 'ORCA Virtual Office') {
       const banner = document.getElementById('toastBanner');
       const msgEl = document.getElementById('toastMessage');
       if (!banner || !msgEl) return;
@@ -3457,15 +3630,22 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       toastTimer = setTimeout(() => {
         banner.classList.add('translate-y-24', 'opacity-0');
       }, 3400);
+
+      if (withAlert) {
+        playNotificationChime();
+        triggerSystemPushNotification(pushTitle, msg);
+      }
     }
 
     window.addEventListener('DOMContentLoaded', function () {
       loadAIConfig();
+      updatePushNotifButtonUI();
       updateClock();
       setInterval(updateClock, 15000);
       renderBottomRoster();
       updateRightDrawer();
       init3DRobloxOffice();
+      checkBreakSchedule(true);
       syncStateWithCloud('GET');
       setInterval(() => syncIncomingWAWebhook(false), 15000);
     });
