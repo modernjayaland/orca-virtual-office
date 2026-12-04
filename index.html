@@ -218,301 +218,195 @@
       </h4>
       <button onclick="toggleNotifications()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <div id="notifList" class="space-y-2.5 max-h-64 overflow-y-auto text-xs">
-      <!-- Populated by JS -->
-    </div>
+    <div id="notifList" class="space-y-2.5 max-h-64 overflow-y-auto text-xs"></div>
   </div>
 
   <!-- =====================================================================
        MAIN CONTENT CONTAINER
        ===================================================================== -->
-  <main class="flex-1 flex flex-col relative">
+  <main class="flex-1 flex flex-col max-w-[1920px] w-full mx-auto">
 
     <!-- ===================================================================
-         VIEW 1: KANTOR VIRTUAL (3D ROBLOX WORKSPACE + RIGHT SIDEBAR + BOTTOM ROSTER)
+         VIEW 1: KANTOR VIRTUAL 3D INTERAKTIF (MAIN DASHBOARD)
          =================================================================== -->
-    <section id="view-office" class="tab-view flex-1 flex flex-col justify-between">
-      
-      <!-- Middle Workspace Area (Map + Floating Right Profile Drawer) -->
-      <div class="relative flex-1 flex flex-col lg:flex-row min-h-[540px] lg:min-h-[600px]">
-        
-        <!-- 3D OFFICE STAGE -->
-        <div class="office-viewport flex-1 relative flex items-center justify-center p-2 sm:p-4 overflow-auto">
-          
-          <!-- Ambient Top-Left Controls / Legend Overlay -->
-          <div class="absolute top-3 left-3 z-30 flex flex-wrap items-center gap-2">
-            <div class="glass-panel px-3 py-1.5 rounded-xl flex items-center gap-3 text-xs">
-              <span class="flex items-center gap-1.5 text-amber-300 font-bold">
-                <i class="fa-solid fa-gamepad"></i> 3D Roblox Mode
-              </span>
-              <span class="hidden sm:inline text-slate-400">|</span>
-              <span class="hidden sm:inline text-slate-300">WASD / Klik Lantai untuk Jalan • Seret Layar untuk Putar Kamera</span>
-            </div>
+    <section id="view-office" class="tab-view flex-1 flex flex-col lg:flex-row gap-4 p-3 lg:p-4">
 
+      <!-- LEFT/CENTER: 3D VIRTUAL OFFICE + BOTTOM ROSTER -->
+      <div class="flex-1 flex flex-col gap-3 min-w-0">
+        
+        <!-- Top Action Controls Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button id="cameraModeBtn" onclick="toggleCameraFollowMode()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-sky-300 hover:bg-slate-800/90 border border-sky-500/40 flex items-center gap-1.5 transition-all">
               <i class="fa-solid fa-video"></i>
               <span id="cameraModeText">Kamera: Orbit Bebas</span>
             </button>
 
-            <button id="meetingAllBtn" onclick="toggleAllHandsMeeting()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-300 hover:bg-slate-800/90 border border-indigo-500/40 flex items-center gap-1.5 transition-all" title="Panggil semua agen AI berjalan ke Ruang Meeting">
-              <i class="fa-solid fa-people-group"></i>
+            <button id="meetingAllBtn" onclick="toggleAllHandsMeeting()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-300 hover:bg-slate-800/90 border border-indigo-500/40 flex items-center gap-1.5 transition-all">
+              <i class="fa-solid fa-users-rectangle"></i>
               <span id="meetingAllText">Panggil Rapat AI</span>
             </button>
 
-            <button onclick="openMeetingScheduleModal()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-300 hover:bg-slate-800/90 border border-emerald-500/40 flex items-center gap-1.5 transition-all" title="Atur jadwal rapat & kirim otomatis ke WhatsApp">
-              <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+            <button onclick="openMeetingScheduleModal()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-300 hover:bg-slate-800/90 border border-emerald-500/40 flex items-center gap-1.5 transition-all">
+              <i class="fa-brands fa-whatsapp"></i>
               <span>Jadwal Rapat & WA</span>
             </button>
 
-            <button onclick="openWASummarizerModal()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-teal-300 hover:bg-slate-800/90 border border-teal-500/40 flex items-center gap-1.5 transition-all" title="Tempel atau unggah chat WhatsApp untuk dirangkum AI">
-              <i class="fa-solid fa-file-lines text-teal-400"></i>
+            <button onclick="openWASummarizerModal()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-teal-300 hover:bg-slate-800/90 border border-teal-500/40 flex items-center gap-1.5 transition-all">
+              <i class="fa-solid fa-comments"></i>
               <span>Rangkum Chat WA</span>
             </button>
+          </div>
 
-            <button onclick="openNewTaskModal()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-navy-950 font-bold text-xs shadow-lg shadow-amber-500/20 flex items-center gap-1.5 transition-all">
+          <div class="hidden xl:flex items-center gap-2 text-[11px] text-slate-400 bg-navy-950/70 px-3 py-1.5 rounded-xl border border-slate-800">
+            <span><strong class="text-amber-300">Klik Lantai</strong>: Gerakkan Direktur</span>
+            <span>•</span>
+            <span><strong class="text-sky-300">WASD / Panah</strong>: Jalan</span>
+            <span>•</span>
+            <span><strong class="text-emerald-300">Spasi</strong>: Lompat</span>
+          </div>
+        </div>
+
+        <!-- 3D Viewport Container -->
+        <div id="isoCanvasContainer" class="office-viewport flex-1 min-h-[400px] lg:min-h-[510px] rounded-2xl border border-slate-700/70 shadow-2xl relative">
+          <canvas id="office3DCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <div id="office3DLabelsLayer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+          <!-- Mobile / On-Screen D-Pad & Jump Controls -->
+          <div class="absolute bottom-3 left-3 z-20 flex items-end gap-2">
+            <div class="grid grid-cols-3 gap-1 bg-navy-950/80 p-1.5 rounded-xl border border-slate-700/80 backdrop-blur">
+              <div></div>
+              <button onpointerdown="setMoveInput('up', true)" onpointerup="setMoveInput('up', false)" onpointerleave="setMoveInput('up', false)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-up"></i></button>
+              <div></div>
+              <button onpointerdown="setMoveInput('left', true)" onpointerup="setMoveInput('left', false)" onpointerleave="setMoveInput('left', false)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+              <button onpointerdown="setMoveInput('down', true)" onpointerup="setMoveInput('down', false)" onpointerleave="setMoveInput('down', false)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-down"></i></button>
+              <button onpointerdown="setMoveInput('right', true)" onpointerup="setMoveInput('right', false)" onpointerleave="setMoveInput('right', false)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <button onclick="ceoJump()" class="h-10 px-3 rounded-xl bg-amber-500/90 hover:bg-amber-400 text-navy-950 font-extrabold text-xs shadow-lg">
+              Lompat
+            </button>
+          </div>
+
+          <!-- Status Legend Overlay -->
+          <div class="absolute top-3 left-3 z-20 glass-panel px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-3 border border-slate-700/70">
+            <span class="flex items-center gap-1.5 text-slate-200"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Siap</span>
+            <span class="flex items-center gap-1.5 text-slate-200"><span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span> Bekerja</span>
+            <span class="flex items-center gap-1.5 text-slate-200"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Review</span>
+          </div>
+        </div>
+
+        <!-- Bottom 15-Agent Roster Bar -->
+        <div class="glass-panel rounded-2xl p-2.5 border border-slate-700/70">
+          <div class="flex items-center justify-between px-1 mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-users text-amber-400"></i> Tim Operasional AI (15 Divisi Aktif)
+            </span>
+            <button onclick="selectAgent('direktur')" class="text-[11px] font-bold text-amber-300 hover:underline">
+              👑 Pilih Direktur Utama
+            </button>
+          </div>
+          <div id="avatarRosterContainer" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR: AGENT PROFILE & TASK COMMAND DRAWER -->
+      <aside id="agentProfileDrawer" class="w-full lg:w-[370px] xl:w-[400px] glass-panel rounded-2xl p-4 border border-slate-700/70 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <!-- Drawer Top Header -->
+          <div class="flex items-center justify-between pb-3 border-b border-slate-700/70">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-id-badge"></i> Profil & Kendali Staf
+            </span>
+            <span id="drawerHeaderTitle" class="text-xs font-semibold text-slate-300">Direktur Utama</span>
+          </div>
+
+          <!-- Agent Identity Card -->
+          <div class="flex items-center gap-3.5 bg-navy-950/75 p-3.5 rounded-2xl border border-slate-800">
+            <div id="drawerAvatarBox" class="w-16 h-16 rounded-2xl overflow-hidden border-2 border-amber-400/70 flex-shrink-0 bg-slate-900"></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-baseline gap-1.5 flex-wrap">
+                <h3 id="drawerAgentName" class="font-display font-bold text-base text-white truncate">Direktur Utama</h3>
+                <span id="drawerAgentGender" class="text-[11px] text-slate-400">(Laki-laki)</span>
+              </div>
+              <p id="drawerAgentRoleTag" class="text-xs text-amber-300/90 font-medium truncate mt-0.5">Chief Executive Officer</p>
+              <div class="mt-2">
+                <span id="drawerStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Siap</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Task Box -->
+          <div class="bg-navy-950/75 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tugas Aktif Saat Ini</span>
+              <span id="drawerPriorityBadge" class="px-2.5 py-0.5 rounded-md font-bold text-[11px] bg-rose-500/20 text-rose-300 border border-rose-500/40">Tinggi</span>
+            </div>
+
+            <p id="drawerTaskTitle" class="text-xs sm:text-sm font-semibold text-white leading-relaxed">
+              Monitoring KPI Harian & Persetujuan Strategis PT Modern Jayaland
+            </p>
+
+            <!-- Progress Bar -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Progres Pengerjaan</span>
+                <span id="drawerProgressText" class="font-bold text-emerald-400">100%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="drawerProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1 text-[11px] text-slate-400 border-t border-slate-800/80">
+              <div>Mulai: <strong id="drawerStartTime" class="text-slate-200">08:30 WIB</strong></div>
+              <div class="text-right">Target: <strong id="drawerEstTime" class="text-amber-300">Aktif</strong></div>
+            </div>
+          </div>
+
+          <!-- Primary Action Buttons -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openAgentChatModal()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-navy-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg">
+              <i class="fa-solid fa-comments"></i> Chat AI
+            </button>
+
+            <button onclick="openNewTaskModal()" class="py-2.5 px-3 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 text-sky-300 border border-sky-500/40 font-bold text-xs flex items-center justify-center gap-1.5">
               <i class="fa-solid fa-plus"></i> Beri Tugas Baru
             </button>
-          </div>
 
-          <!-- Real-Time 3D Roblox-Style Office Viewport Container -->
-          <div id="isoCanvasContainer" class="relative w-full h-full min-h-[480px] rounded-2xl overflow-hidden border border-slate-700/80 shadow-[0_25px_55px_rgba(0,0,0,0.85)] bg-navy-950 select-none">
-            <canvas id="office3DCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
-
-            <!-- Floating 2D HTML Labels Projected from 3D Characters -->
-            <div id="office3DLabelsLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
-
-            <!-- Mobile / On-Screen Touch D-Pad for Walking CEO Avatar -->
-            <div class="absolute bottom-4 left-4 z-30 flex flex-col items-center gap-1 bg-navy-950/75 backdrop-blur-md p-2 rounded-2xl border border-slate-700/80">
-              <button onpointerdown="setMoveInput('up', true)" onpointerup="setMoveInput('up', false)" onpointerleave="setMoveInput('up', false)" class="w-9 h-9 rounded-lg bg-slate-800/90 active:bg-amber-500 active:text-navy-950 text-white flex items-center justify-center text-xs shadow">
-                <i class="fa-solid fa-chevron-up"></i>
-              </button>
-              <div class="flex items-center gap-1">
-                <button onpointerdown="setMoveInput('left', true)" onpointerup="setMoveInput('left', false)" onpointerleave="setMoveInput('left', false)" class="w-9 h-9 rounded-lg bg-slate-800/90 active:bg-amber-500 active:text-navy-950 text-white flex items-center justify-center text-xs shadow">
-                  <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <button onclick="ceoJump()" class="w-9 h-9 rounded-lg bg-amber-500/20 border border-amber-400/50 active:bg-amber-400 text-amber-300 active:text-navy-950 flex items-center justify-center text-[10px] font-bold shadow" title="Lompat (Spasi)">
-                  JUMP
-                </button>
-                <button onpointerdown="setMoveInput('right', true)" onpointerup="setMoveInput('right', false)" onpointerleave="setMoveInput('right', false)" class="w-9 h-9 rounded-lg bg-slate-800/90 active:bg-amber-500 active:text-navy-950 text-white flex items-center justify-center text-xs shadow">
-                  <i class="fa-solid fa-chevron-right"></i>
-                </button>
-              </div>
-              <button onpointerdown="setMoveInput('down', true)" onpointerup="setMoveInput('down', false)" onpointerleave="setMoveInput('down', false)" class="w-9 h-9 rounded-lg bg-slate-800/90 active:bg-amber-500 active:text-navy-950 text-white flex items-center justify-center text-xs shadow">
-                <i class="fa-solid fa-chevron-down"></i>
-              </button>
-            </div>
-
-            <!-- Subtle Edge Vignette -->
-            <div class="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-2xl pointer-events-none"></div>
-          </div>
-        </div>
-
-        <!-- =================================================================
-             3. RIGHT SIDEBAR PANEL - PROFIL KARYAWAN AI & TUGAS AKTIF
-             ================================================================= -->
-        <aside id="agentProfileDrawer" class="w-full lg:w-[360px] xl:w-[390px] glass-panel border-t lg:border-t-0 lg:border-l border-slate-700/70 p-4 sm:p-5 flex flex-col justify-between z-30 transition-all">
-          <div>
-            <!-- Drawer Header -->
-            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700/70">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <h2 id="drawerHeaderTitle" class="font-display font-bold text-base sm:text-lg text-white">Direktur Utama</h2>
-              </div>
-              <button onclick="toggleDrawerCollapse()" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors" title="Tutup / Perkecil Panel">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-            </div>
-
-            <!-- Agent Avatar & Identity Card -->
-            <div class="flex items-center gap-4 mb-5 bg-navy-950/60 p-3.5 rounded-2xl border border-slate-700/60">
-              <div id="drawerAvatarBox" class="relative w-20 h-20 rounded-2xl overflow-hidden border-2 border-amber-400/80 shadow-lg shadow-amber-500/20 flex-shrink-0 bg-slate-800 flex items-center justify-center">
-                <!-- Inline SVG Avatar injected by JS -->
-              </div>
-              <div class="min-w-0 flex-1">
-                <h3 id="drawerAgentName" class="font-display font-bold text-base text-white truncate">Direktur Utama</h3>
-                <p id="drawerAgentGender" class="text-xs text-slate-400 mb-2">(Laki-laki)</p>
-                <div id="drawerStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                  <span>Siap</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Current Task Card ("Tugas Saat Ini") -->
-            <div class="glass-card rounded-2xl p-4 mb-4 border border-slate-700/70">
-              <div class="flex items-center justify-between mb-2.5">
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                  <i class="fa-solid fa-clipboard-list"></i> Tugas Saat Ini
-                </span>
-                <span id="drawerAgentRoleTag" class="text-[11px] text-slate-400 font-medium">Chief Executive Officer</span>
-              </div>
-
-              <!-- Task Title Box -->
-              <div class="bg-navy-950/75 rounded-xl p-3 mb-3.5 border border-slate-800 flex items-start gap-2.5">
-                <i class="fa-regular fa-file-lines text-amber-400 mt-0.5"></i>
-                <p id="drawerTaskTitle" class="text-xs sm:text-sm font-medium text-slate-100 leading-relaxed">
-                  Monitoring KPI Harian & Persetujuan Strategis PT Modern Jayaland
-                </p>
-              </div>
-
-              <!-- Progress Bar -->
-              <div class="mb-4">
-                <div class="flex items-center justify-between text-xs mb-1.5">
-                  <span class="text-slate-400">Progres Pengerjaan</span>
-                  <span id="drawerProgressText" class="font-bold text-emerald-400">100%</span>
-                </div>
-                <div class="w-full h-2.5 bg-navy-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
-                  <div id="drawerProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-400 transition-all duration-500" style="width: 100%"></div>
-                </div>
-              </div>
-
-              <!-- Metadata Grid (Waktu Mulai, Estimasi Selesai, Prioritas) -->
-              <div class="space-y-2 text-xs border-t border-slate-700/60 pt-3">
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400 flex items-center gap-2">
-                    <i class="fa-regular fa-clock text-slate-500 w-3.5"></i> Waktu Mulai
-                  </span>
-                  <span id="drawerStartTime" class="font-semibold text-slate-200">08:30 WIB</span>
-                </div>
-
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400 flex items-center gap-2">
-                    <i class="fa-solid fa-hourglass-half text-slate-500 w-3.5"></i> Estimasi Selesai
-                  </span>
-                  <span id="drawerEstTime" class="font-semibold text-slate-200">Aktif</span>
-                </div>
-
-                <div class="flex items-center justify-between">
-                  <span class="text-slate-400 flex items-center gap-2">
-                    <i class="fa-solid fa-circle-exclamation text-slate-500 w-3.5"></i> Prioritas
-                  </span>
-                  <span id="drawerPriorityBadge" class="px-2.5 py-0.5 rounded-md font-bold text-[11px] bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                    Tinggi
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="space-y-2.5 pt-2">
-            <button onclick="openTaskDetailModal()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 font-semibold text-xs sm:text-sm border border-slate-600/70 flex items-center justify-center gap-2 transition-all shadow">
-              <i class="fa-solid fa-list-ul text-sky-400"></i>
-              <span>Lihat Detail Tugas</span>
+            <button onclick="openTaskDetailModal()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-file-lines text-amber-400"></i> Lihat Detail Tugas
             </button>
 
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="openAgentChatModal()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-xs border border-sky-400/40 flex items-center justify-center gap-1.5 transition-all shadow-lg shadow-sky-500/20">
-                <i class="fa-regular fa-comment-dots"></i>
-                <span>Chat AI</span>
-              </button>
-
-              <button onclick="sendAgentReportToWhatsApp()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-bold text-xs border border-emerald-400/40 flex items-center justify-center gap-1.5 transition-all shadow-lg shadow-emerald-500/20" title="Kirim laporan & koordinasi divisi ini langsung ke WhatsApp">
-                <i class="fa-brands fa-whatsapp text-sm"></i>
-                <span>Kirim ke WA</span>
-              </button>
-            </div>
-          </div>
-        </aside>
-      </div>
-
-      <!-- ===================================================================
-           4. BOTTOM PANEL - ROSTER AVATAR (15 PERSONIL) & RINGKASAN TUGAS CEO
-           =================================================================== -->
-      <div class="glass-panel border-t border-slate-700/70 px-3 lg:px-6 pt-3 pb-2 z-30">
-        <div class="max-w-[1920px] mx-auto grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
-          
-          <!-- Left: Daftar Avatar ORCA (15 Personil) -->
-          <div class="xl:col-span-8 glass-card rounded-2xl p-3 flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2">
-                <h3 class="text-xs sm:text-sm font-bold text-white">Daftar Avatar ORCA</h3>
-                <span class="text-xs text-slate-400 font-medium">(15 Personil)</span>
-              </div>
-              <span class="text-[11px] text-amber-300/90 hidden sm:inline">Klik avatar di peta atau daftar untuk fokus ruang kerja & instruksi AI</span>
-            </div>
-
-            <!-- Horizontal Scrollable Roster Row -->
-            <div id="avatarRosterContainer" class="flex items-center gap-2.5 overflow-x-auto pb-1 pt-0.5">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-
-          <!-- Right: Ringkasan Tugas Hari Ini -->
-          <div class="xl:col-span-4 glass-card rounded-2xl p-3 flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-1.5">
-                <i class="fa-solid fa-clipboard-check text-amber-400 text-xs"></i>
-                <h3 class="text-xs sm:text-sm font-bold text-white">Ringkasan Tugas Hari Ini</h3>
-              </div>
-              <span id="summaryTotalText" class="text-xs font-semibold text-slate-300">Total: 7 Tugas</span>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 mb-2">
-              <!-- Card 1: Selesai -->
-              <div class="rounded-xl bg-gradient-to-br from-emerald-600/30 to-emerald-900/40 border border-emerald-500/40 p-2 flex items-center gap-2">
-                <div class="w-7 h-7 rounded-full bg-emerald-500 text-navy-950 flex items-center justify-center flex-shrink-0 text-xs font-bold">
-                  <i class="fa-solid fa-check"></i>
-                </div>
-                <div>
-                  <div id="statDoneCount" class="text-base sm:text-lg font-extrabold text-white leading-none">4</div>
-                  <div class="text-[10px] text-emerald-200 font-medium mt-0.5">Selesai</div>
-                </div>
-              </div>
-
-              <!-- Card 2: Bekerja -->
-              <div class="rounded-xl bg-gradient-to-br from-sky-600/30 to-sky-900/40 border border-sky-500/40 p-2 flex items-center gap-2">
-                <div class="w-7 h-7 rounded-full bg-sky-500 text-navy-950 flex items-center justify-center flex-shrink-0 text-xs font-bold">
-                  <i class="fa-solid fa-play"></i>
-                </div>
-                <div>
-                  <div id="statWorkingCount" class="text-base sm:text-lg font-extrabold text-white leading-none">2</div>
-                  <div class="text-[10px] text-sky-200 font-medium mt-0.5">Bekerja</div>
-                </div>
-              </div>
-
-              <!-- Card 3: Menunggu Review -->
-              <div class="rounded-xl bg-gradient-to-br from-amber-600/30 to-amber-900/40 border border-amber-500/40 p-2 flex items-center gap-2">
-                <div class="w-7 h-7 rounded-full bg-amber-500 text-navy-950 flex items-center justify-center flex-shrink-0 text-xs font-bold">
-                  <i class="fa-regular fa-clock"></i>
-                </div>
-                <div>
-                  <div id="statReviewCount" class="text-base sm:text-lg font-extrabold text-white leading-none">1</div>
-                  <div class="text-[10px] text-amber-200 font-medium mt-0.5 leading-tight">Menunggu Review</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex justify-end">
-              <button onclick="switchTab('tasks')" class="text-[11px] font-semibold text-slate-200 hover:text-amber-300 bg-slate-800/90 hover:bg-slate-700 px-3 py-1 rounded-lg border border-slate-700 transition-colors flex items-center gap-1">
-                <span>Lihat Semua</span>
-                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom Status Bar -->
-        <div class="max-w-[1920px] mx-auto mt-2.5 pt-2 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-          <div class="flex flex-wrap items-center gap-4">
-            <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Backend Terhubung
-            </span>
-            <span class="flex items-center gap-1.5 text-slate-300">
-              <span class="w-2 h-2 rounded-full bg-sky-400"></span> <strong id="footerActiveAgents">15</strong> Agen Aktif
-            </span>
-            <span class="flex items-center gap-1.5 text-amber-300">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span> <strong id="footerReviewCount">1</strong> Menunggu Review
-            </span>
-            <button onclick="triggerManualPulse()" class="flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-500/30 transition-colors cursor-pointer" title="Klik untuk simulasi pembaruan progres live">
-              <i class="fa-solid fa-play text-[9px]"></i> Data Live
+            <button onclick="sendAgentReportToWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 font-bold text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-brands fa-whatsapp text-sm"></i> Kirim ke WA
             </button>
           </div>
-          <div class="text-slate-400 font-medium">
-            ORCA — Asisten Kerja AI <span class="mx-1.5 text-slate-600">|</span> <span class="text-slate-300">PT Modern Jayaland</span>
+        </div>
+
+        <!-- Mini Summary Footer Card -->
+        <div class="bg-navy-950/90 p-3.5 rounded-2xl border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300">Ringkasan Tugas Kantor</span>
+            <span id="summaryTotalText" class="text-[11px] text-amber-400 font-semibold">Total: 7 Tugas</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="bg-slate-900/90 p-2 rounded-xl border border-slate-800">
+              <div id="statDoneCount" class="font-extrabold text-emerald-400 text-base">4</div>
+              <div class="text-[10px] text-slate-400">Selesai</div>
+            </div>
+            <div class="bg-slate-900/90 p-2 rounded-xl border border-slate-800">
+              <div id="statWorkingCount" class="font-extrabold text-sky-400 text-base">2</div>
+              <div class="text-[10px] text-slate-400">Berjalan</div>
+            </div>
+            <button onclick="switchTab('approvals')" class="bg-slate-900/90 hover:bg-amber-500/10 p-2 rounded-xl border border-amber-500/30 transition-colors">
+              <div id="statReviewCount" class="font-extrabold text-amber-400 text-base">1</div>
+              <div class="text-[10px] text-amber-300">Butuh ACC</div>
+            </button>
           </div>
         </div>
-      </div>
+      </aside>
     </section>
 
     <!-- ===================================================================
@@ -531,7 +425,6 @@
 
       <!-- Kanban Board 3 Columns -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Column 1: Sedang Bekerja -->
         <div class="glass-panel rounded-2xl p-4 border border-sky-500/30">
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/70">
             <h3 class="font-bold text-sm text-sky-300 flex items-center gap-2">
@@ -542,7 +435,6 @@
           <div id="kanbanWorkingList" class="space-y-3"></div>
         </div>
 
-        <!-- Column 2: Menunggu Review Direksi -->
         <div class="glass-panel rounded-2xl p-4 border border-amber-500/30">
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/70">
             <h3 class="font-bold text-sm text-amber-300 flex items-center gap-2">
@@ -553,7 +445,6 @@
           <div id="kanbanReviewList" class="space-y-3"></div>
         </div>
 
-        <!-- Column 3: Selesai -->
         <div class="glass-panel rounded-2xl p-4 border border-emerald-500/30">
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/70">
             <h3 class="font-bold text-sm text-emerald-300 flex items-center gap-2">
@@ -567,7 +458,7 @@
     </section>
 
     <!-- ===================================================================
-         VIEW 3: PERSETUJUAN DIREKSI (CEO APPROVAL CENTER)
+         VIEW 3: PERSETUJUAN DIREKSI (CEO APPROVAL CENTER & RANGKUMAN WA)
          =================================================================== -->
     <section id="view-approvals" class="tab-view hidden flex-1 p-4 lg:p-6 max-w-[1400px] w-full mx-auto space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
@@ -575,12 +466,26 @@
           <h2 class="font-display font-bold text-xl sm:text-2xl text-white flex items-center gap-2.5">
             <i class="fa-solid fa-crown text-amber-400"></i> Meja Persetujuan Direksi (CEO Approval)
           </h2>
-          <p class="text-xs sm:text-sm text-slate-400">Tinjau deliverable strategis dari agen AI sebelum dipublikasikan atau dieksekusi lapangan.</p>
+          <p class="text-xs sm:text-sm text-slate-400">Tinjau deliverable strategis & setoran kerja tim dari WhatsApp sebelum dieksekusi.</p>
         </div>
       </div>
 
-      <div id="approvalsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Populated by JS -->
+      <div id="approvalsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <!-- Kotak Masuk Rangkuman Diskusi WA Otomatis (Grup & Pribadi) -->
+      <div class="glass-panel rounded-2xl p-5 border border-teal-500/40 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
+          <div>
+            <h3 class="font-display font-bold text-base text-teal-300 flex items-center gap-2">
+              <i class="fa-brands fa-whatsapp text-lg"></i> Rangkuman Diskusi WA Masuk (Grup & Pribadi)
+            </h3>
+            <p class="text-xs text-slate-400">Rekap otomatis diskusi panjang, laporan setoran kerja tim, dan poin penting dari WhatsApp.</p>
+          </div>
+          <button onclick="openWASummarizerModal()" class="px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 border border-teal-500/40 text-xs font-bold">
+            + Rangkum Manual
+          </button>
+        </div>
+        <div id="waAutoDigestList" class="space-y-3"></div>
       </div>
     </section>
 
@@ -593,7 +498,6 @@
         <p class="text-xs sm:text-sm text-slate-400">Metrik output harian PT Modern Jayaland — Cluster GMR3 & Operasional Korporat.</p>
       </div>
 
-      <!-- KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="glass-panel rounded-2xl p-4 border-l-4 border-emerald-400">
           <div class="text-xs text-slate-400 font-medium">Tingkat Penyelesaian Tugas</div>
@@ -617,12 +521,9 @@
         </div>
       </div>
 
-      <!-- Interactive Division Bar Chart -->
       <div class="glass-panel rounded-2xl p-5">
         <h3 class="font-bold text-base text-white mb-4">Output Tugas & Skor Efisiensi per Divisi</h3>
-        <div id="divisionReportBars" class="space-y-3">
-          <!-- Populated by JS -->
-        </div>
+        <div id="divisionReportBars" class="space-y-3"></div>
       </div>
     </section>
 
@@ -638,9 +539,7 @@
         <input id="agentSearchInput" oninput="renderAgentsDirectory()" type="text" placeholder="Cari divisi atau keahlian..." class="px-4 py-2 rounded-xl bg-navy-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400 w-full sm:w-64" />
       </div>
 
-      <div id="agentsDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        <!-- Populated by JS -->
-      </div>
+      <div id="agentsDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     </section>
 
     <!-- ===================================================================
@@ -652,7 +551,7 @@
         <p class="text-xs sm:text-sm text-slate-400">Hubungkan otak AI, WhatsApp Gateway, Google Sheets Auto-Sync, dan unduh file siap pakai.</p>
       </div>
 
-      <!-- Card 1: Koneksi Otak AI (Groq / Gemini / OpenAI & WhatsApp) -->
+      <!-- Card 1: Koneksi Otak AI & WhatsApp -->
       <div class="glass-panel rounded-2xl p-6 space-y-5 border border-sky-500/30">
         <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
           <div class="flex items-center gap-2.5">
@@ -705,7 +604,7 @@
           <div class="pt-3 border-t border-slate-700/70 space-y-3">
             <div class="flex items-center justify-between">
               <label class="text-emerald-300 font-bold flex items-center gap-1.5">
-                <i class="fa-brands fa-whatsapp text-base"></i> Integrasi Koordinasi WhatsApp (Fonnte / Wablas / WA Web)
+                <i class="fa-brands fa-whatsapp text-base"></i> Integrasi Koordinasi WhatsApp (Whapi / Fonnte / WA Web)
               </label>
               <span class="text-[11px] text-slate-400">Otomatis & Manual 1-Klik</span>
             </div>
@@ -726,7 +625,7 @@
               <input type="url" id="waGatewayUrlInput" oninput="saveAIConfig(true)" value="https://api.fonnte.com/send" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
             </div>
 
-            <!-- Auto-Sync Webhook Receiver (Incoming WA -> Auto Schedule & Task + Google Sheets DB) -->
+            <!-- Auto-Sync Webhook Receiver -->
             <div class="pt-3 border-t border-slate-700/60 space-y-2.5">
               <div class="flex items-center justify-between">
                 <label class="text-teal-300 font-bold flex items-center gap-1.5">
@@ -764,7 +663,6 @@
           </label>
         </div>
 
-        <!-- Unduh Aplikasi Jadi (.HTML) -->
         <div class="bg-gradient-to-r from-indigo-950/80 to-slate-900/80 p-4 rounded-xl border border-indigo-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <div class="font-bold text-white text-xs sm:text-sm">Unduh Aplikasi Jadi (.HTML)</div>
@@ -1406,6 +1304,15 @@
       { id: 'DONE-04', title: 'Input bon penerimaan material semen & besi pagi', division: 'Admin Proyek', time: '08:40 WIB' }
     ];
 
+    let waAutoDigests = [
+      {
+        id: 'DIGEST-01',
+        source: 'Grup Koordinasi Proyek & Marketing',
+        time: '09:15 WIB',
+        summary: 'Tim melaporkan 48 leads prospek GMR3 masuk pagi ini, progres video promo 30 detik mencapai 72%, dan Purchasing mengajukan PO Baja Ringan Tahap 2 untuk segera di-ACC Direksi.'
+      }
+    ];
+
     const chatHistories = {};
 
     // =========================================================================
@@ -1453,6 +1360,7 @@
       if (Array.isArray(snapshot.approvalItems)) approvalItems = snapshot.approvalItems;
       if (Array.isArray(snapshot.completedTasksHistory)) completedTasksHistory = snapshot.completedTasksHistory;
       if (Array.isArray(snapshot.scheduledMeetings)) scheduledMeetings = snapshot.scheduledMeetings;
+      if (Array.isArray(snapshot.waAutoDigests)) waAutoDigests = snapshot.waAutoDigests;
       if (snapshot.chatHistories && typeof snapshot.chatHistories === 'object') {
         Object.assign(chatHistories, snapshot.chatHistories);
       }
@@ -1474,6 +1382,7 @@
         approvalItems,
         completedTasksHistory,
         scheduledMeetings,
+        waAutoDigests,
         chatHistories
       };
     }
@@ -1512,29 +1421,17 @@
 
     // Application State
     let agents = JSON.parse(JSON.stringify(initialAgentsData));
-    let selectedAgentId = 'direktur'; // Default selected: Direktur Utama saat awal buka link
+    let selectedAgentId = 'direktur';
     let autoSimEnabled = true;
     let isMeetingMode = false;
     let isBreakTime = false;
     let cameraFollowCEO = false;
 
-    // Area aman untuk jalan-jalan santai saat jam istirahat (12:00 - 13:00 WIB)
     const breakWalkZones3D = [
-      { x: -17.8, z: -6.0 },  // Koridor lobi kiri atas
-      { x: -17.5, z: 3.5 },   // Area santai lobi depan
-      { x: -14.2, z: 11.8 },  // Sudut santai kiri bawah
-      { x: -7.5,  z: 12.2 },  // Lorong bawah kiri
-      { x: -1.5,  z: 11.8 },  // Lorong bawah tengah
-      { x: 4.5,   z: 12.4 },  // Lorong bawah kanan
-      { x: 10.5,  z: 12.2 },  // Area santai kanan bawah
-      { x: 17.5,  z: 11.5 },  // Area Musholla
-      { x: 18.2,  z: 4.5 },   // Koridor kanan tengah
-      { x: 18.0,  z: -2.5 },  // Area dekat kaca kanan
-      { x: 17.8,  z: -13.5 }, // Sudut belakang kanan
-      { x: 1.5,   z: -4.2 },  // Tepi taman atrium utara
-      { x: -4.5,  z: -0.5 },  // Tepi taman atrium barat
-      { x: 4.5,   z: 1.2 },   // Tepi taman atrium timur
-      { x: -1.2,  z: 4.3 }    // Tepi taman atrium selatan
+      { x: -17.8, z: -6.0 }, { x: -17.5, z: 3.5 }, { x: -14.2, z: 11.8 }, { x: -7.5, z: 12.2 },
+      { x: -1.5, z: 11.8 }, { x: 4.5, z: 12.4 }, { x: 10.5, z: 12.2 }, { x: 17.5, z: 11.5 },
+      { x: 18.2, z: 4.5 }, { x: 18.0, z: -2.5 }, { x: 17.8, z: -13.5 }, { x: 1.5, z: -4.2 },
+      { x: -4.5, z: -0.5 }, { x: 4.5, z: 1.2 }, { x: -1.2, z: 4.3 }
     ];
 
     function getRandomBreakStrollTarget(seedIdx = 0) {
@@ -1548,7 +1445,7 @@
 
     function checkBreakSchedule(forceApply = false) {
       const hour = new Date().getHours();
-      const nextBreakState = (hour === 12); // Otomatis aktif pukul 12:00 - 12:59 WIB
+      const nextBreakState = (hour === 12);
 
       if (nextBreakState !== isBreakTime || forceApply) {
         isBreakTime = nextBreakState;
@@ -1584,7 +1481,6 @@
       }
     }
 
-    // 3D World Coordinates Mapping for Each Division (X, Z in 3D floor space)
     const worldCoords3D = {
       direktur:        { x: -13.5, z: -11.5 },
       reception:       { x: -16.5, z: -1.5 },
@@ -1604,7 +1500,6 @@
       pengawas_proyek: { x: 6.5,   z: 8.5 }
     };
 
-    // Three.js Globals
     let scene, camera, renderer, raycaster, mouseVec;
     let ceoAvatar = null;
     const agent3DMap = {};
@@ -1612,7 +1507,6 @@
     let floorPlaneMesh = null;
     let targetRingMesh = null;
 
-    // Camera Orbit & CEO Movement State
     let camYaw = 0.72;
     let camPitch = 0.68;
     let camDist = 31;
@@ -1653,7 +1547,6 @@
       raycaster = new THREE.Raycaster();
       mouseVec = new THREE.Vector2();
 
-      // Lighting (Warm Corporate Gold + Cool Sky Fill)
       const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.85);
       scene.add(hemiLight);
 
@@ -1694,7 +1587,6 @@
     }
 
     function buildOfficeArchitecture() {
-      // Main Marble Floor
       const floorGeo = new THREE.BoxGeometry(42, 0.8, 32);
       const floorMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.15 });
       floorPlaneMesh = new THREE.Mesh(floorGeo, floorMat);
@@ -1702,14 +1594,12 @@
       floorPlaneMesh.receiveShadow = true;
       scene.add(floorPlaneMesh);
 
-      // Subtle Floor Tile Grid
       const gridHelper = new THREE.GridHelper(40, 20, 0xf59e0b, 0x334155);
       gridHelper.position.y = 0.02;
       gridHelper.material.opacity = 0.25;
       gridHelper.material.transparent = true;
       scene.add(gridHelper);
 
-      // Click-to-Walk Target Indicator Ring
       const ringGeo = new THREE.RingGeometry(0.45, 0.68, 32);
       const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
       targetRingMesh = new THREE.Mesh(ringGeo, ringMat);
@@ -1718,7 +1608,6 @@
       targetRingMesh.visible = false;
       scene.add(targetRingMesh);
 
-      // Back Walls (Navy & Warm Wood Accent)
       const wallMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
       const backWall = new THREE.Mesh(new THREE.BoxGeometry(42, 5.2, 0.6), wallMat);
       backWall.position.set(0, 2.6, -16);
@@ -1730,7 +1619,6 @@
       leftWall.receiveShadow = true;
       scene.add(leftWall);
 
-      // ORCA PT Modern Jayaland Logo Banner on Left Wall
       const bannerCanvas = document.createElement('canvas');
       bannerCanvas.width = 512;
       bannerCanvas.height = 256;
@@ -1756,7 +1644,6 @@
       bannerMesh.position.set(-20.65, 2.7, -5.5);
       scene.add(bannerMesh);
 
-      // Glass Partitions (Direktur Room, Ruang Meeting, HRD, Purchasing, Konsultan)
       const glassMat = new THREE.MeshPhysicalMaterial({
         color: 0x38bdf8,
         transparent: true,
@@ -1776,7 +1663,6 @@
       addGlassPartition(0.15, 3.4, 7.2, 8.8, -12.4);
       addGlassPartition(0.15, 3.4, 7.2, 14.2, -12.4);
 
-      // Center Courtyard Atrium Garden (Tree + Glowing Orbs)
       const planter = new THREE.Mesh(
         new THREE.BoxGeometry(5.8, 0.65, 5.2),
         new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 })
@@ -1821,7 +1707,6 @@
         scene.add(orb);
       });
 
-      // Conference Table in Ruang Meeting
       const confTable = new THREE.Mesh(
         new THREE.BoxGeometry(5.2, 0.2, 2.2),
         new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.4 })
@@ -1830,7 +1715,6 @@
       confTable.castShadow = true;
       scene.add(confTable);
 
-      // Reception Desk
       const recepDesk = new THREE.Mesh(
         new THREE.BoxGeometry(1.4, 1.1, 3.4),
         new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
@@ -1839,7 +1723,6 @@
       recepDesk.castShadow = true;
       scene.add(recepDesk);
 
-      // Musholla Prayer Area
       const mushollaCarpet = new THREE.Mesh(
         new THREE.BoxGeometry(4.4, 0.08, 4.4),
         new THREE.MeshStandardMaterial({ color: 0x047857 })
@@ -1847,7 +1730,6 @@
       mushollaCarpet.position.set(17.5, 0.04, 11.5);
       scene.add(mushollaCarpet);
 
-      // Workstation Desks + Monitors for Every Division
       const deskMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.45 });
       const monitorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0284c7, emissiveIntensity: 0.35 });
 
@@ -2430,38 +2312,52 @@
       const agent = agents.find(a => a.id === selectedAgentId) || agents[0];
       if (!agent) return;
 
-      document.getElementById('drawerHeaderTitle').textContent = agent.name;
-      document.getElementById('drawerAgentName').textContent = agent.name;
-      document.getElementById('drawerAgentGender').textContent = `(${agent.gender})`;
-      document.getElementById('drawerAgentRoleTag').textContent = agent.role;
-      document.getElementById('drawerAvatarBox').innerHTML = generateAvatarSVG(agent);
+      const elTitle = document.getElementById('drawerHeaderTitle');
+      if (elTitle) elTitle.textContent = agent.name;
+      const elName = document.getElementById('drawerAgentName');
+      if (elName) elName.textContent = agent.name;
+      const elGender = document.getElementById('drawerAgentGender');
+      if (elGender) elGender.textContent = `(${agent.gender})`;
+      const elRole = document.getElementById('drawerAgentRoleTag');
+      if (elRole) elRole.textContent = agent.role;
+      const elAvatar = document.getElementById('drawerAvatarBox');
+      if (elAvatar) elAvatar.innerHTML = generateAvatarSVG(agent);
 
       const badge = document.getElementById('drawerStatusBadge');
-      if (isBreakTime && agent.id !== 'direktur' && !isMeetingMode) {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-orange-400"></span><span>☕ Istirahat (12:00–13:00)</span>`;
-      } else if (agent.status === 'Bekerja') {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span><span>Bekerja</span>`;
-      } else if (agent.status === 'Review') {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>Menunggu Review</span>`;
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Siap</span>`;
+      if (badge) {
+        if (isBreakTime && agent.id !== 'direktur' && !isMeetingMode) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-orange-400"></span><span>☕ Istirahat (12:00–13:00)</span>`;
+        } else if (agent.status === 'Bekerja') {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span><span>Bekerja</span>`;
+        } else if (agent.status === 'Review') {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>Menunggu Review</span>`;
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Siap</span>`;
+        }
       }
 
-      document.getElementById('drawerTaskTitle').textContent = agent.task.title;
-      document.getElementById('drawerProgressText').textContent = `${agent.task.progress}%`;
-      document.getElementById('drawerProgressBar').style.width = `${agent.task.progress}%`;
-      document.getElementById('drawerStartTime').textContent = agent.task.startTime;
-      document.getElementById('drawerEstTime').textContent = agent.task.estTime;
+      const elTaskTitle = document.getElementById('drawerTaskTitle');
+      if (elTaskTitle) elTaskTitle.textContent = agent.task.title;
+      const elProgTxt = document.getElementById('drawerProgressText');
+      if (elProgTxt) elProgTxt.textContent = `${agent.task.progress}%`;
+      const elProgBar = document.getElementById('drawerProgressBar');
+      if (elProgBar) elProgBar.style.width = `${agent.task.progress}%`;
+      const elStart = document.getElementById('drawerStartTime');
+      if (elStart) elStart.textContent = agent.task.startTime;
+      const elEst = document.getElementById('drawerEstTime');
+      if (elEst) elEst.textContent = agent.task.estTime;
 
       const prioEl = document.getElementById('drawerPriorityBadge');
-      prioEl.textContent = agent.task.priority;
-      prioEl.className = agent.task.priority === 'Tinggi'
-        ? 'px-2.5 py-0.5 rounded-md font-bold text-[11px] bg-rose-500/20 text-rose-300 border border-rose-500/40'
-        : 'px-2.5 py-0.5 rounded-md font-bold text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      if (prioEl) {
+        prioEl.textContent = agent.task.priority;
+        prioEl.className = agent.task.priority === 'Tinggi'
+          ? 'px-2.5 py-0.5 rounded-md font-bold text-[11px] bg-rose-500/20 text-rose-300 border border-rose-500/40'
+          : 'px-2.5 py-0.5 rounded-md font-bold text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      }
     }
 
     function renderBottomRoster() {
@@ -2498,19 +2394,39 @@
       const elRev = document.getElementById('statReviewCount');
       const elTot = document.getElementById('summaryTotalText');
       const elBadge = document.getElementById('approvalBadgeCount');
-      const elFootRev = document.getElementById('footerReviewCount');
 
       if (elDone) elDone.textContent = doneCount;
       if (elWork) elWork.textContent = workingCount;
       if (elRev) elRev.textContent = reviewCount;
       if (elTot) elTot.textContent = `Total: ${total} Tugas`;
       if (elBadge) elBadge.textContent = reviewCount;
-      if (elFootRev) elFootRev.textContent = reviewCount;
     }
 
-    function toggleDrawerCollapse() {
-      const drawer = document.getElementById('agentProfileDrawer');
-      if (drawer) drawer.classList.toggle('hidden');
+    function toggleNotifications() {
+      const pop = document.getElementById('notifPopover');
+      if (!pop) return;
+      pop.classList.toggle('hidden');
+      if (!pop.classList.contains('hidden')) {
+        const list = document.getElementById('notifList');
+        const items = [
+          ...approvalItems.filter(i => i.status === 'pending').map(i => ({
+            icon: 'fa-crown text-amber-400',
+            text: `Menunggu ACC: ${escapeHTML(i.title)}`,
+            time: i.submittedAt
+          })),
+          ...waAutoDigests.slice(0, 3).map(d => ({
+            icon: 'fa-brands fa-whatsapp text-teal-400',
+            text: `Rangkuman WA (${escapeHTML(d.source)})`,
+            time: d.time
+          }))
+        ];
+        list.innerHTML = items.map(it => `
+          <div class="p-2.5 rounded-xl bg-navy-950/80 border border-slate-800 space-y-1">
+            <div class="text-slate-200 font-medium"><i class="fa-solid ${it.icon} mr-1"></i> ${it.text}</div>
+            <div class="text-[10px] text-slate-400">${it.time}</div>
+          </div>
+        `).join('') || '<p class="text-slate-400">Tidak ada notifikasi baru.</p>';
+      }
     }
 
     function switchTab(tabName) {
@@ -2588,67 +2504,87 @@
       `).join('');
     }
 
-    function renderApprovalsView() {
-      const container = document.getElementById('approvalsContainer');
-      if (!container) return;
-      container.innerHTML = approvalItems.map(item => `
-        <div class="glass-panel rounded-2xl p-5 border ${item.status === 'pending' ? 'border-amber-500/50' : 'border-emerald-500/40'} space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">${item.division}</span>
-            <span class="text-xs text-slate-400">${item.submittedAt} • Nilai: <strong class="text-white">${item.budget}</strong></span>
-          </div>
-          <h3 class="font-bold text-base text-white">${escapeHTML(item.title)}</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">${escapeHTML(item.summary)}</p>
-          ${item.status === 'pending' ? `
-            <div class="flex items-center gap-2 pt-2">
-              <button onclick="approveItem('${item.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs">
-                <i class="fa-solid fa-check"></i> Setujui (ACC Direksi)
-              </button>
-              <button onclick="showToast('Catatan revisi dikirim ke ${item.division}')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs">
-                Minta Revisi
-              </button>
-            </div>
-          ` : `<div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-circle-check"></i> Telah Disetujui Direksi</div>`}
-        </div>
-      `).join('');
-    }
-
-    function approveItem(id) {
-      const item = approvalItems.find(i => i.id === id);
-      if (!item) return;
+    function approveItem(appId) {
+      const item = approvalItems.find(i => i.id === appId);
+      if (!item || item.status === 'approved') return;
       item.status = 'approved';
-      const ag = agents.find(a => a.id === item.agentId);
-      if (ag) {
-        ag.status = 'Siap';
-        ag.task.progress = 100;
-        ag.task.estTime = 'Disetujui CEO';
+
+      const agent = agents.find(a => a.id === item.agentId);
+      if (agent) {
+        agent.status = 'Siap';
+        agent.task.progress = 100;
+        agent.task.estTime = 'Disetujui Direksi';
       }
-      completedTasksHistory.unshift({ id: item.id, title: item.title, division: item.division, time: getCurrentTimeWIB() });
+
+      completedTasksHistory.unshift({
+        id: 'DONE-' + Date.now(),
+        title: item.title,
+        division: item.division,
+        time: getCurrentTimeWIB()
+      });
+
       saveStateToDatabase(true);
-      updateDashboardSummaryCounts();
       renderApprovalsView();
       updateRightDrawer();
-      showToast(`Dokumen ${item.division} resmi disetujui!`);
-      dispatchWhatsAppMessage(`✅ *PERSETUJUAN DIREKSI (ACC CEO)*\n\n📄 *Dokumen:* ${item.title}\n🏢 *Divisi:* ${item.division}\n💰 *Anggaran:* ${item.budget}\n⏰ *Waktu ACC:* ${getCurrentTimeWIB()}\n\n_PT Modern Jayaland — ORCA Virtual Office_`, true);
+      renderBottomRoster();
+      updateDashboardSummaryCounts();
+      showToast(`✅ "${item.title}" resmi di-ACC Direksi!`);
+      dispatchWhatsAppMessage(`✅ *PERSETUJUAN DIREKSI (ACC) — PT MODERN JAYALAND*\n\n📌 *Dokumen:* ${item.title}\n👤 *Divisi:* ${item.division}\n⏰ *Waktu ACC:* ${getCurrentTimeWIB()}\n\n_Status: DISETUJUI DIREKTUR UTAMA_`, true);
+    }
+
+    function renderApprovalsView() {
+      const container = document.getElementById('approvalsContainer');
+      if (container) {
+        container.innerHTML = approvalItems.map(item => `
+          <div class="glass-panel rounded-2xl p-5 border ${item.status === 'pending' ? 'border-amber-500/50' : 'border-emerald-500/40'} space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">${item.division}</span>
+              <span class="text-xs text-slate-400">${item.submittedAt} • <strong class="text-white">${item.budget}</strong></span>
+            </div>
+            <h3 class="font-bold text-base text-white">${escapeHTML(item.title)}</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">${escapeHTML(item.summary)}</p>
+            ${item.status === 'pending' ? `
+              <div class="flex items-center gap-2 pt-2">
+                <button onclick="approveItem('${item.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs">
+                  <i class="fa-solid fa-check"></i> Setujui (ACC Direksi)
+                </button>
+                <button onclick="showToast('Catatan revisi dikirim ke ${item.division}')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs">
+                  Minta Revisi
+                </button>
+              </div>
+            ` : `<div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-circle-check"></i> Telah Disetujui Direksi</div>`}
+          </div>
+        `).join('');
+      }
+
+      const digestList = document.getElementById('waAutoDigestList');
+      if (digestList) {
+        digestList.innerHTML = waAutoDigests.map(d => `
+          <div class="bg-navy-950/80 p-3.5 rounded-xl border border-slate-700/70 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-teal-300"><i class="fa-brands fa-whatsapp"></i> ${escapeHTML(d.source)}</span>
+              <span class="text-slate-400">${escapeHTML(d.time)}</span>
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">${d.summary}</p>
+          </div>
+        `).join('') || '<p class="text-xs text-slate-500">Belum ada rangkuman diskusi WA baru.</p>';
+      }
     }
 
     function renderReportsView() {
       const bars = document.getElementById('divisionReportBars');
       if (!bars) return;
-      bars.innerHTML = agents.slice(0, 8).map((a, idx) => {
-        const pct = 86 + ((idx * 3) % 14);
-        return `
-          <div class="space-y-1">
-            <div class="flex justify-between text-xs">
-              <span class="font-semibold text-slate-200">${a.name} <span class="text-slate-400">(${a.role})</span></span>
-              <span class="font-bold text-emerald-400">${pct}% Efisiensi</span>
-            </div>
-            <div class="w-full h-2 bg-navy-950 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400" style="width:${pct}%"></div>
-            </div>
+      bars.innerHTML = agents.filter(a => a.id !== 'direktur').map(a => `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-200">${a.name} <span class="text-slate-400">(${a.role})</span></span>
+            <span class="font-bold text-amber-300">${a.task.progress}%</span>
           </div>
-        `;
-      }).join('');
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full rounded-full" style="width:${a.task.progress}%; background:${a.accentColor}"></div>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderAgentsDirectory() {
@@ -2659,91 +2595,63 @@
       grid.innerHTML = filtered.map(a => `
         <div class="glass-panel rounded-2xl p-4 border border-slate-700/70 flex flex-col justify-between gap-3">
           <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl overflow-hidden border border-amber-400/50 flex-shrink-0">${generateAvatarSVG(a)}</div>
+            <div class="w-12 h-12 rounded-xl overflow-hidden border border-slate-600 flex-shrink-0">${generateAvatarSVG(a)}</div>
             <div class="min-w-0">
               <h4 class="font-bold text-sm text-white truncate">${a.name}</h4>
               <p class="text-[11px] text-slate-400 truncate">${a.role}</p>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-amber-300">${a.status} • ${a.task.progress}%</span>
             </div>
           </div>
           <p class="text-xs text-slate-300 line-clamp-2">${escapeHTML(a.task.title)}</p>
-          <button onclick="switchTab('office'); selectAgent('${a.id}'); openAgentChatModal();" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-navy-950 text-xs font-bold text-slate-200 transition-colors">
-            Buka Ruang Kerja & Chat AI
-          </button>
+          <div class="flex gap-2">
+            <button onclick="selectAgent('${a.id}'); switchTab('office');" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Lihat di Kantor</button>
+            <button onclick="selectAgent('${a.id}'); openAgentChatModal();" class="flex-1 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold">Chat AI</button>
+          </div>
         </div>
       `).join('');
-    }
-
-    function toggleNotifications() {
-      const pop = document.getElementById('notifPopover');
-      if (!pop) return;
-      pop.classList.toggle('hidden');
-      document.getElementById('notifList').innerHTML = `
-        <div class="p-2.5 rounded-xl bg-navy-950/80 border border-slate-800">
-          <div class="font-bold text-amber-300">Purchasing • 09:12 WIB</div>
-          <p class="text-slate-300 mt-0.5">Menunggu ACC Direksi untuk PO Baja Ringan & Granit GMR3.</p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-navy-950/80 border border-slate-800">
-          <div class="font-bold text-sky-300">IT & Content • 09:05 WIB</div>
-          <p class="text-slate-300 mt-0.5">Progres rendering video promo GMR3 mencapai 72%.</p>
-        </div>
-      `;
-    }
-
-    function triggerManualPulse() {
-      agents.forEach(a => {
-        if (a.status === 'Bekerja' && a.task.progress < 99) {
-          a.task.progress = Math.min(99, a.task.progress + 5);
-        }
-      });
-      updateRightDrawer();
-      showToast('Data progres seluruh agen AI diperbarui!');
-    }
-
-    function toggleAutoSimulation(enabled) {
-      autoSimEnabled = enabled;
-      showToast(enabled ? 'Simulasi pergerakan AI diaktifkan.' : 'Simulasi pergerakan dijeda.');
-    }
-
-    function resetDemoState() {
-      agents = JSON.parse(JSON.stringify(initialAgentsData));
-      agents.forEach(a => {
-        a.home3D = { ...(worldCoords3D[a.id] || { x: 0, z: 0 }) };
-        if (a.id === 'direktur' && ceoAvatar) {
-          ceoAvatar.root.position.set(a.home3D.x, 0, a.home3D.z);
-          ceoAvatar.targetPos = null;
-        } else {
-          const c = agent3DMap[a.id];
-          if (c) c.root.position.set(a.home3D.x, 0, a.home3D.z);
-        }
-      });
-      saveStateToDatabase(true);
-      selectAgent('direktur');
-      showToast('Database & posisi kantor 3D dikembalikan ke awal.');
     }
 
     function handleCreateTask(e) {
       e.preventDefault();
       const agentId = document.getElementById('newTaskAgentSelect').value;
       const desc = document.getElementById('newTaskDesc').value.trim();
-      const prio = document.getElementById('newTaskPriority').value;
-      const dur = document.getElementById('newTaskDuration').value;
+      const priority = document.getElementById('newTaskPriority').value;
+      const duration = document.getElementById('newTaskDuration').value;
+
       const agent = agents.find(a => a.id === agentId);
       if (agent && desc) {
         agent.status = 'Bekerja';
         agent.task = {
           title: desc,
-          progress: 12,
+          progress: 10,
           startTime: getCurrentTimeWIB(),
-          estTime: `+${dur}`,
-          priority: prio,
-          subtasks: ['Inisialisasi brief & analisis data (Selesai)', 'Eksekusi produksi utama oleh AI (Berjalan)', 'Finalisasi kualitas & laporan CEO']
+          estTime: `+${duration}`,
+          priority,
+          subtasks: ['Menerima instruksi Direksi (Selesai)', 'Analisis & penyusunan draf awal (Berjalan)', 'Finalisasi laporan untuk review']
         };
+        selectedAgentId = agent.id;
         saveStateToDatabase(true);
-        selectAgent(agent.id);
+        updateRightDrawer();
+        renderBottomRoster();
+        updateDashboardSummaryCounts();
         closeModal('newTaskModal');
-        showToast(`Tugas baru dikirim ke ${agent.name}!`);
-        dispatchWhatsAppMessage(`🚀 *INSTRUKSI TUGAS BARU — ORCA AI*\n\n👤 *Divisi:* ${agent.name}\n📋 *Tugas:* ${desc}\n🔥 *Prioritas:* ${prio}\n⏱️ *Estimasi:* ${dur}\n\n_PT Modern Jayaland_`, true);
+        document.getElementById('newTaskDesc').value = '';
+        showToast(`Tugas baru dimulai oleh ${agent.name}!`);
       }
+    }
+
+    function toggleAutoSimulation(enabled) {
+      autoSimEnabled = enabled;
+      showToast(enabled ? 'Simulasi otomatis diaktifkan.' : 'Simulasi otomatis dijeda.');
+    }
+
+    function resetDemoState() {
+      agents = JSON.parse(JSON.stringify(initialAgentsData));
+      selectedAgentId = 'direktur';
+      saveStateToDatabase(true);
+      updateRightDrawer();
+      renderBottomRoster();
+      showToast('Data & posisi kantor dikembalikan ke pengaturan awal.');
     }
 
     // =========================================================================
@@ -3285,6 +3193,14 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         `Rangkum percakapan grup WhatsApp berikut secara ringkas ke dalam poin utama, keputusan penting, dan pembagian divisi:\n\n${rawChat}`
       );
 
+      waAutoDigests.unshift({
+        id: 'DIGEST-' + Date.now(),
+        source: 'Rangkuman Manual Chat WA',
+        time: getCurrentTimeWIB(),
+        summary: summaryReply
+      });
+      saveStateToDatabase(true);
+
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Rangkum & Analisis AI';
@@ -3367,8 +3283,11 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       const lines = rawChatText.split('\n').map(l => l.trim()).filter(Boolean);
       let routedCount = 0;
       let autoApprovedCount = 0;
+      let submissionCount = 0;
 
       lines.forEach(line => {
+        const senderMatch = line.match(/^\[.*?\]\s*([^:]+):\s*/);
+        const senderName = senderMatch ? senderMatch[1].trim() : sourceLabel;
         const cleanBody = line.replace(/^\[.*?\]\s*[^:]+:\s*/, '').trim();
         if (!cleanBody) return;
 
@@ -3385,43 +3304,44 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
           return;
         }
 
-        const isAskingApproval = /(minta acc|mohon acc|butuh acc|acc dong|persetujuan|review dong)/i.test(cleanBody);
-        const isTaskInstruction = /(tolong|kerjakan|buatkan|siapkan|cek|proses|revisi|update)/i.test(cleanBody);
+        const isSubmissionOrApproval = /(minta acc|mohon acc|butuh acc|acc dong|persetujuan|review dong|sudah selesai|sudah beres|sudah jadi|setor tugas|laporan selesai|siap dicek|mohon dicek|terlampir laporan)/i.test(cleanBody);
+        const isTaskInstruction = /(tolong|kerjakan|buatkan|siapkan|cek|proses|revisi|update|bantu|tolongin)/i.test(cleanBody);
 
-        if (isAskingApproval || isTaskInstruction) {
-          const targetAgent = detectTargetDivisionFromText(cleanBody);
+        if (isSubmissionOrApproval || isTaskInstruction) {
+          const targetAgent = detectTargetDivisionFromText(`${senderName} ${cleanBody}`);
           if (targetAgent && targetAgent.id !== 'direktur') {
             routedCount++;
-            if (isAskingApproval) {
+            if (isSubmissionOrApproval) {
+              submissionCount++;
               const newAppId = 'APP-' + String(approvalItems.length + 1).padStart(3, '0');
               targetAgent.status = 'Review';
-              targetAgent.task.title = cleanBody;
-              targetAgent.task.progress = 95;
-              targetAgent.task.estTime = 'Menunggu ACC';
+              targetAgent.task.title = `[Setoran WA] ${cleanBody}`;
+              targetAgent.task.progress = 100;
+              targetAgent.task.estTime = 'Menunggu ACC Direksi';
 
               approvalItems.unshift({
                 id: newAppId,
-                title: cleanBody,
+                title: `Setoran Tugas (${senderName}): ${cleanBody.slice(0, 80)}`,
                 division: targetAgent.name,
                 agentId: targetAgent.id,
                 submittedAt: getCurrentTimeWIB(),
-                budget: 'Sesuai Pengajuan WA',
+                budget: 'Setoran Hasil Kerja WA',
                 priority: 'Tinggi',
-                summary: `Permintaan persetujuan otomatis terdeteksi dari ${sourceLabel} untuk divisi ${targetAgent.name}.`,
+                summary: `Pengirim "${senderName}" menyetor hasil pekerjaan / meminta persetujuan via WhatsApp: "${cleanBody}"`,
                 status: 'pending'
               });
             } else {
               targetAgent.status = 'Bekerja';
               targetAgent.task = {
-                title: cleanBody,
+                title: `[Tugas WA] ${cleanBody}`,
                 progress: 15,
                 startTime: getCurrentTimeWIB(),
                 estTime: '+30 menit',
                 priority: 'Tinggi',
                 subtasks: [
-                  `Instruksi otomatis diterima dari ${sourceLabel} (Selesai)`,
-                  `Eksekusi utama oleh ${targetAgent.name} (Berjalan)`,
-                  'Verifikasi hasil & laporan ke Direktur'
+                  `Tugas masuk dari ${senderName} via WhatsApp (Selesai)`,
+                  `Diproses oleh divisi ${targetAgent.name} (Berjalan)`,
+                  'Siap disetor kembali untuk ACC Direksi'
                 ]
               };
             }
@@ -3434,9 +3354,44 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         updateRightDrawer();
         renderBottomRoster();
         updateDashboardSummaryCounts();
-        showToast(`🔔 ${routedCount > 0 ? routedCount + ' tugas baru diarahkan ke tim AI' : autoApprovedCount + ' dokumen resmi di-ACC'} dari WA!`, true, 'Update Aktivitas ORCA AI');
+        if (!document.getElementById('view-approvals')?.classList.contains('hidden')) {
+          renderApprovalsView();
+        }
+        const alertMsg = submissionCount > 0
+          ? `📥 ${submissionCount} setoran tugas selesai dari WA masuk ke Persetujuan Direksi (Menunggu ACC)!`
+          : `🔔 ${routedCount > 0 ? routedCount + ' tugas masuk baru dari WA dicatat' : autoApprovedCount + ' dokumen resmi di-ACC'}!`;
+        showToast(alertMsg, true, submissionCount > 0 ? 'Setoran Tugas WA Menunggu ACC!' : 'Tugas Baru Masuk dari WA');
       }
-      return { routedCount, autoApprovedCount };
+      return { routedCount, autoApprovedCount, submissionCount };
+    }
+
+    async function autoSummarizeIncomingWADiscussion(combinedNewChat, sourceLabel = 'WhatsApp (Grup / Pribadi)') {
+      const meaningfulLines = combinedNewChat
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length > 18);
+
+      if (meaningfulLines.length < 2 && combinedNewChat.length < 90) return;
+
+      const directorAgent = agents[0];
+      const summaryReply = await fetchAgentAIReply(
+        directorAgent,
+        `Rangkum inti percakapan WhatsApp berikut menjadi 2-3 kalimat padat untuk Direktur Utama (soroti: 1. Topik diskusi, 2. Tugas yang masuk, 3. Laporan/setoran yang butuh ACC):\n\n${combinedNewChat}`
+      );
+
+      waAutoDigests.unshift({
+        id: 'DIGEST-' + Date.now(),
+        source: sourceLabel,
+        time: getCurrentTimeWIB(),
+        summary: summaryReply
+      });
+      if (waAutoDigests.length > 15) waAutoDigests.pop();
+
+      saveStateToDatabase(true);
+      if (!document.getElementById('view-approvals')?.classList.contains('hidden')) {
+        renderApprovalsView();
+      }
+      showToast('📝 Rangkuman diskusi WA baru tersimpan di tab Persetujuan Direksi!', true, 'Rangkuman Chat WA Baru');
     }
 
     async function syncIncomingWAWebhook(manualTrigger = false) {
@@ -3467,6 +3422,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         if (newCount > 0) {
           extractAndApplyScheduleFromText(combinedNewChat, 'Auto-Webhook WA');
           processIncomingWACommandsAndRouting(combinedNewChat, 'Auto-Webhook WA');
+          await autoSummarizeIncomingWADiscussion(combinedNewChat, 'Chat WA Masuk (Otomatis)');
         } else if (manualTrigger) {
           showToast('Tidak ada pesan WA baru di Google Apps Script.');
         }
@@ -3547,7 +3503,6 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
 
-        // Nada "Ting-Tong" lembut khas notifikasi kantor
         [880, 1174.66].forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
