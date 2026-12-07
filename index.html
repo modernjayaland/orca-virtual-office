@@ -468,9 +468,14 @@
           </h2>
           <p class="text-xs sm:text-sm text-slate-400">Tinjau pengajuan dari WhatsApp (Konten, Finance, Legal, Purchasing, Proyek) — klik ACC otomatis mengupdate Google Sheets.</p>
         </div>
-        <button onclick="syncIncomingWAWebhook(true)" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2">
-          <i class="fa-solid fa-rotate"></i> Tarik Laporan WA Terbaru
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="clearProcessedApprovals()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors" title="Hapus semua item yang sudah di-ACC atau direvisi">
+            <i class="fa-solid fa-broom"></i> Bersihkan Selesai
+          </button>
+          <button onclick="syncIncomingWAWebhook(true)" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2">
+            <i class="fa-solid fa-rotate"></i> Tarik Laporan WA Terbaru
+          </button>
+        </div>
       </div>
 
       <div id="approvalsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
@@ -1582,9 +1587,53 @@
       showToast(`📝 Catatan revisi dikirim ke ${item.division} & status Sheets diperbarui.`);
     }
 
-    // =========================================================================
-    // 1. REAL-TIME 3D VIRTUAL OFFICE ENGINE (THREE.JS)
-    // =========================================================================
+    function deleteApprovalItem(appId) {
+      const idx = approvalItems.findIndex(i => i.id === appId);
+      if (idx === -1) return;
+      const removed = approvalItems[idx];
+
+      if (removed.sheetRowIndex) {
+        pushApprovalStatusToSheet(removed.sheetRowIndex, 'DIHAPUS DIREKTUR', removed.sourceWebhookUrl || '');
+      }
+
+      const agent = agents.find(a => a.id === removed.agentId);
+      if (agent && agent.status === 'Review') {
+        agent.status = 'Siap';
+        agent.task.estTime = 'Standby';
+      }
+
+      approvalItems.splice(idx, 1);
+      saveStateToDatabase(true);
+      renderApprovalsView();
+      updateRightDrawer();
+      renderBottomRoster();
+      updateDashboardSummaryCounts();
+      showToast(`🗑️ Item "${removed.title.slice(0, 45)}..." telah dihapus.`);
+    }
+
+    function clearProcessedApprovals() {
+      const beforeCount = approvalItems.length;
+      approvalItems = approvalItems.filter(i => i.status === 'pending');
+      const deletedCount = beforeCount - approvalItems.length;
+      if (deletedCount === 0) {
+        showToast('Tidak ada item selesai/revisi yang perlu dibersihkan.');
+        return;
+      }
+      saveStateToDatabase(true);
+      renderApprovalsView();
+      updateDashboardSummaryCounts();
+      showToast(`🧹 ${deletedCount} item pengajuan lama berhasil dibersihkan!`);
+    }
+
+    function deleteWADigestItem(digestId) {
+      const idx = waAutoDigests.findIndex(d => d.id === digestId);
+      if (idx === -1) return;
+      waAutoDigests.splice(idx, 1);
+      saveStateToDatabase(true);
+      renderApprovalsView();
+      showToast('🗑️ Rangkuman diskusi WA dihapus.');
+    }
+
     const worldCoords3D = {
       direktur:        { x: -13.5, z: -11.5 },
       reception:       { x: -16.5, z: -1.5 },
@@ -2633,9 +2682,14 @@
       if (container) {
         container.innerHTML = approvalItems.map(item => `
           <div class="glass-panel rounded-2xl p-5 border ${item.status === 'pending' ? 'border-amber-500/50' : (item.status === 'rejected' ? 'border-rose-500/40' : 'border-emerald-500/40')} space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">${escapeHTML(item.division)}</span>
-              <span class="text-xs text-slate-400">${escapeHTML(item.submittedAt)} • <strong class="text-white">${escapeHTML(item.budget)}</strong></span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-400">${escapeHTML(item.submittedAt)} • <strong class="text-white">${escapeHTML(item.budget)}</strong></span>
+                <button onclick="deleteApprovalItem('${item.id}')" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 flex items-center justify-center transition-colors" title="Hapus pengajuan / data percobaan ini">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
             </div>
             <h3 class="font-bold text-base text-white">${escapeHTML(item.title)}</h3>
             <div class="text-xs text-slate-300 leading-relaxed whitespace-pre-line bg-navy-950/60 p-3 rounded-xl border border-slate-800">${escapeHTML(item.summary)}</div>
@@ -2652,16 +2706,21 @@
               ? `<div class="text-xs font-bold text-rose-400"><i class="fa-solid fa-rotate-left"></i> Diminta Revisi oleh Direksi</div>`
               : `<div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-circle-check"></i> Telah Disetujui Direksi (Tercatat di Google Sheets)</div>`)}
           </div>
-        `).join('');
+        `).join('') || '<div class="col-span-full glass-panel rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada pengajuan yang perlu disetujui saat ini.</div>';
       }
 
       const digestList = document.getElementById('waAutoDigestList');
       if (digestList) {
         digestList.innerHTML = waAutoDigests.map(d => `
           <div class="bg-navy-950/80 p-3.5 rounded-xl border border-slate-700/70 space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center justify-between text-xs gap-2">
               <span class="font-bold text-teal-300"><i class="fa-brands fa-whatsapp"></i> ${escapeHTML(d.source)}</span>
-              <span class="text-slate-400">${escapeHTML(d.time)}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-slate-400">${escapeHTML(d.time)}</span>
+                <button onclick="deleteWADigestItem('${d.id}')" class="w-6 h-6 rounded-md bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 flex items-center justify-center transition-colors" title="Hapus rangkuman ini">
+                  <i class="fa-solid fa-trash-can text-[10px]"></i>
+                </button>
+              </div>
             </div>
             <p class="text-xs text-slate-200 leading-relaxed">${d.summary}</p>
           </div>
@@ -3611,6 +3670,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
               : getCurrentTimeWIB();
 
             if (!rawMsg && !aiSummary) return;
+            if (/^ignore$/i.test(aiSummary) || /^(ok|oke|siap|makasih|terima kasih|terimakasih|baik|sip|noted|aman|ya|iya|halo|pagi|siang|sore|malam)[.!?]*$/i.test(rawMsg)) return;
 
             totalCombinedRawLines += `[${timeCol}] ${sender}: ${rawMsg || aiSummary}\n`;
             const combinedSearch = `${row.Divisi_Terkait || ''} ${aiSummary} ${rawMsg}`;
@@ -3628,28 +3688,30 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
               summary: aiSummary || rawMsg
             });
 
-            const appId = `${hook.label}-SHEET-${rowIdx}`;
-            if (!approvalItems.some(a => a.id === appId)) {
-              approvalItems.unshift({
-                id: appId,
-                sheetRowIndex: rowIdx,
-                sourceWebhookUrl: hook.url,
-                title: `${sender}: ${rawMsg.slice(0, 75)}${rawMsg.length > 75 ? '...' : ''}`,
-                division: targetAgent.name,
-                agentId: targetAgent.id,
-                submittedAt: timeCol,
-                budget: statusCol || 'Menunggu ACC Direktur',
-                priority: 'Tinggi',
-                summary: aiSummary ? `${aiSummary}\n\nPesan Asli: "${rawMsg}"` : rawMsg,
-                status: isApprovedInSheet ? 'approved' : (isRejectedInSheet ? 'rejected' : 'pending')
-              });
-            }
+            if (needsApproval) {
+              const appId = `${hook.label}-SHEET-${rowIdx}`;
+              if (!approvalItems.some(a => a.id === appId)) {
+                approvalItems.unshift({
+                  id: appId,
+                  sheetRowIndex: rowIdx,
+                  sourceWebhookUrl: hook.url,
+                  title: `${sender}: ${rawMsg.slice(0, 75)}${rawMsg.length > 75 ? '...' : ''}`,
+                  division: targetAgent.name,
+                  agentId: targetAgent.id,
+                  submittedAt: timeCol,
+                  budget: statusCol || 'Menunggu ACC Direktur',
+                  priority: 'Tinggi',
+                  summary: aiSummary ? `${aiSummary}\n\nPesan Asli: "${rawMsg}"` : rawMsg,
+                  status: 'pending'
+                });
+              }
 
-            if (needsApproval && targetAgent && targetAgent.id !== 'direktur') {
-              targetAgent.status = 'Review';
-              targetAgent.task.title = `[WA] ${rawMsg}`;
-              targetAgent.task.progress = 100;
-              targetAgent.task.estTime = 'Menunggu ACC Direksi';
+              if (targetAgent && targetAgent.id !== 'direktur') {
+                targetAgent.status = 'Review';
+                targetAgent.task.title = `[WA] ${rawMsg}`;
+                targetAgent.task.progress = 100;
+                targetAgent.task.estTime = 'Menunggu ACC Direksi';
+              }
             }
           });
         } catch (err) {
