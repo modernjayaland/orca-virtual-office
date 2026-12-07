@@ -249,7 +249,7 @@
 
             <button onclick="openMeetingScheduleModal()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-300 hover:bg-slate-800/90 border border-emerald-500/40 flex items-center gap-1.5 transition-all">
               <i class="fa-brands fa-whatsapp"></i>
-              <span>Jadwal Rapat & WA</span>
+              <span>Jadwal Rapat Per-Divisi</span>
             </button>
 
             <button onclick="openWASummarizerModal()" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-teal-300 hover:bg-slate-800/90 border border-teal-500/40 flex items-center gap-1.5 transition-all">
@@ -464,10 +464,13 @@
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="font-display font-bold text-xl sm:text-2xl text-white flex items-center gap-2.5">
-            <i class="fa-solid fa-crown text-amber-400"></i> Meja Persetujuan Direksi (CEO Approval)
+            <i class="fa-solid fa-crown text-amber-400"></i> Meja Persetujuan Direksi &amp; Inbox Asisten WA
           </h2>
-          <p class="text-xs sm:text-sm text-slate-400">Tinjau deliverable strategis & setoran kerja tim dari WhatsApp sebelum dieksekusi.</p>
+          <p class="text-xs sm:text-sm text-slate-400">Tinjau pengajuan dari WhatsApp (Konten, Finance, Legal, Purchasing, Proyek) — klik ACC otomatis mengupdate Google Sheets.</p>
         </div>
+        <button onclick="syncIncomingWAWebhook(true)" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2">
+          <i class="fa-solid fa-rotate"></i> Tarik Laporan WA Terbaru
+        </button>
       </div>
 
       <div id="approvalsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
@@ -625,24 +628,29 @@
               <input type="url" id="waGatewayUrlInput" oninput="saveAIConfig(true)" value="https://api.fonnte.com/send" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
             </div>
 
-            <!-- Auto-Sync Webhook Receiver -->
+            <!-- URL Apps Script 1: Database Utama VO ORCA (Lama) -->
+            <div class="pt-3 border-t border-slate-700/60 space-y-2">
+              <label class="text-sky-300 font-bold flex items-center gap-1.5 text-xs">
+                <i class="fa-solid fa-database"></i> 1. URL Apps Script Database VO ORCA (Script Lama — Jadwal &amp; Status Kantor)
+              </label>
+              <input type="url" id="cloudDbUrlInput" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-400" />
+            </div>
+
+            <!-- URL Apps Script 2: Log WA Asisten Direktur (Baru) -->
             <div class="pt-3 border-t border-slate-700/60 space-y-2.5">
               <div class="flex items-center justify-between">
-                <label class="text-teal-300 font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-satellite-dish"></i> URL Google Apps Script (Database & Auto-Sync WA)
+                <label class="text-teal-300 font-bold flex items-center gap-1.5 text-xs">
+                  <i class="fa-solid fa-satellite-dish"></i> 2. URL Apps Script Asisten Direktur (Script Baru — Log_WA_PT_Modern_Jayaland)
                 </label>
-                <span id="waAutoSyncStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Terhubung</span>
+                <span id="waAutoSyncStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">2 Script Aktif (15 Detik)</span>
               </div>
               <div class="flex flex-col sm:flex-row gap-2">
-                <input type="url" id="waIncomingWebhookInput" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
+                <input type="url" id="waIncomingWebhookInput" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-navy-950 border border-teal-500/50 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
                 <button type="button" onclick="saveAIConfig(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
-                  <i class="fa-solid fa-floppy-disk"></i> Simpan WA & Sync
+                  <i class="fa-solid fa-floppy-disk"></i> Simpan &amp; Sync
                 </button>
                 <button type="button" onclick="syncIncomingWAWebhook(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs whitespace-nowrap">
-                  <i class="fa-solid fa-rotate"></i> Tarik Pesan
-                </button>
-                <button type="button" onclick="simulateIncomingWAWebhook()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-xs whitespace-nowrap">
-                  <i class="fa-solid fa-bolt"></i> Simulasi WA
+                  <i class="fa-solid fa-rotate"></i> Tarik Laporan WA
                 </button>
               </div>
             </div>
@@ -800,18 +808,18 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 5: JADWAL RAPAT DIREKSI & NOTIFIKASI WHATSAPP
+       MODAL 5: JADWAL RAPAT PER-DIVISI & OTOMATIS MASUK RUANG MEETING 3D
        ===================================================================== -->
   <div id="meetingScheduleModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="glass-panel w-full max-w-lg rounded-2xl border border-emerald-500/50 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="glass-panel w-full max-w-2xl rounded-2xl border border-emerald-500/50 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="p-4 bg-navy-950/95 border-b border-slate-700/80 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300">
-            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <i class="fa-solid fa-users-viewfinder text-lg"></i>
           </div>
           <div>
-            <h3 class="font-display font-bold text-base text-white">Jadwal Rapat & Briefing WhatsApp</h3>
-            <p class="text-[11px] text-slate-400">Kumpulkan agen AI di Ruang Meeting & kirim agenda rapat ke WA.</p>
+            <h3 class="font-display font-bold text-base text-white">Jadwal Rapat Per-Divisi & Ruang Meeting 3D</h3>
+            <p class="text-[11px] text-slate-400">Centang divisi yang diundang saja — otomatis masuk Ruang Meeting saat jam rapat tiba!</p>
           </div>
         </div>
         <button onclick="closeModal('meetingScheduleModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
@@ -820,45 +828,57 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
-        <form onsubmit="handleCreateMeetingWA(event)" class="space-y-3 bg-navy-950/70 p-4 rounded-xl border border-slate-700/70">
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1">Topik / Judul Rapat</label>
-            <input type="text" id="meetingTitleInput" value="Briefing Progres Cluster GMR3 & Target Marketing" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" required />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-slate-300 font-semibold mb-1">Waktu Rapat (WIB)</label>
-              <input type="text" id="meetingTimeInput" value="Hari Ini, 14:00 WIB" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" required />
+        <form onsubmit="handleCreateMeetingWA(event, false)" class="space-y-3 bg-navy-950/70 p-4 rounded-xl border border-slate-700/70">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-slate-300 font-semibold mb-1">Topik / Judul Rapat</label>
+              <input type="text" id="meetingTitleInput" value="Evaluasi Progres Cluster GMR3 & Persetujuan PO" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" required />
             </div>
             <div>
-              <label class="block text-slate-300 font-semibold mb-1">Peserta Divisi</label>
-              <select id="meetingParticipantsSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400">
-                <option value="Seluruh 15 Personil AI">Seluruh 15 Personil AI</option>
-                <option value="Tim Proyek & Engineering">Tim Proyek & Engineering</option>
-                <option value="Tim Marketing & IT Content">Tim Marketing & IT Content</option>
-                <option value="Finance, Legal & Purchasing">Finance, Legal & Purchasing</option>
-              </select>
+              <label class="block text-slate-300 font-semibold mb-1">Jam Rapat (WIB)</label>
+              <input type="time" id="meetingClockInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" required />
             </div>
           </div>
+
+          <!-- Checklist Pemilihan Divisi Peserta Rapat -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-slate-200 font-semibold">Pilih Divisi Peserta Rapat (Centang yang perlu hadir):</label>
+              <div class="flex flex-wrap gap-1.5 text-[10px]">
+                <button type="button" onclick="setMeetingPresetDivs('all')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600">Semua</button>
+                <button type="button" onclick="setMeetingPresetDivs('none')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600">Reset</button>
+                <button type="button" onclick="setMeetingPresetDivs('proyek')" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Tim Proyek</button>
+                <button type="button" onclick="setMeetingPresetDivs('marketing')" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">Marketing & IT</button>
+                <button type="button" onclick="setMeetingPresetDivs('finance')" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Finance & Legal</button>
+              </div>
+            </div>
+            <div id="meetingDivCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto p-2 bg-slate-900/90 rounded-xl border border-slate-800"></div>
+          </div>
+
           <div>
             <label class="block text-slate-300 font-semibold mb-1">Catatan / Agenda Utama</label>
-            <textarea id="meetingNotesInput" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400">1. Evaluasi video promo GMR3 (IT & Content)
-2. Persetujuan PO Baja Ringan (Purchasing)
-3. Update progres 24 unit Blok A</textarea>
+            <textarea id="meetingNotesInput" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400">1. Evaluasi konten & leads marketing GMR3
+2. Pembahasan PO material & progres fisik Blok A</textarea>
           </div>
-          <div class="flex items-center justify-between pt-1">
-            <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-              <input type="checkbox" id="meetingMove3DCheck" checked class="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-0">
-              <span>Gerakkan agen ke Ruang Meeting 3D</span>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs text-amber-300 cursor-pointer font-medium">
+              <input type="checkbox" id="meetingMoveNowCheck" class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0">
+              <span>Masuk Ruang Meeting 3D sekarang juga (selain otomatis saat jam tiba)</span>
             </label>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs flex items-center gap-1.5 shadow-lg">
-              <i class="fa-brands fa-whatsapp text-sm"></i> Simpan & Kirim ke WA
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="handleCreateMeetingWA(event, false)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs flex items-center gap-1.5 shadow-lg">
+                <i class="fa-solid fa-calendar-check text-sm"></i> Simpan Jadwal
+              </button>
+              <button type="button" onclick="handleCreateMeetingWA(event, true)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs flex items-center gap-1.5 shadow-lg">
+                <i class="fa-brands fa-whatsapp text-sm"></i> Simpan &amp; Kirim WA
+              </button>
+            </div>
           </div>
         </form>
 
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">Agenda Rapat Terjadwal Hari Ini</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">Agenda Rapat Terjadwal (Otomatis Masuk Ruangan Saat Jam Tiba)</h4>
           <div id="scheduledMeetingsList" class="space-y-2"></div>
         </div>
       </div>
@@ -1316,7 +1336,7 @@
     const chatHistories = {};
 
     // =========================================================================
-    // PERSISTENT DATABASE ENGINE (GOOGLE APPS SCRIPT + EMBEDDED CONFIG)
+    // PERSISTENT DATABASE ENGINE (DUAL GOOGLE APPS SCRIPT + EMBEDDED CONFIG)
     // =========================================================================
     window.__ORCA_EMBEDDED_CONFIG__ = Object.assign({
       orca_ai_provider: 'groq',
@@ -1326,7 +1346,8 @@
       orca_wa_phone: '',
       orca_wa_token: '',
       orca_wa_url: 'https://api.fonnte.com/send',
-      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec'
+      orca_cloud_db_url: 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec',
+      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbyNp6eW9StOASQLBaKy4S86ScMqNm5prbQTVoSOoaB2fg76UDraaCM6Jsw0aAZlWVXcrg/exec'
     }, window.__ORCA_EMBEDDED_CONFIG__ || {});
     const runtimeMemoryStore = Object.assign({}, window.__ORCA_EMBEDDED_CONFIG__);
 
@@ -1395,7 +1416,7 @@
     }
 
     async function syncStateWithCloud(method = 'GET', payload = null) {
-      const dbUrl = getStoredVal('orca_cloud_db_url', '') || getStoredVal('orca_wa_incoming_webhook', '');
+      const dbUrl = getStoredVal('orca_cloud_db_url', '');
       if (!dbUrl) return;
 
       const headers = { 'Content-Type': 'text/plain;charset=utf-8' };
@@ -1481,6 +1502,9 @@
       }
     }
 
+    // =========================================================================
+    // 1. REAL-TIME 3D ROBLOX-STYLE VIRTUAL OFFICE ENGINE (THREE.JS)
+    // =========================================================================
     const worldCoords3D = {
       direktur:        { x: -13.5, z: -11.5 },
       reception:       { x: -16.5, z: -1.5 },
@@ -2015,30 +2039,55 @@
       }
     }
 
+    function summonDivisionsToMeeting3D(invitedIds = null, meetingLabel = 'Rapat Direksi') {
+      isMeetingMode = true;
+      const btn = document.getElementById('meetingAllBtn');
+      const txt = document.getElementById('meetingAllText');
+      if (btn) {
+        btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 border border-indigo-400 flex items-center gap-1.5 transition-all';
+      }
+      if (txt) {
+        txt.textContent = 'Kembali ke Meja';
+      }
+
+      const spots = [
+        { x: -5.4, z: -13.2 }, { x: -4.0, z: -14.2 }, { x: -2.5, z: -14.2 }, { x: -1.0, z: -14.2 },
+        { x: 0.4,  z: -13.2 }, { x: -4.2, z: -11.0 }, { x: -2.5, z: -11.0 }, { x: -0.8, z: -11.0 }
+      ];
+
+      if (ceoAvatar) {
+        ceoAvatar.targetPos = new THREE.Vector3(-2.5, 0, -14.4);
+      }
+
+      let seatIdx = 0;
+      agents.forEach(a => {
+        if (a.id === 'direktur') return;
+        const c = agent3DMap[a.id];
+        const isInvited = !Array.isArray(invitedIds) || invitedIds.includes(a.id);
+
+        if (isInvited) {
+          const s = spots[seatIdx % spots.length];
+          if (c) {
+            c.targetPos = new THREE.Vector3(s.x + (seatIdx >= 8 ? 0.7 : 0), 0, s.z + (seatIdx >= 8 ? 0.6 : 0));
+          }
+          a.activityBubble = `📝 ${meetingLabel.slice(0, 18)}`;
+          seatIdx++;
+        } else {
+          if (c && a.home3D) {
+            c.targetPos = new THREE.Vector3(a.home3D.x, 0, a.home3D.z);
+          }
+          if (a.activityBubble && a.activityBubble.startsWith('📝')) a.activityBubble = '';
+        }
+      });
+    }
+
     function toggleAllHandsMeeting() {
       isMeetingMode = !isMeetingMode;
       const btn = document.getElementById('meetingAllBtn');
       const txt = document.getElementById('meetingAllText');
 
       if (isMeetingMode) {
-        const spots = [
-          { x: -5.4, z: -13.2 }, { x: -4.0, z: -14.2 }, { x: -2.5, z: -14.2 }, { x: -1.0, z: -14.2 },
-          { x: 0.4,  z: -13.2 }, { x: -4.2, z: -11.0 }, { x: -2.5, z: -11.0 }, { x: -0.8, z: -11.0 }
-        ];
-        if (ceoAvatar) {
-          ceoAvatar.targetPos = new THREE.Vector3(-2.5, 0, -14.4);
-        }
-        agents.forEach((a, idx) => {
-          if (a.id === 'direktur') return;
-          const s = spots[idx % spots.length];
-          const c = agent3DMap[a.id];
-          if (c) {
-            c.targetPos = new THREE.Vector3(s.x + (idx >= 8 ? 0.7 : 0), 0, s.z + (idx >= 8 ? 0.6 : 0));
-          }
-          a.activityBubble = '📝 Rapat Direksi';
-        });
-        btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 border border-indigo-400 flex items-center gap-1.5 transition-all';
-        txt.textContent = 'Kembali ke Meja';
+        summonDivisionsToMeeting3D(null, 'Rapat Direksi');
         showToast('Seluruh karakter AI berjalan menuju Ruang Meeting!');
         dispatchWhatsAppMessage(`📢 *PANGGILAN RAPAT DIREKSI — ORCA AI*\n\nSeluruh 15 personil AI telah berkumpul di *Ruang Meeting Utama*.\nWaktu: ${getCurrentTimeWIB()}\nAgenda: Briefing & Sinkronisasi Progres PT Modern Jayaland.\n\n_Virtual Office ORCA_`, true);
       } else {
@@ -2504,10 +2553,30 @@
       `).join('');
     }
 
+    async function pushApprovalStatusToSheet(rowIndex, newStatusText) {
+      const waWebhookUrl = getStoredVal('orca_wa_incoming_webhook', '');
+      if (!waWebhookUrl || !rowIndex) return;
+      try {
+        await fetch(waWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            rowIndex: rowIndex,
+            newStatus: newStatusText
+          })
+        });
+      } catch (err) {}
+    }
+
     function approveItem(appId) {
       const item = approvalItems.find(i => i.id === appId);
       if (!item || item.status === 'approved') return;
       item.status = 'approved';
+
+      if (item.sheetRowIndex) {
+        pushApprovalStatusToSheet(item.sheetRowIndex, 'DISETUJUI DIREKTUR');
+      }
 
       const agent = agents.find(a => a.id === item.agentId);
       if (agent) {
@@ -2528,31 +2597,57 @@
       updateRightDrawer();
       renderBottomRoster();
       updateDashboardSummaryCounts();
-      showToast(`✅ "${item.title}" resmi di-ACC Direksi!`);
+      showToast(`✅ "${item.title}" resmi di-ACC & Google Sheets diperbarui!`);
       dispatchWhatsAppMessage(`✅ *PERSETUJUAN DIREKSI (ACC) — PT MODERN JAYALAND*\n\n📌 *Dokumen:* ${item.title}\n👤 *Divisi:* ${item.division}\n⏰ *Waktu ACC:* ${getCurrentTimeWIB()}\n\n_Status: DISETUJUI DIREKTUR UTAMA_`, true);
+    }
+
+    function rejectItem(appId) {
+      const item = approvalItems.find(i => i.id === appId);
+      if (!item) return;
+      item.status = 'rejected';
+
+      if (item.sheetRowIndex) {
+        pushApprovalStatusToSheet(item.sheetRowIndex, 'REVISI / DITOLAK DIREKTUR');
+      }
+
+      const agent = agents.find(a => a.id === item.agentId);
+      if (agent) {
+        agent.status = 'Bekerja';
+        agent.task.progress = 60;
+        agent.task.estTime = 'Revisi Direksi';
+      }
+
+      saveStateToDatabase(true);
+      renderApprovalsView();
+      updateRightDrawer();
+      renderBottomRoster();
+      updateDashboardSummaryCounts();
+      showToast(`📝 Catatan revisi dikirim ke ${item.division} & status Sheets diperbarui.`);
     }
 
     function renderApprovalsView() {
       const container = document.getElementById('approvalsContainer');
       if (container) {
         container.innerHTML = approvalItems.map(item => `
-          <div class="glass-panel rounded-2xl p-5 border ${item.status === 'pending' ? 'border-amber-500/50' : 'border-emerald-500/40'} space-y-3">
+          <div class="glass-panel rounded-2xl p-5 border ${item.status === 'pending' ? 'border-amber-500/50' : (item.status === 'rejected' ? 'border-rose-500/40' : 'border-emerald-500/40')} space-y-3">
             <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">${item.division}</span>
-              <span class="text-xs text-slate-400">${item.submittedAt} • <strong class="text-white">${item.budget}</strong></span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">${escapeHTML(item.division)}</span>
+              <span class="text-xs text-slate-400">${escapeHTML(item.submittedAt)} • <strong class="text-white">${escapeHTML(item.budget)}</strong></span>
             </div>
             <h3 class="font-bold text-base text-white">${escapeHTML(item.title)}</h3>
-            <p class="text-xs text-slate-300 leading-relaxed">${escapeHTML(item.summary)}</p>
+            <div class="text-xs text-slate-300 leading-relaxed whitespace-pre-line bg-navy-950/60 p-3 rounded-xl border border-slate-800">${escapeHTML(item.summary)}</div>
             ${item.status === 'pending' ? `
               <div class="flex items-center gap-2 pt-2">
-                <button onclick="approveItem('${item.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs">
+                <button onclick="approveItem('${item.id}')" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs shadow-lg">
                   <i class="fa-solid fa-check"></i> Setujui (ACC Direksi)
                 </button>
-                <button onclick="showToast('Catatan revisi dikirim ke ${item.division}')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs">
+                <button onclick="rejectItem('${item.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs">
                   Minta Revisi
                 </button>
               </div>
-            ` : `<div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-circle-check"></i> Telah Disetujui Direksi</div>`}
+            ` : (item.status === 'rejected'
+              ? `<div class="text-xs font-bold text-rose-400"><i class="fa-solid fa-rotate-left"></i> Diminta Revisi oleh Direksi</div>`
+              : `<div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-circle-check"></i> Telah Disetujui Direksi (Tercatat di Google Sheets)</div>`)}
           </div>
         `).join('');
       }
@@ -2804,6 +2899,7 @@
       const waPhone = getStoredVal('orca_wa_phone', '');
       const waToken = getStoredVal('orca_wa_token', '');
       const waUrl = getStoredVal('orca_wa_url', 'https://api.fonnte.com/send');
+      const cloudDbUrl = getStoredVal('orca_cloud_db_url', '');
       const waWebhook = getStoredVal('orca_wa_incoming_webhook', '');
 
       onAIProviderChange(provider);
@@ -2812,6 +2908,7 @@
       if (document.getElementById('waTargetPhoneInput')) document.getElementById('waTargetPhoneInput').value = waPhone;
       if (document.getElementById('waGatewayTokenInput')) document.getElementById('waGatewayTokenInput').value = waToken;
       if (document.getElementById('waGatewayUrlInput')) document.getElementById('waGatewayUrlInput').value = waUrl;
+      if (document.getElementById('cloudDbUrlInput')) document.getElementById('cloudDbUrlInput').value = cloudDbUrl;
       if (document.getElementById('waIncomingWebhookInput')) document.getElementById('waIncomingWebhookInput').value = waWebhook;
     }
 
@@ -2823,6 +2920,7 @@
       const waPhone = document.getElementById('waTargetPhoneInput')?.value.trim() || '';
       const waToken = document.getElementById('waGatewayTokenInput')?.value.trim() || '';
       const waUrl = document.getElementById('waGatewayUrlInput')?.value.trim() || 'https://api.fonnte.com/send';
+      const cloudDbUrl = document.getElementById('cloudDbUrlInput')?.value.trim() || '';
       const waWebhook = document.getElementById('waIncomingWebhookInput')?.value.trim() || '';
 
       setStoredVal('orca_ai_provider', provider);
@@ -2832,11 +2930,13 @@
       setStoredVal('orca_wa_phone', waPhone);
       setStoredVal('orca_wa_token', waToken);
       setStoredVal('orca_wa_url', waUrl);
+      setStoredVal('orca_cloud_db_url', cloudDbUrl);
       setStoredVal('orca_wa_incoming_webhook', waWebhook);
 
       saveStateToDatabase(true);
       if (!silent) {
-        showToast('Nomor WA, URL Google Apps Script & Konfigurasi AI tersimpan!');
+        showToast('Konfigurasi AI & kedua URL Google Apps Script berhasil tersimpan!');
+        syncIncomingWAWebhook(true);
       }
     }
 
@@ -2894,9 +2994,12 @@
       {
         id: 'MTG-01',
         title: 'Briefing Harian Cluster GMR3 & Review PO',
+        clockTime: '14:00',
         time: '14:00 WIB',
-        participants: 'Seluruh 15 Personil AI',
-        notes: 'Review video promo 30 detik & persetujuan PO baja ringan.'
+        invitedIds: ['it_content', 'marketing1', 'purchasing', 'pimpinan_proyek'],
+        participants: 'IT & Content, Marketing 1, Purchasing, Pimpinan Proyek',
+        notes: 'Review video promo 30 detik & persetujuan PO baja ringan.',
+        autoSummoned: false
       }
     ];
 
@@ -2947,12 +3050,9 @@
           </div>
           <div id="generatedDeliverableContent" class="max-h-48 overflow-y-auto text-xs text-slate-200 leading-relaxed bg-slate-900/90 p-3 rounded-lg border border-slate-800"></div>
         </div>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" id="btnGenDoc" onclick="generateOfficialDeliverableDoc()" class="py-2 px-3 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow">
+        <div class="pt-1">
+          <button type="button" id="btnGenDoc" onclick="generateOfficialDeliverableDoc()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow">
             <i class="fa-solid fa-file-signature"></i> Buat Dokumen Resmi
-          </button>
-          <button type="button" id="btnGenPoster" onclick="generateVisualPosterAI()" class="py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-navy-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow">
-            <i class="fa-solid fa-image"></i> Buat Gambar / Poster
           </button>
         </div>
         <div class="flex justify-end gap-2 pt-1 border-t border-slate-800">
@@ -3060,33 +3160,36 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       win.document.close();
     }
 
-    function generateVisualPosterAI() {
-      const agent = agents.find(a => a.id === selectedAgentId) || agents[0];
-      const box = document.getElementById('generatedDeliverableBox');
-      const contentEl = document.getElementById('generatedDeliverableContent');
-      box.classList.remove('hidden');
+    function renderMeetingDivisionCheckboxes(selectedIds = ['it_content', 'marketing1', 'purchasing', 'pimpinan_proyek']) {
+      const box = document.getElementById('meetingDivCheckboxes');
+      if (!box) return;
+      const staff = agents.filter(a => a.id !== 'direktur');
+      box.innerHTML = staff.map(a => `
+        <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-navy-950/80 hover:bg-slate-800/80 border border-slate-800 cursor-pointer text-[11px] text-slate-200">
+          <input type="checkbox" value="${a.id}" class="mtg-div-checkbox rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-0" ${selectedIds.includes(a.id) ? 'checked' : ''}>
+          <span class="truncate">${a.shortName}</span>
+        </label>
+      `).join('');
+    }
 
-      const promptText = encodeURIComponent(`Modern luxury housing cluster GMR3 PT Modern Jayaland promotional banner, architectural 3D render, warm golden sunset lighting, clean corporate aesthetic, ${agent.task.title}`);
-      const imgUrl = `https://image.pollinations.ai/prompt/${promptText}?width=800&height=450&nologo=true`;
-
-      lastGeneratedDocTitle = `Visual_${agent.name}`;
-      lastGeneratedDocHTML = `<p>Materi Visual Promosi untuk: <strong>${escapeHTML(agent.task.title)}</strong></p><img src="${imgUrl}" style="max-width:100%; border-radius:8px;" />`;
-
-      contentEl.innerHTML = `
-        <div class="space-y-2">
-          <div class="text-[11px] text-amber-300 font-semibold">Visual AI Dirender untuk: ${escapeHTML(agent.task.title)}</div>
-          <img src="${imgUrl}" alt="Visual AI" class="w-full rounded-lg border border-slate-700 shadow-lg" />
-          <div class="flex justify-end">
-            <a href="${imgUrl}" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-amber-500 text-navy-950 font-bold text-[11px]">
-              <i class="fa-solid fa-up-right-from-square"></i> Buka & Simpan Gambar HD
-            </a>
-          </div>
-        </div>
-      `;
-      showToast('Materi gambar/poster AI sedang ditampilkan!');
+    function setMeetingPresetDivs(preset) {
+      const staff = agents.filter(a => a.id !== 'direktur');
+      let ids = [];
+      if (preset === 'all') ids = staff.map(a => a.id);
+      else if (preset === 'none') ids = [];
+      else if (preset === 'proyek') ids = ['pimpinan_proyek', 'pengawas_proyek', 'engineering', 'admin_proyek', 'purchasing'];
+      else if (preset === 'marketing') ids = ['it_content', 'marketing1', 'marketing2', 'marketing3'];
+      else if (preset === 'finance') ids = ['finance', 'legal', 'purchasing', 'konsultan', 'admin'];
+      renderMeetingDivisionCheckboxes(ids);
     }
 
     function openMeetingScheduleModal() {
+      const clockInput = document.getElementById('meetingClockInput');
+      if (clockInput && !clockInput.value) {
+        const soon = new Date(Date.now() + 15 * 60000);
+        clockInput.value = soon.toTimeString().slice(0, 5);
+      }
+      renderMeetingDivisionCheckboxes();
       renderScheduledMeetings();
       document.getElementById('meetingScheduleModal').classList.remove('hidden');
     }
@@ -3095,44 +3198,102 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       const list = document.getElementById('scheduledMeetingsList');
       if (!list) return;
       list.innerHTML = scheduledMeetings.map(m => `
-        <div class="bg-navy-950/80 p-3 rounded-xl border border-slate-700/70 flex items-start justify-between gap-3">
-          <div>
-            <div class="font-bold text-xs text-white">${escapeHTML(m.title)}</div>
-            <div class="text-[11px] text-emerald-400 mt-0.5"><i class="fa-regular fa-clock"></i> ${escapeHTML(m.time)} • ${escapeHTML(m.participants)}</div>
+        <div class="bg-navy-950/80 p-3 rounded-xl border border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-xs text-white truncate">${escapeHTML(m.title)}</span>
+              ${m.autoSummoned ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">Sedang Rapat</span>' : '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Auto-Masuk Saat Jam Tiba</span>'}
+            </div>
+            <div class="text-[11px] text-emerald-400 mt-0.5"><i class="fa-regular fa-clock"></i> ${escapeHTML(m.time)} • Peserta: ${escapeHTML(m.participants)}</div>
             <div class="text-[11px] text-slate-400 mt-1 whitespace-pre-line">${escapeHTML(m.notes)}</div>
           </div>
-          <button onclick="resendMeetingToWA('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold whitespace-nowrap" title="Kirim ulang jadwal ini ke WhatsApp">
-            <i class="fa-brands fa-whatsapp"></i> Kirim WA
-          </button>
+          <div class="flex sm:flex-col gap-1.5 flex-shrink-0">
+            <button onclick="startScheduledMeetingNow('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-[11px] font-bold whitespace-nowrap" title="Panggil divisi peserta masuk ruang meeting sekarang">
+              <i class="fa-solid fa-door-open"></i> Mulai Sekarang
+            </button>
+            <button onclick="resendMeetingToWA('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold whitespace-nowrap" title="Kirim ulang jadwal ini ke WhatsApp">
+              <i class="fa-brands fa-whatsapp"></i> Kirim WA
+            </button>
+          </div>
         </div>
       `).join('');
     }
 
-    function handleCreateMeetingWA(e) {
-      e.preventDefault();
+    function startScheduledMeetingNow(mtgId) {
+      const m = scheduledMeetings.find(item => item.id === mtgId);
+      if (!m) return;
+      m.autoSummoned = true;
+      summonDivisionsToMeeting3D(m.invitedIds || null, m.title);
+      saveStateToDatabase(true);
+      renderScheduledMeetings();
+      closeModal('meetingScheduleModal');
+      showToast(`🚪 Peserta rapat "${m.title}" masuk ke Ruang Meeting 3D!`, true, 'Rapat Dimulai — ORCA AI');
+    }
+
+    function checkScheduledMeetingsAutoTrigger() {
+      const now = new Date();
+      const currentHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      scheduledMeetings.forEach(m => {
+        if (m.clockTime && m.clockTime === currentHHMM && !m.autoSummoned) {
+          m.autoSummoned = true;
+          summonDivisionsToMeeting3D(m.invitedIds || null, m.title);
+          saveStateToDatabase(true);
+          renderScheduledMeetings();
+          showToast(`⏰ Jam ${currentHHMM} WIB tiba! Peserta rapat "${m.title}" otomatis menuju Ruang Meeting 3D.`, true, 'Jadwal Rapat Dimulai — ORCA AI');
+        }
+      });
+    }
+
+    function handleCreateMeetingWA(e, sendWA = true) {
+      if (e && e.preventDefault) e.preventDefault();
       const title = document.getElementById('meetingTitleInput').value.trim();
-      const time = document.getElementById('meetingTimeInput').value.trim();
-      const participants = document.getElementById('meetingParticipantsSelect').value;
+      const clockTime = document.getElementById('meetingClockInput').value.trim();
       const notes = document.getElementById('meetingNotesInput').value.trim();
-      const move3D = document.getElementById('meetingMove3DCheck').checked;
+      const moveNow = document.getElementById('meetingMoveNowCheck').checked;
+
+      if (!title || !clockTime) {
+        showToast('Isi topik rapat dan jam rapat terlebih dahulu.');
+        return;
+      }
+
+      const checkedBoxes = [...document.querySelectorAll('.mtg-div-checkbox:checked')];
+      const invitedIds = checkedBoxes.map(cb => cb.value);
+      if (invitedIds.length === 0) {
+        showToast('Centang minimal 1 divisi peserta rapat terlebih dahulu.');
+        return;
+      }
+
+      const participantNames = invitedIds
+        .map(id => agents.find(a => a.id === id)?.shortName)
+        .filter(Boolean)
+        .join(', ');
 
       const newMtg = {
         id: 'MTG-' + Date.now(),
         title,
-        time,
-        participants,
-        notes
+        clockTime,
+        time: `${clockTime} WIB`,
+        invitedIds,
+        participants: participantNames,
+        notes,
+        autoSummoned: moveNow
       };
       scheduledMeetings.unshift(newMtg);
       saveStateToDatabase(true);
       renderScheduledMeetings();
 
-      if (move3D && !isMeetingMode) {
-        toggleAllHandsMeeting();
+      if (moveNow) {
+        summonDivisionsToMeeting3D(invitedIds, title);
+        showToast(`Divisi terpilih (${participantNames}) langsung menuju Ruang Meeting 3D!`);
+      } else {
+        showToast(`Jadwal tersimpan! Pukul ${clockTime} WIB divisi terpilih otomatis masuk Ruang Meeting.`);
       }
 
-      const waText = `📅 *JADWAL RAPAT DIREKSI — PT MODERN JAYALAND*\n\n📌 *Agenda:* ${title}\n⏰ *Waktu:* ${time}\n👥 *Peserta:* ${participants}\n📍 *Lokasi:* Ruang Meeting Virtual Office ORCA\n\n📝 *Catatan:*\n${notes}\n\n_Dikirim otomatis dari ORCA Virtual Office_`;
-      dispatchWhatsAppMessage(waText, false);
+      if (sendWA) {
+        const waText = `📅 *JADWAL RAPAT PER-DIVISI — PT MODERN JAYALAND*\n\n📌 *Agenda:* ${title}\n⏰ *Waktu:* ${clockTime} WIB\n👥 *Divisi Diundang (${invitedIds.length}):* ${participantNames}\n📍 *Lokasi:* Ruang Meeting Virtual Office ORCA\n\n📝 *Catatan:*\n${notes}\n\n_Otomatis masuk ruang meeting saat jam tiba_`;
+        dispatchWhatsAppMessage(waText, false);
+      }
       closeModal('meetingScheduleModal');
     }
 
@@ -3232,14 +3393,22 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       lines.forEach(line => {
         const cleanBody = line.replace(/^\[.*?\]\s*[^:]+:\s*/, '').trim();
         if (/(rapat|meeting|jadwal|briefing|survei|evaluasi)/i.test(cleanBody) && /(jam|\d{1,2}[:.]\d{2}|wib|besok|hari ini)/i.test(cleanBody)) {
-          const timeMatch = cleanBody.match(/((?:besok|hari ini)?\s*(?:jam\s*)?\d{1,2}[:.]\d{2}\s*(?:wib)?)/i);
-          const detectedTime = timeMatch ? timeMatch[1].trim() : 'Sesuai Chat WA';
+          const timeMatch = cleanBody.match(/(\d{1,2})[:.](\d{2})/);
+          const clockHHMM = timeMatch ? `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}` : '';
+          const detectedTime = clockHHMM ? `${clockHHMM} WIB` : 'Sesuai Chat WA';
+          const targetDiv = detectTargetDivisionFromText(cleanBody);
+          const invitedIds = targetDiv ? [targetDiv.id] : ['it_content', 'marketing1', 'purchasing', 'pimpinan_proyek'];
+          const participantNames = invitedIds.map(id => agents.find(a => a.id === id)?.shortName).filter(Boolean).join(', ');
+
           scheduledMeetings.unshift({
             id: 'MTG-' + Date.now() + Math.floor(Math.random() * 100),
             title: cleanBody.slice(0, 75),
+            clockTime: clockHHMM,
             time: detectedTime,
-            participants: 'Divisi Terkait (Auto-WA)',
-            notes: `Dijadwalkan otomatis dari ${source}: "${cleanBody}"`
+            invitedIds,
+            participants: participantNames,
+            notes: `Dijadwalkan otomatis dari ${source}: "${cleanBody}"`,
+            autoSummoned: false
           });
           added = true;
         }
@@ -3396,38 +3565,94 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
 
     async function syncIncomingWAWebhook(manualTrigger = false) {
       const webhookUrl = getStoredVal('orca_wa_incoming_webhook', '');
-      if (!webhookUrl) return;
+      if (!webhookUrl) {
+        if (manualTrigger) showToast('Masukkan URL Apps Script Asisten Direktur terlebih dahulu di menu Pengaturan.');
+        return;
+      }
 
       try {
         const res = await fetch(webhookUrl, { method: 'GET' });
-        const data = await res.json();
-        const messages = Array.isArray(data) ? data : (data.messages || (data.text ? [data] : []));
+        const payload = await res.json();
 
-        let newCount = 0;
-        let combinedNewChat = '';
+        const rows = Array.isArray(payload?.data)
+          ? payload.data
+          : (Array.isArray(payload) ? payload : (payload.messages || []));
 
-        messages.forEach((m, idx) => {
-          const msgId = m.id || `${m.sender || 'wa'}_${m.timestamp || idx}_${(m.text || m.message || '').slice(0, 20)}`;
-          if (!processedWAMessageIds.has(msgId)) {
-            processedWAMessageIds.add(msgId);
-            const sender = m.sender || m.pushName || 'Grup WA';
-            const body = m.text || m.message || '';
-            if (body) {
-              newCount++;
-              combinedNewChat += `[${getCurrentTimeWIB()}] ${sender}: ${body}\n`;
-            }
+        let newSheetItemsCount = 0;
+        let combinedRawLines = '';
+
+        rows.forEach((row, idx) => {
+          const rowIdx = row.rowIndex || (idx + 2);
+          const uniqueKey = `SHEET_ROW_${rowIdx}_${String(row.Pesan_Asli || row.text || row.message || '').slice(0, 25)}`;
+          if (processedWAMessageIds.has(uniqueKey)) return;
+          processedWAMessageIds.add(uniqueKey);
+
+          const sender = row.Sumber_Grup_atau_Pengirim && row.Sumber_Grup_atau_Pengirim !== false && row.Sumber_Grup_atau_Pengirim !== 'FALSE'
+            ? String(row.Sumber_Grup_atau_Pengirim)
+            : (row.sender || row.pushName || 'Tim PT Modern Jayaland');
+          const rawMsg = String(row.Pesan_Asli || row.text || row.message || '').trim();
+          const aiSummary = String(row.Ringkasan_Direktur || '').trim();
+          const statusCol = String(row.Status_Approval || '').trim();
+          const timeCol = row.Waktu
+            ? new Date(row.Waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB'
+            : getCurrentTimeWIB();
+
+          if (!rawMsg && !aiSummary) return;
+
+          combinedRawLines += `[${timeCol}] ${sender}: ${rawMsg || aiSummary}\n`;
+          const combinedSearch = `${row.Divisi_Terkait || ''} ${aiSummary} ${rawMsg}`;
+          const targetAgent = detectTargetDivisionFromText(combinedSearch);
+          const isApprovedInSheet = /disetujui|acc|selesai/i.test(statusCol);
+          const isRejectedInSheet = /tolak|revisi/i.test(statusCol);
+          const needsApproval = !isApprovedInSheet && !isRejectedInSheet && (/butuh_approval|menunggu acc|acc|izin/i.test(statusCol) || /butuh_approval|menunggu acc|acc|izin/i.test(aiSummary) || /minta acc|izin|mohon acc|setor tugas/i.test(rawMsg));
+
+          newSheetItemsCount++;
+
+          waAutoDigests.unshift({
+            id: `DIGEST-SHEET-${rowIdx}-${Date.now()}`,
+            source: `${sender} (${targetAgent.name})`,
+            time: timeCol,
+            summary: aiSummary || rawMsg
+          });
+
+          const appId = `SHEET-${rowIdx}`;
+          if (!approvalItems.some(a => a.id === appId)) {
+            approvalItems.unshift({
+              id: appId,
+              sheetRowIndex: rowIdx,
+              title: `${sender}: ${rawMsg.slice(0, 75)}${rawMsg.length > 75 ? '...' : ''}`,
+              division: targetAgent.name,
+              agentId: targetAgent.id,
+              submittedAt: timeCol,
+              budget: statusCol || 'Menunggu ACC Direktur',
+              priority: 'Tinggi',
+              summary: aiSummary ? `${aiSummary}\n\nPesan Asli: "${rawMsg}"` : rawMsg,
+              status: isApprovedInSheet ? 'approved' : (isRejectedInSheet ? 'rejected' : 'pending')
+            });
+          }
+
+          if (needsApproval && targetAgent && targetAgent.id !== 'direktur') {
+            targetAgent.status = 'Review';
+            targetAgent.task.title = `[WA] ${rawMsg}`;
+            targetAgent.task.progress = 100;
+            targetAgent.task.estTime = 'Menunggu ACC Direksi';
           }
         });
 
-        if (newCount > 0) {
-          extractAndApplyScheduleFromText(combinedNewChat, 'Auto-Webhook WA');
-          processIncomingWACommandsAndRouting(combinedNewChat, 'Auto-Webhook WA');
-          await autoSummarizeIncomingWADiscussion(combinedNewChat, 'Chat WA Masuk (Otomatis)');
+        if (newSheetItemsCount > 0) {
+          extractAndApplyScheduleFromText(combinedRawLines, 'Auto-Webhook WA');
+          updateRightDrawer();
+          renderBottomRoster();
+          updateDashboardSummaryCounts();
+          if (!document.getElementById('view-approvals')?.classList.contains('hidden')) {
+            renderApprovalsView();
+          }
+          showToast(`📥 ${newSheetItemsCount} laporan WA baru dari Google Sheets masuk ke Persetujuan Direksi!`, true, 'Laporan WA Asisten Direktur');
         } else if (manualTrigger) {
-          showToast('Tidak ada pesan WA baru di Google Apps Script.');
+          showToast('Data sudah sinkron — belum ada baris baru di tab Asisten_Direktur.');
         }
       } catch (err) {
-        if (manualTrigger) showToast('Gagal menghubungi URL Google Apps Script.');
+        if (manualTrigger) showToast('Gagal menghubungi URL Apps Script Asisten Direktur. Pastikan akses diset ke "Siapa saja (Anyone)".');
       }
     }
 
@@ -3490,6 +3715,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       if (dateEl) dateEl.textContent = dateStr;
       if (clockEl) clockEl.textContent = timeStr;
       checkBreakSchedule(false);
+      checkScheduledMeetingsAutoTrigger();
     }
 
     function escapeHTML(str) {
@@ -3602,6 +3828,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       init3DRobloxOffice();
       checkBreakSchedule(true);
       syncStateWithCloud('GET');
+      syncIncomingWAWebhook(false);
       setInterval(() => syncIncomingWAWebhook(false), 15000);
     });
   </script>
