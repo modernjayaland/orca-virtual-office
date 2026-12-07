@@ -640,17 +640,25 @@
             <div class="pt-3 border-t border-slate-700/60 space-y-2.5">
               <div class="flex items-center justify-between">
                 <label class="text-teal-300 font-bold flex items-center gap-1.5 text-xs">
-                  <i class="fa-solid fa-satellite-dish"></i> 2. URL Apps Script Asisten Direktur (Script Baru — Log_WA_PT_Modern_Jayaland)
+                  <i class="fa-solid fa-satellite-dish"></i> 2. URL Apps Script Asisten Direktur (Script 2 — Log_WA_PT_Modern_Jayaland)
                 </label>
-                <span id="waAutoSyncStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">2 Script Aktif (15 Detik)</span>
+                <span id="waAutoSyncStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">3 Script Aktif (15 Detik)</span>
               </div>
+              <input type="url" id="waIncomingWebhookInput" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-navy-950 border border-teal-500/50 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
+            </div>
+
+            <!-- URL Apps Script 3: Jalur Integrasi Tambahan -->
+            <div class="pt-3 border-t border-slate-700/60 space-y-2.5">
+              <label class="text-amber-300 font-bold flex items-center gap-1.5 text-xs">
+                <i class="fa-solid fa-network-wired"></i> 3. URL Apps Script Jalur Tambahan (Script 3 — Berjalan Bersama)
+              </label>
               <div class="flex flex-col sm:flex-row gap-2">
-                <input type="url" id="waIncomingWebhookInput" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-navy-950 border border-teal-500/50 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
+                <input type="url" id="waIncomingWebhook3Input" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-navy-950 border border-amber-500/50 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
                 <button type="button" onclick="saveAIConfig(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
                   <i class="fa-solid fa-floppy-disk"></i> Simpan &amp; Sync
                 </button>
                 <button type="button" onclick="syncIncomingWAWebhook(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs whitespace-nowrap">
-                  <i class="fa-solid fa-rotate"></i> Tarik Laporan WA
+                  <i class="fa-solid fa-rotate"></i> Tarik Semua Laporan WA
                 </button>
               </div>
             </div>
@@ -946,8 +954,22 @@
        ===================================================================== -->
   <script>
     // =========================================================================
-    // MASTER DATA: 16 PERSONIL ORCA VIRTUAL OFFICE (DIREKTUR + 15 AI STAFF)
+    // PERSISTENT DATABASE ENGINE (TRIPLE GOOGLE APPS SCRIPT + EMBEDDED CONFIG)
     // =========================================================================
+    window.__ORCA_EMBEDDED_CONFIG__ = Object.assign({
+      orca_ai_provider: 'groq',
+      orca_ai_model: 'llama-3.3-70b-versatile',
+      orca_ai_key: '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',
+      orca_ai_custom_url: '',
+      orca_wa_phone: '',
+      orca_wa_token: '',
+      orca_wa_url: 'https://api.fonnte.com/send',
+      orca_cloud_db_url: 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec',
+      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbyNp6eW9StOASQLBaKy4S86ScMqNm5prbQTVoSOoaB2fg76UDraaCM6Jsw0aAZlWVXcrg/exec',
+      orca_wa_incoming_webhook_3: 'https://script.google.com/macros/s/AKfycbw_pgDU5BpWx2TwSimhxZ2Pka3V-Uq83jzFqXM5_CXNX03PteZckG_8O8qdE1YaFTloPg/exec'
+    }, window.__ORCA_EMBEDDED_CONFIG__ || {});
+    const runtimeMemoryStore = Object.assign({}, window.__ORCA_EMBEDDED_CONFIG__);
+
     const initialAgentsData = [
       {
         id: 'direktur',
@@ -1334,22 +1356,12 @@
     ];
 
     const chatHistories = {};
-
-    // =========================================================================
-    // PERSISTENT DATABASE ENGINE (DUAL GOOGLE APPS SCRIPT + EMBEDDED CONFIG)
-    // =========================================================================
-    window.__ORCA_EMBEDDED_CONFIG__ = Object.assign({
-      orca_ai_provider: 'groq',
-      orca_ai_model: 'llama-3.3-70b-versatile',
-      orca_ai_key: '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',
-      orca_ai_custom_url: '',
-      orca_wa_phone: '',
-      orca_wa_token: '',
-      orca_wa_url: 'https://api.fonnte.com/send',
-      orca_cloud_db_url: 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec',
-      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbyNp6eW9StOASQLBaKy4S86ScMqNm5prbQTVoSOoaB2fg76UDraaCM6Jsw0aAZlWVXcrg/exec'
-    }, window.__ORCA_EMBEDDED_CONFIG__ || {});
-    const runtimeMemoryStore = Object.assign({}, window.__ORCA_EMBEDDED_CONFIG__);
+    let agents = JSON.parse(JSON.stringify(initialAgentsData));
+    let selectedAgentId = 'direktur';
+    let autoSimEnabled = true;
+    let isMeetingMode = false;
+    let isBreakTime = false;
+    let cameraFollowCEO = false;
 
     function getStoredVal(key, fallback = '') {
       if (runtimeMemoryStore[key] !== undefined && runtimeMemoryStore[key] !== '') return runtimeMemoryStore[key];
@@ -1440,14 +1452,6 @@
       } catch (err) {}
     }
 
-    // Application State
-    let agents = JSON.parse(JSON.stringify(initialAgentsData));
-    let selectedAgentId = 'direktur';
-    let autoSimEnabled = true;
-    let isMeetingMode = false;
-    let isBreakTime = false;
-    let cameraFollowCEO = false;
-
     const breakWalkZones3D = [
       { x: -17.8, z: -6.0 }, { x: -17.5, z: 3.5 }, { x: -14.2, z: 11.8 }, { x: -7.5, z: 12.2 },
       { x: -1.5, z: 11.8 }, { x: 4.5, z: 12.4 }, { x: 10.5, z: 12.2 }, { x: 17.5, z: 11.5 },
@@ -1502,8 +1506,84 @@
       }
     }
 
+    async function pushApprovalStatusToSheet(rowIndex, newStatusText, sourceWebhookUrl = '') {
+      const targetUrls = sourceWebhookUrl
+        ? [sourceWebhookUrl]
+        : [getStoredVal('orca_wa_incoming_webhook', ''), getStoredVal('orca_wa_incoming_webhook_3', '')].filter(Boolean);
+      if (targetUrls.length === 0 || !rowIndex) return;
+      for (const url of targetUrls) {
+        try {
+          await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'updateStatus',
+              rowIndex: rowIndex,
+              newStatus: newStatusText
+            })
+          });
+        } catch (err) {}
+      }
+    }
+
+    function approveItem(appId) {
+      const item = approvalItems.find(i => i.id === appId);
+      if (!item || item.status === 'approved') return;
+      item.status = 'approved';
+
+      if (item.sheetRowIndex) {
+        pushApprovalStatusToSheet(item.sheetRowIndex, 'DISETUJUI DIREKTUR', item.sourceWebhookUrl || '');
+      }
+
+      const agent = agents.find(a => a.id === item.agentId);
+      if (agent) {
+        agent.status = 'Siap';
+        agent.task.progress = 100;
+        agent.task.estTime = 'Disetujui Direksi';
+      }
+
+      completedTasksHistory.unshift({
+        id: 'DONE-' + Date.now(),
+        title: item.title,
+        division: item.division,
+        time: getCurrentTimeWIB()
+      });
+
+      saveStateToDatabase(true);
+      renderApprovalsView();
+      updateRightDrawer();
+      renderBottomRoster();
+      updateDashboardSummaryCounts();
+      showToast(`✅ "${item.title}" resmi di-ACC & Google Sheets diperbarui!`);
+      dispatchWhatsAppMessage(`✅ *PERSETUJUAN DIREKSI (ACC) — PT MODERN JAYALAND*\n\n📌 *Dokumen:* ${item.title}\n👤 *Divisi:* ${item.division}\n⏰ *Waktu ACC:* ${getCurrentTimeWIB()}\n\n_Status: DISETUJUI DIREKTUR UTAMA_`, true);
+    }
+
+    function rejectItem(appId) {
+      const item = approvalItems.find(i => i.id === appId);
+      if (!item) return;
+      item.status = 'rejected';
+
+      if (item.sheetRowIndex) {
+        pushApprovalStatusToSheet(item.sheetRowIndex, 'REVISI / DITOLAK DIREKTUR', item.sourceWebhookUrl || '');
+      }
+
+      const agent = agents.find(a => a.id === item.agentId);
+      if (agent) {
+        agent.status = 'Bekerja';
+        agent.task.progress = 60;
+        agent.task.estTime = 'Revisi Direksi';
+      }
+
+      saveStateToDatabase(true);
+      renderApprovalsView();
+      updateRightDrawer();
+      renderBottomRoster();
+      updateDashboardSummaryCounts();
+      showToast(`📝 Catatan revisi dikirim ke ${item.division} & status Sheets diperbarui.`);
+    }
+
     // =========================================================================
-    // 1. REAL-TIME 3D ROBLOX-STYLE VIRTUAL OFFICE ENGINE (THREE.JS)
+    // 1. REAL-TIME 3D VIRTUAL OFFICE ENGINE (THREE.JS)
     // =========================================================================
     const worldCoords3D = {
       direktur:        { x: -13.5, z: -11.5 },
@@ -2039,39 +2119,29 @@
       }
     }
 
-    function summonDivisionsToMeeting3D(invitedIds = null, meetingLabel = 'Rapat Direksi') {
+    function summonDivisionsToMeeting3D(invitedAgentIds = null, meetingLabel = 'Rapat Direksi') {
       isMeetingMode = true;
       const btn = document.getElementById('meetingAllBtn');
       const txt = document.getElementById('meetingAllText');
-      if (btn) {
-        btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 border border-indigo-400 flex items-center gap-1.5 transition-all';
-      }
-      if (txt) {
-        txt.textContent = 'Kembali ke Meja';
-      }
-
       const spots = [
         { x: -5.4, z: -13.2 }, { x: -4.0, z: -14.2 }, { x: -2.5, z: -14.2 }, { x: -1.0, z: -14.2 },
         { x: 0.4,  z: -13.2 }, { x: -4.2, z: -11.0 }, { x: -2.5, z: -11.0 }, { x: -0.8, z: -11.0 }
       ];
-
       if (ceoAvatar) {
         ceoAvatar.targetPos = new THREE.Vector3(-2.5, 0, -14.4);
       }
-
-      let seatIdx = 0;
+      let spotIdx = 0;
       agents.forEach(a => {
         if (a.id === 'direktur') return;
+        const isInvited = !Array.isArray(invitedAgentIds) || invitedAgentIds.includes(a.id);
         const c = agent3DMap[a.id];
-        const isInvited = !Array.isArray(invitedIds) || invitedIds.includes(a.id);
-
         if (isInvited) {
-          const s = spots[seatIdx % spots.length];
+          const s = spots[spotIdx % spots.length];
           if (c) {
-            c.targetPos = new THREE.Vector3(s.x + (seatIdx >= 8 ? 0.7 : 0), 0, s.z + (seatIdx >= 8 ? 0.6 : 0));
+            c.targetPos = new THREE.Vector3(s.x + (spotIdx >= 8 ? 0.7 : 0), 0, s.z + (spotIdx >= 8 ? 0.6 : 0));
           }
           a.activityBubble = `📝 ${meetingLabel.slice(0, 18)}`;
-          seatIdx++;
+          spotIdx++;
         } else {
           if (c && a.home3D) {
             c.targetPos = new THREE.Vector3(a.home3D.x, 0, a.home3D.z);
@@ -2079,24 +2149,29 @@
           if (a.activityBubble && a.activityBubble.startsWith('📝')) a.activityBubble = '';
         }
       });
+      if (btn && txt) {
+        btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 border border-indigo-400 flex items-center gap-1.5 transition-all';
+        txt.textContent = 'Selesaikan Rapat';
+      }
     }
 
     function toggleAllHandsMeeting() {
-      isMeetingMode = !isMeetingMode;
-      const btn = document.getElementById('meetingAllBtn');
-      const txt = document.getElementById('meetingAllText');
-
-      if (isMeetingMode) {
+      if (!isMeetingMode) {
         summonDivisionsToMeeting3D(null, 'Rapat Direksi');
         showToast('Seluruh karakter AI berjalan menuju Ruang Meeting!');
         dispatchWhatsAppMessage(`📢 *PANGGILAN RAPAT DIREKSI — ORCA AI*\n\nSeluruh 15 personil AI telah berkumpul di *Ruang Meeting Utama*.\nWaktu: ${getCurrentTimeWIB()}\nAgenda: Briefing & Sinkronisasi Progres PT Modern Jayaland.\n\n_Virtual Office ORCA_`, true);
       } else {
+        isMeetingMode = false;
+        const btn = document.getElementById('meetingAllBtn');
+        const txt = document.getElementById('meetingAllText');
         if (ceoAvatar) {
           const dirHome = worldCoords3D['direktur'] || { x: -13.5, z: -11.5 };
           ceoAvatar.targetPos = new THREE.Vector3(dirHome.x, 0, dirHome.z);
         }
-        btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-300 hover:bg-slate-800/90 border border-indigo-500/40 flex items-center gap-1.5 transition-all';
-        txt.textContent = 'Panggil Rapat AI';
+        if (btn && txt) {
+          btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-300 hover:bg-slate-800/90 border border-indigo-500/40 flex items-center gap-1.5 transition-all';
+          txt.textContent = 'Panggil Rapat AI';
+        }
         if (isBreakTime) {
           checkBreakSchedule(true);
           showToast('Rapat selesai — tim kembali beristirahat di luar meja kerja.');
@@ -2553,78 +2628,6 @@
       `).join('');
     }
 
-    async function pushApprovalStatusToSheet(rowIndex, newStatusText) {
-      const waWebhookUrl = getStoredVal('orca_wa_incoming_webhook', '');
-      if (!waWebhookUrl || !rowIndex) return;
-      try {
-        await fetch(waWebhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'updateStatus',
-            rowIndex: rowIndex,
-            newStatus: newStatusText
-          })
-        });
-      } catch (err) {}
-    }
-
-    function approveItem(appId) {
-      const item = approvalItems.find(i => i.id === appId);
-      if (!item || item.status === 'approved') return;
-      item.status = 'approved';
-
-      if (item.sheetRowIndex) {
-        pushApprovalStatusToSheet(item.sheetRowIndex, 'DISETUJUI DIREKTUR');
-      }
-
-      const agent = agents.find(a => a.id === item.agentId);
-      if (agent) {
-        agent.status = 'Siap';
-        agent.task.progress = 100;
-        agent.task.estTime = 'Disetujui Direksi';
-      }
-
-      completedTasksHistory.unshift({
-        id: 'DONE-' + Date.now(),
-        title: item.title,
-        division: item.division,
-        time: getCurrentTimeWIB()
-      });
-
-      saveStateToDatabase(true);
-      renderApprovalsView();
-      updateRightDrawer();
-      renderBottomRoster();
-      updateDashboardSummaryCounts();
-      showToast(`✅ "${item.title}" resmi di-ACC & Google Sheets diperbarui!`);
-      dispatchWhatsAppMessage(`✅ *PERSETUJUAN DIREKSI (ACC) — PT MODERN JAYALAND*\n\n📌 *Dokumen:* ${item.title}\n👤 *Divisi:* ${item.division}\n⏰ *Waktu ACC:* ${getCurrentTimeWIB()}\n\n_Status: DISETUJUI DIREKTUR UTAMA_`, true);
-    }
-
-    function rejectItem(appId) {
-      const item = approvalItems.find(i => i.id === appId);
-      if (!item) return;
-      item.status = 'rejected';
-
-      if (item.sheetRowIndex) {
-        pushApprovalStatusToSheet(item.sheetRowIndex, 'REVISI / DITOLAK DIREKTUR');
-      }
-
-      const agent = agents.find(a => a.id === item.agentId);
-      if (agent) {
-        agent.status = 'Bekerja';
-        agent.task.progress = 60;
-        agent.task.estTime = 'Revisi Direksi';
-      }
-
-      saveStateToDatabase(true);
-      renderApprovalsView();
-      updateRightDrawer();
-      renderBottomRoster();
-      updateDashboardSummaryCounts();
-      showToast(`📝 Catatan revisi dikirim ke ${item.division} & status Sheets diperbarui.`);
-    }
-
     function renderApprovalsView() {
       const container = document.getElementById('approvalsContainer');
       if (container) {
@@ -2901,6 +2904,7 @@
       const waUrl = getStoredVal('orca_wa_url', 'https://api.fonnte.com/send');
       const cloudDbUrl = getStoredVal('orca_cloud_db_url', '');
       const waWebhook = getStoredVal('orca_wa_incoming_webhook', '');
+      const waWebhook3 = getStoredVal('orca_wa_incoming_webhook_3', '');
 
       onAIProviderChange(provider);
       if (document.getElementById('aiModelNameInput')) document.getElementById('aiModelNameInput').value = model;
@@ -2910,6 +2914,7 @@
       if (document.getElementById('waGatewayUrlInput')) document.getElementById('waGatewayUrlInput').value = waUrl;
       if (document.getElementById('cloudDbUrlInput')) document.getElementById('cloudDbUrlInput').value = cloudDbUrl;
       if (document.getElementById('waIncomingWebhookInput')) document.getElementById('waIncomingWebhookInput').value = waWebhook;
+      if (document.getElementById('waIncomingWebhook3Input')) document.getElementById('waIncomingWebhook3Input').value = waWebhook3;
     }
 
     function saveAIConfig(silent = false) {
@@ -2922,6 +2927,7 @@
       const waUrl = document.getElementById('waGatewayUrlInput')?.value.trim() || 'https://api.fonnte.com/send';
       const cloudDbUrl = document.getElementById('cloudDbUrlInput')?.value.trim() || '';
       const waWebhook = document.getElementById('waIncomingWebhookInput')?.value.trim() || '';
+      const waWebhook3 = document.getElementById('waIncomingWebhook3Input')?.value.trim() || '';
 
       setStoredVal('orca_ai_provider', provider);
       setStoredVal('orca_ai_model', model);
@@ -2932,10 +2938,11 @@
       setStoredVal('orca_wa_url', waUrl);
       setStoredVal('orca_cloud_db_url', cloudDbUrl);
       setStoredVal('orca_wa_incoming_webhook', waWebhook);
+      setStoredVal('orca_wa_incoming_webhook_3', waWebhook3);
 
       saveStateToDatabase(true);
       if (!silent) {
-        showToast('Konfigurasi AI & kedua URL Google Apps Script berhasil tersimpan!');
+        showToast('Konfigurasi AI & ketiga URL Google Apps Script berhasil tersimpan!');
         syncIncomingWAWebhook(true);
       }
     }
@@ -3564,95 +3571,107 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
     }
 
     async function syncIncomingWAWebhook(manualTrigger = false) {
-      const webhookUrl = getStoredVal('orca_wa_incoming_webhook', '');
-      if (!webhookUrl) {
+      const webhookUrls = [
+        { label: 'Script 2', url: getStoredVal('orca_wa_incoming_webhook', '') },
+        { label: 'Script 3', url: getStoredVal('orca_wa_incoming_webhook_3', '') }
+      ].filter(item => item.url);
+
+      if (webhookUrls.length === 0) {
         if (manualTrigger) showToast('Masukkan URL Apps Script Asisten Direktur terlebih dahulu di menu Pengaturan.');
         return;
       }
 
-      try {
-        const res = await fetch(webhookUrl, { method: 'GET' });
-        const payload = await res.json();
+      let totalNewSheetItemsCount = 0;
+      let totalCombinedRawLines = '';
+      let errorCount = 0;
 
-        const rows = Array.isArray(payload?.data)
-          ? payload.data
-          : (Array.isArray(payload) ? payload : (payload.messages || []));
+      for (const hook of webhookUrls) {
+        try {
+          const res = await fetch(hook.url, { method: 'GET' });
+          const payload = await res.json();
 
-        let newSheetItemsCount = 0;
-        let combinedRawLines = '';
+          const rows = Array.isArray(payload?.data)
+            ? payload.data
+            : (Array.isArray(payload) ? payload : (payload.messages || []));
 
-        rows.forEach((row, idx) => {
-          const rowIdx = row.rowIndex || (idx + 2);
-          const uniqueKey = `SHEET_ROW_${rowIdx}_${String(row.Pesan_Asli || row.text || row.message || '').slice(0, 25)}`;
-          if (processedWAMessageIds.has(uniqueKey)) return;
-          processedWAMessageIds.add(uniqueKey);
+          rows.forEach((row, idx) => {
+            const rowIdx = row.rowIndex || (idx + 2);
+            const uniqueKey = `${hook.label}_ROW_${rowIdx}_${String(row.Pesan_Asli || row.text || row.message || '').slice(0, 25)}`;
+            if (processedWAMessageIds.has(uniqueKey)) return;
+            processedWAMessageIds.add(uniqueKey);
 
-          const sender = row.Sumber_Grup_atau_Pengirim && row.Sumber_Grup_atau_Pengirim !== false && row.Sumber_Grup_atau_Pengirim !== 'FALSE'
-            ? String(row.Sumber_Grup_atau_Pengirim)
-            : (row.sender || row.pushName || 'Tim PT Modern Jayaland');
-          const rawMsg = String(row.Pesan_Asli || row.text || row.message || '').trim();
-          const aiSummary = String(row.Ringkasan_Direktur || '').trim();
-          const statusCol = String(row.Status_Approval || '').trim();
-          const timeCol = row.Waktu
-            ? new Date(row.Waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB'
-            : getCurrentTimeWIB();
+            const sender = row.Sumber_Grup_atau_Pengirim && row.Sumber_Grup_atau_Pengirim !== false && row.Sumber_Grup_atau_Pengirim !== 'FALSE'
+              ? String(row.Sumber_Grup_atau_Pengirim)
+              : (row.sender || row.pushName || 'Tim PT Modern Jayaland');
+            const rawMsg = String(row.Pesan_Asli || row.text || row.message || '').trim();
+            const aiSummary = String(row.Ringkasan_Direktur || '').trim();
+            const statusCol = String(row.Status_Approval || '').trim();
+            const timeCol = row.Waktu
+              ? new Date(row.Waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB'
+              : getCurrentTimeWIB();
 
-          if (!rawMsg && !aiSummary) return;
+            if (!rawMsg && !aiSummary) return;
 
-          combinedRawLines += `[${timeCol}] ${sender}: ${rawMsg || aiSummary}\n`;
-          const combinedSearch = `${row.Divisi_Terkait || ''} ${aiSummary} ${rawMsg}`;
-          const targetAgent = detectTargetDivisionFromText(combinedSearch);
-          const isApprovedInSheet = /disetujui|acc|selesai/i.test(statusCol);
-          const isRejectedInSheet = /tolak|revisi/i.test(statusCol);
-          const needsApproval = !isApprovedInSheet && !isRejectedInSheet && (/butuh_approval|menunggu acc|acc|izin/i.test(statusCol) || /butuh_approval|menunggu acc|acc|izin/i.test(aiSummary) || /minta acc|izin|mohon acc|setor tugas/i.test(rawMsg));
+            totalCombinedRawLines += `[${timeCol}] ${sender}: ${rawMsg || aiSummary}\n`;
+            const combinedSearch = `${row.Divisi_Terkait || ''} ${aiSummary} ${rawMsg}`;
+            const targetAgent = detectTargetDivisionFromText(combinedSearch);
+            const isApprovedInSheet = /disetujui|acc|selesai/i.test(statusCol);
+            const isRejectedInSheet = /tolak|revisi/i.test(statusCol);
+            const needsApproval = !isApprovedInSheet && !isRejectedInSheet && (/butuh_approval|menunggu acc|acc|izin/i.test(statusCol) || /butuh_approval|menunggu acc|acc|izin/i.test(aiSummary) || /minta acc|izin|mohon acc|setor tugas/i.test(rawMsg));
 
-          newSheetItemsCount++;
+            totalNewSheetItemsCount++;
 
-          waAutoDigests.unshift({
-            id: `DIGEST-SHEET-${rowIdx}-${Date.now()}`,
-            source: `${sender} (${targetAgent.name})`,
-            time: timeCol,
-            summary: aiSummary || rawMsg
-          });
-
-          const appId = `SHEET-${rowIdx}`;
-          if (!approvalItems.some(a => a.id === appId)) {
-            approvalItems.unshift({
-              id: appId,
-              sheetRowIndex: rowIdx,
-              title: `${sender}: ${rawMsg.slice(0, 75)}${rawMsg.length > 75 ? '...' : ''}`,
-              division: targetAgent.name,
-              agentId: targetAgent.id,
-              submittedAt: timeCol,
-              budget: statusCol || 'Menunggu ACC Direktur',
-              priority: 'Tinggi',
-              summary: aiSummary ? `${aiSummary}\n\nPesan Asli: "${rawMsg}"` : rawMsg,
-              status: isApprovedInSheet ? 'approved' : (isRejectedInSheet ? 'rejected' : 'pending')
+            waAutoDigests.unshift({
+              id: `DIGEST-${hook.label}-${rowIdx}-${Date.now()}`,
+              source: `${sender} (${targetAgent.name} • ${hook.label})`,
+              time: timeCol,
+              summary: aiSummary || rawMsg
             });
-          }
 
-          if (needsApproval && targetAgent && targetAgent.id !== 'direktur') {
-            targetAgent.status = 'Review';
-            targetAgent.task.title = `[WA] ${rawMsg}`;
-            targetAgent.task.progress = 100;
-            targetAgent.task.estTime = 'Menunggu ACC Direksi';
-          }
-        });
+            const appId = `${hook.label}-SHEET-${rowIdx}`;
+            if (!approvalItems.some(a => a.id === appId)) {
+              approvalItems.unshift({
+                id: appId,
+                sheetRowIndex: rowIdx,
+                sourceWebhookUrl: hook.url,
+                title: `${sender}: ${rawMsg.slice(0, 75)}${rawMsg.length > 75 ? '...' : ''}`,
+                division: targetAgent.name,
+                agentId: targetAgent.id,
+                submittedAt: timeCol,
+                budget: statusCol || 'Menunggu ACC Direktur',
+                priority: 'Tinggi',
+                summary: aiSummary ? `${aiSummary}\n\nPesan Asli: "${rawMsg}"` : rawMsg,
+                status: isApprovedInSheet ? 'approved' : (isRejectedInSheet ? 'rejected' : 'pending')
+              });
+            }
 
-        if (newSheetItemsCount > 0) {
-          extractAndApplyScheduleFromText(combinedRawLines, 'Auto-Webhook WA');
-          updateRightDrawer();
-          renderBottomRoster();
-          updateDashboardSummaryCounts();
-          if (!document.getElementById('view-approvals')?.classList.contains('hidden')) {
-            renderApprovalsView();
-          }
-          showToast(`📥 ${newSheetItemsCount} laporan WA baru dari Google Sheets masuk ke Persetujuan Direksi!`, true, 'Laporan WA Asisten Direktur');
-        } else if (manualTrigger) {
-          showToast('Data sudah sinkron — belum ada baris baru di tab Asisten_Direktur.');
+            if (needsApproval && targetAgent && targetAgent.id !== 'direktur') {
+              targetAgent.status = 'Review';
+              targetAgent.task.title = `[WA] ${rawMsg}`;
+              targetAgent.task.progress = 100;
+              targetAgent.task.estTime = 'Menunggu ACC Direksi';
+            }
+          });
+        } catch (err) {
+          errorCount++;
         }
-      } catch (err) {
-        if (manualTrigger) showToast('Gagal menghubungi URL Apps Script Asisten Direktur. Pastikan akses diset ke "Siapa saja (Anyone)".');
+      }
+
+      if (totalNewSheetItemsCount > 0) {
+        extractAndApplyScheduleFromText(totalCombinedRawLines, 'Auto-Webhook WA');
+        updateRightDrawer();
+        renderBottomRoster();
+        updateDashboardSummaryCounts();
+        if (!document.getElementById('view-approvals')?.classList.contains('hidden')) {
+          renderApprovalsView();
+        }
+        showToast(`📥 ${totalNewSheetItemsCount} laporan WA baru dari Google Sheets masuk ke Persetujuan Direksi!`, true, 'Laporan WA Asisten Direktur');
+      } else if (manualTrigger) {
+        if (errorCount > 0 && errorCount === webhookUrls.length) {
+          showToast('Gagal menghubungi URL Apps Script. Pastikan akses Deploy diset ke "Siapa saja (Anyone)".');
+        } else {
+          showToast('Semua 3 jalur sudah sinkron — belum ada data baru.');
+        }
       }
     }
 
