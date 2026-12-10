@@ -35,16 +35,6 @@
               500: '#f59e0b',
               600: '#d97706',
             }
-          },
-          animation: {
-            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-            'float': 'float 4s ease-in-out infinite',
-          },
-          keyframes: {
-            float: {
-              '0%, 100%': { transform: 'translateY(0px)' },
-              '50%': { transform: 'translateY(-4px)' },
-            }
           }
         }
       }
@@ -59,22 +49,14 @@
       user-select: none;
     }
 
-    /* Glassmorphism panels */
     .glass-panel {
-      background: rgba(18, 27, 46, 0.86);
+      background: rgba(18, 27, 46, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(148, 163, 184, 0.16);
       box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.55);
     }
 
-    .glass-card {
-      background: rgba(30, 41, 59, 0.65);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-    }
-
-    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -90,7 +72,6 @@
       background: rgba(245, 158, 11, 0.6);
     }
 
-    /* Isometric Office Environment Styling */
     .office-viewport {
       background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0f172a 60%, #090e1c 100%);
       position: relative;
@@ -123,7 +104,6 @@
       <!-- Brand Logo & Title -->
       <div class="flex items-center gap-3">
         <div class="flex items-center gap-2.5 pr-3 border-r border-slate-700/80">
-          <!-- Custom ORCA Whale Emblem SVG -->
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-navy-950 border border-amber-500/40 flex items-center justify-center shadow-lg shadow-amber-500/10">
             <svg viewBox="0 0 48 48" class="w-7 h-7" fill="none">
               <path d="M8 29C11 19 20 13 31 15C36 16 40 20 42 24C37 23 33 25 30 28C25 32 17 34 8 29Z" fill="#f8fafc"/>
@@ -153,13 +133,13 @@
 
         <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all whitespace-nowrap">
           <i class="fa-solid fa-list-check text-sky-400"></i>
-          <span>Tugas & Produksi</span>
+          <span>Tugas &amp; Produksi</span>
         </button>
 
         <button onclick="switchTab('approvals')" data-tab="approvals" class="nav-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all whitespace-nowrap relative">
           <i class="fa-solid fa-file-signature text-amber-400"></i>
           <span>Persetujuan Direksi</span>
-          <span id="approvalBadgeCount" class="ml-0.5 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-rose-500 text-white shadow">1</span>
+          <span id="approvalBadgeCount" class="ml-0.5 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-rose-500 text-white shadow">0</span>
         </button>
 
         <button onclick="switchTab('reports')" data-tab="reports" class="nav-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all whitespace-nowrap">
@@ -180,7 +160,6 @@
 
       <!-- Right System Status, Clock & Notification -->
       <div class="flex items-center gap-3">
-        <!-- Sistem Online Badge -->
         <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-medium">
           <span class="relative flex h-2.5 w-2.5">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -189,19 +168,16 @@
           <span>Sistem Online</span>
         </div>
 
-        <!-- Real-time WIB Clock -->
         <div class="text-right leading-tight">
-          <div id="liveDate" class="text-[11px] text-slate-400 font-medium">Jumat, 4 Des 2026</div>
-          <div id="liveClock" class="text-sm sm:text-base font-bold text-white tracking-tight font-display">11:12 WIB</div>
+          <div id="liveDate" class="text-[11px] text-slate-400 font-medium">Kamis, 10 Des 2026</div>
+          <div id="liveClock" class="text-sm sm:text-base font-bold text-white tracking-tight font-display">10:56 WIB</div>
         </div>
 
-        <!-- Browser Push Notification Permission Toggle -->
         <button id="pushNotifBtn" onclick="requestBrowserNotificationPermission()" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition-colors" title="Aktifkan Notifikasi Layar HP/Desktop & Suara Bel">
           <i class="fa-solid fa-volume-high"></i>
           <span id="pushNotifBtnText" class="hidden sm:inline">Aktifkan Notif</span>
         </button>
 
-        <!-- Notification Bell -->
         <button onclick="toggleNotifications()" class="relative p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition-colors" title="Notifikasi Direksi">
           <i class="fa-regular fa-bell"></i>
           <span id="bellDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400"></span>
@@ -312,15 +288,13 @@
       <!-- RIGHT SIDEBAR: AGENT PROFILE & TASK COMMAND DRAWER -->
       <aside id="agentProfileDrawer" class="w-full lg:w-[370px] xl:w-[400px] glass-panel rounded-2xl p-4 border border-slate-700/70 flex flex-col justify-between gap-4">
         <div class="space-y-4">
-          <!-- Drawer Top Header -->
           <div class="flex items-center justify-between pb-3 border-b border-slate-700/70">
             <span class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-              <i class="fa-solid fa-id-badge"></i> Profil & Kendali Staf
+              <i class="fa-solid fa-id-badge"></i> Profil &amp; Kendali Staf
             </span>
             <span id="drawerHeaderTitle" class="text-xs font-semibold text-slate-300">Direktur Utama</span>
           </div>
 
-          <!-- Agent Identity Card -->
           <div class="flex items-center gap-3.5 bg-navy-950/75 p-3.5 rounded-2xl border border-slate-800">
             <div id="drawerAvatarBox" class="w-16 h-16 rounded-2xl overflow-hidden border-2 border-amber-400/70 flex-shrink-0 bg-slate-900"></div>
             <div class="min-w-0 flex-1">
@@ -337,7 +311,6 @@
             </div>
           </div>
 
-          <!-- Active Task Box -->
           <div class="bg-navy-950/75 p-4 rounded-2xl border border-slate-800 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tugas Aktif Saat Ini</span>
@@ -345,27 +318,25 @@
             </div>
 
             <p id="drawerTaskTitle" class="text-xs sm:text-sm font-semibold text-white leading-relaxed">
-              Monitoring KPI Harian & Persetujuan Strategis PT Modern Jayaland
+              Siap menerima instruksi harian PT Modern Jayaland
             </p>
 
-            <!-- Progress Bar -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between text-xs">
                 <span class="text-slate-400">Progres Pengerjaan</span>
-                <span id="drawerProgressText" class="font-bold text-emerald-400">100%</span>
+                <span id="drawerProgressText" class="font-bold text-emerald-400">0%</span>
               </div>
               <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div id="drawerProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500" style="width: 100%"></div>
+                <div id="drawerProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1 text-[11px] text-slate-400 border-t border-slate-800/80">
-              <div>Mulai: <strong id="drawerStartTime" class="text-slate-200">08:30 WIB</strong></div>
-              <div class="text-right">Target: <strong id="drawerEstTime" class="text-amber-300">Aktif</strong></div>
+              <div>Mulai: <strong id="drawerStartTime" class="text-slate-200">—</strong></div>
+              <div class="text-right">Target: <strong id="drawerEstTime" class="text-amber-300">Standby</strong></div>
             </div>
           </div>
 
-          <!-- Primary Action Buttons -->
           <div class="grid grid-cols-2 gap-2.5">
             <button onclick="openAgentChatModal()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-navy-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg">
               <i class="fa-solid fa-comments"></i> Chat AI
@@ -385,23 +356,22 @@
           </div>
         </div>
 
-        <!-- Mini Summary Footer Card -->
         <div class="bg-navy-950/90 p-3.5 rounded-2xl border border-slate-800 space-y-2">
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-slate-300">Ringkasan Tugas Kantor</span>
-            <span id="summaryTotalText" class="text-[11px] text-amber-400 font-semibold">Total: 7 Tugas</span>
+            <span id="summaryTotalText" class="text-[11px] text-amber-400 font-semibold">Total: 0 Tugas</span>
           </div>
           <div class="grid grid-cols-3 gap-2 text-center text-xs">
             <div class="bg-slate-900/90 p-2 rounded-xl border border-slate-800">
-              <div id="statDoneCount" class="font-extrabold text-emerald-400 text-base">4</div>
+              <div id="statDoneCount" class="font-extrabold text-emerald-400 text-base">0</div>
               <div class="text-[10px] text-slate-400">Selesai</div>
             </div>
             <div class="bg-slate-900/90 p-2 rounded-xl border border-slate-800">
-              <div id="statWorkingCount" class="font-extrabold text-sky-400 text-base">2</div>
+              <div id="statWorkingCount" class="font-extrabold text-sky-400 text-base">0</div>
               <div class="text-[10px] text-slate-400">Berjalan</div>
             </div>
             <button onclick="switchTab('approvals')" class="bg-slate-900/90 hover:bg-amber-500/10 p-2 rounded-xl border border-amber-500/30 transition-colors">
-              <div id="statReviewCount" class="font-extrabold text-amber-400 text-base">1</div>
+              <div id="statReviewCount" class="font-extrabold text-amber-400 text-base">0</div>
               <div class="text-[10px] text-amber-300">Butuh ACC</div>
             </button>
           </div>
@@ -415,22 +385,21 @@
     <section id="view-tasks" class="tab-view hidden flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Manajemen Tugas & Produksi AI</h2>
-          <p class="text-xs sm:text-sm text-slate-400">Pantau seluruh alur kerja proyek PT Modern Jayaland secara real-time.</p>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Manajemen Tugas &amp; Produksi AI</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Kosong secara otomatis bila belum ada perintah — klik ikon tempat sampah untuk menghapus tugas uji coba.</p>
         </div>
         <button onclick="openNewTaskModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-navy-950 font-bold text-sm shadow-lg flex items-center gap-2">
           <i class="fa-solid fa-plus"></i> Tugaskan Proyek Baru
         </button>
       </div>
 
-      <!-- Kanban Board 3 Columns -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div class="glass-panel rounded-2xl p-4 border border-sky-500/30">
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/70">
             <h3 class="font-bold text-sm text-sky-300 flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span> Sedang Dikerjakan AI
             </h3>
-            <span id="kanbanWorkingBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300">2</span>
+            <span id="kanbanWorkingBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300">0</span>
           </div>
           <div id="kanbanWorkingList" class="space-y-3"></div>
         </div>
@@ -440,7 +409,7 @@
             <h3 class="font-bold text-sm text-amber-300 flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Menunggu Review Direksi
             </h3>
-            <span id="kanbanReviewBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300">1</span>
+            <span id="kanbanReviewBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300">0</span>
           </div>
           <div id="kanbanReviewList" class="space-y-3"></div>
         </div>
@@ -448,9 +417,9 @@
         <div class="glass-panel rounded-2xl p-4 border border-emerald-500/30">
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-700/70">
             <h3 class="font-bold text-sm text-emerald-300 flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Selesai & Disetujui
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Selesai &amp; Disetujui
             </h3>
-            <span id="kanbanDoneBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300">4</span>
+            <span id="kanbanDoneBadge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300">0</span>
           </div>
           <div id="kanbanDoneList" class="space-y-3"></div>
         </div>
@@ -458,79 +427,86 @@
     </section>
 
     <!-- ===================================================================
-         VIEW 3: PERSETUJUAN DIREKSI (CEO APPROVAL CENTER & RANGKUMAN WA)
+         VIEW 3: PERSETUJUAN DIREKSI (CEO APPROVAL CENTER)
          =================================================================== -->
     <section id="view-approvals" class="tab-view hidden flex-1 p-4 lg:p-6 max-w-[1400px] w-full mx-auto space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="font-display font-bold text-xl sm:text-2xl text-white flex items-center gap-2.5">
-            <i class="fa-solid fa-crown text-amber-400"></i> Meja Persetujuan Direksi &amp; Inbox Asisten WA
+            <i class="fa-solid fa-crown text-amber-400"></i> Meja Persetujuan Direksi
           </h2>
-          <p class="text-xs sm:text-sm text-slate-400">Tinjau pengajuan dari WhatsApp (Konten, Finance, Legal, Purchasing, Proyek) — klik ACC otomatis mengupdate Google Sheets.</p>
+          <p class="text-xs sm:text-sm text-slate-400">Hanya menampilkan pengajuan yang memerlukan ACC Direksi — klik ACC otomatis memperbarui Google Sheets.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="clearProcessedApprovals()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors" title="Hapus semua item yang sudah di-ACC atau direvisi">
-            <i class="fa-solid fa-broom"></i> Bersihkan Selesai
+          <button onclick="clearCompletedApprovals()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i> Bersihkan Selesai
           </button>
-          <button onclick="syncIncomingWAWebhook(true)" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2">
-            <i class="fa-solid fa-rotate"></i> Tarik Laporan WA Terbaru
+          <button onclick="syncIncomingWAWebhook(true)" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2">
+            <i class="fa-solid fa-rotate"></i> Tarik Laporan WA
           </button>
         </div>
       </div>
 
       <div id="approvalsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
 
-      <!-- Kotak Masuk Rangkuman Diskusi WA Otomatis (Grup & Pribadi) -->
+    <!-- ===================================================================
+         VIEW 4: LAPORAN, RANGKUMAN WA & ANALITIK PRODUKTIVITAS AI
+         =================================================================== -->
+    <section id="view-reports" class="tab-view hidden flex-1 p-4 lg:p-6 max-w-[1500px] w-full mx-auto space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Laporan Kinerja &amp; Rangkuman Diskusi WA</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Rekap harian diskusi WhatsApp (grup &amp; pribadi) serta metrik output PT Modern Jayaland.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="syncIncomingWAWebhook(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate"></i> Sinkronkan WA
+          </button>
+          <button onclick="openWASummarizerModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> + Rangkum Manual
+          </button>
+        </div>
+      </div>
+
+      <!-- Kotak Rangkuman Diskusi WA Masuk (Dipindahkan ke Laporan) -->
       <div class="glass-panel rounded-2xl p-5 border border-teal-500/40 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
           <div>
             <h3 class="font-display font-bold text-base text-teal-300 flex items-center gap-2">
-              <i class="fa-brands fa-whatsapp text-lg"></i> Rangkuman Diskusi WA Masuk (Grup & Pribadi)
+              <i class="fa-brands fa-whatsapp text-lg"></i> Rangkuman Diskusi WA Masuk (Terbaru di Atas)
             </h3>
-            <p class="text-xs text-slate-400">Rekap otomatis diskusi panjang, laporan setoran kerja tim, dan poin penting dari WhatsApp.</p>
+            <p class="text-xs text-slate-400">Rekap otomatis diskusi grup &amp; pribadi WhatsApp lengkap dengan tanggal dan waktu WIB.</p>
           </div>
-          <button onclick="openWASummarizerModal()" class="px-3 py-1.5 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 border border-teal-500/40 text-xs font-bold">
-            + Rangkum Manual
-          </button>
         </div>
-        <div id="waAutoDigestList" class="space-y-3"></div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         VIEW 4: LAPORAN & ANALITIK PRODUKTIVITAS AI
-         =================================================================== -->
-    <section id="view-reports" class="tab-view hidden flex-1 p-4 lg:p-6 max-w-[1500px] w-full mx-auto space-y-6">
-      <div>
-        <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Laporan Kinerja Divisi & Efisiensi AI</h2>
-        <p class="text-xs sm:text-sm text-slate-400">Metrik output harian PT Modern Jayaland — Cluster GMR3 & Operasional Korporat.</p>
+        <div id="waAutoDigestList" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="glass-panel rounded-2xl p-4 border-l-4 border-emerald-400">
           <div class="text-xs text-slate-400 font-medium">Tingkat Penyelesaian Tugas</div>
           <div class="text-2xl font-extrabold text-white mt-1">94.8%</div>
-          <div class="text-[11px] text-emerald-400 mt-1"><i class="fa-solid fa-arrow-trend-up"></i> +6.2% dari minggu lalu</div>
+          <div class="text-[11px] text-emerald-400 mt-1"><i class="fa-solid fa-arrow-trend-up"></i> Optimal</div>
         </div>
         <div class="glass-panel rounded-2xl p-4 border-l-4 border-sky-400">
-          <div class="text-xs text-slate-400 font-medium">Total Jam Kerja AI Terhemat</div>
-          <div class="text-2xl font-extrabold text-white mt-1">142 Jam</div>
-          <div class="text-[11px] text-sky-400 mt-1">Otomasi 15 Divisi Aktif</div>
+          <div class="text-xs text-slate-400 font-medium">Divisi AI Siaga</div>
+          <div class="text-2xl font-extrabold text-white mt-1">15 Divisi</div>
+          <div class="text-[11px] text-sky-400 mt-1">PT Modern Jayaland</div>
         </div>
         <div class="glass-panel rounded-2xl p-4 border-l-4 border-amber-400">
-          <div class="text-xs text-slate-400 font-medium">Rata-rata Waktu Respon AI</div>
+          <div class="text-xs text-slate-400 font-medium">Rata-rata Respon AI</div>
           <div class="text-2xl font-extrabold text-white mt-1">1.4 Detik</div>
-          <div class="text-[11px] text-amber-400 mt-1">Latensi Optimal</div>
+          <div class="text-[11px] text-amber-400 mt-1">Groq Cloud Engine</div>
         </div>
         <div class="glass-panel rounded-2xl p-4 border-l-4 border-purple-400">
-          <div class="text-xs text-slate-400 font-medium">Skor Kualitas Deliverable</div>
-          <div class="text-2xl font-extrabold text-white mt-1">4.9 / 5.0</div>
-          <div class="text-[11px] text-purple-400 mt-1">Berdasarkan Review Direksi</div>
+          <div class="text-xs text-slate-400 font-medium">Sinkronisasi Cloud</div>
+          <div class="text-2xl font-extrabold text-white mt-1">2 Jalur Aktif</div>
+          <div class="text-[11px] text-purple-400 mt-1">Auto-Sync Tiap 15 Detik</div>
         </div>
       </div>
 
       <div class="glass-panel rounded-2xl p-5">
-        <h3 class="font-bold text-base text-white mb-4">Output Tugas & Skor Efisiensi per Divisi</h3>
+        <h3 class="font-bold text-base text-white mb-4">Status Progres per Divisi</h3>
         <div id="divisionReportBars" class="space-y-3"></div>
       </div>
     </section>
@@ -555,7 +531,7 @@
          =================================================================== -->
     <section id="view-settings" class="tab-view hidden flex-1 p-4 lg:p-6 max-w-[960px] w-full mx-auto space-y-6">
       <div>
-        <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Pengaturan Sistem & Integrasi AI ORCA</h2>
+        <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Pengaturan Sistem &amp; Integrasi AI ORCA</h2>
         <p class="text-xs sm:text-sm text-slate-400">Hubungkan otak AI, WhatsApp Gateway, Google Sheets Auto-Sync, dan unduh file siap pakai.</p>
       </div>
 
@@ -567,8 +543,8 @@
               <i class="fa-solid fa-brain"></i>
             </div>
             <div>
-              <h3 class="font-bold text-base text-white">Integrasi AI & Koordinasi WhatsApp</h3>
-              <p class="text-xs text-slate-400">Menghubungkan 15 agen virtual agar mampu menjawab instruksi & mengeksekusi tugas nyata.</p>
+              <h3 class="font-bold text-base text-white">Integrasi AI &amp; Koordinasi WhatsApp</h3>
+              <p class="text-xs text-slate-400">Menghubungkan 15 agen virtual agar mampu menjawab instruksi &amp; mengeksekusi tugas nyata.</p>
             </div>
           </div>
           <span id="aiConnectionBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
@@ -614,7 +590,7 @@
               <label class="text-emerald-300 font-bold flex items-center gap-1.5">
                 <i class="fa-brands fa-whatsapp text-base"></i> Integrasi Koordinasi WhatsApp (Whapi / Fonnte / WA Web)
               </label>
-              <span class="text-[11px] text-slate-400">Otomatis & Manual 1-Klik</span>
+              <span class="text-[11px] text-slate-400">Otomatis &amp; Manual 1-Klik</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -633,37 +609,29 @@
               <input type="url" id="waGatewayUrlInput" oninput="saveAIConfig(true)" value="https://api.fonnte.com/send" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
             </div>
 
-            <!-- URL Apps Script 1: Database Utama VO ORCA (Lama) -->
+            <!-- URL Apps Script 1: Database Utama VO ORCA (Pertama) -->
             <div class="pt-3 border-t border-slate-700/60 space-y-2">
               <label class="text-sky-300 font-bold flex items-center gap-1.5 text-xs">
-                <i class="fa-solid fa-database"></i> 1. URL Apps Script Database VO ORCA (Script Lama — Jadwal &amp; Status Kantor)
+                <i class="fa-solid fa-database"></i> 1. URL Apps Script Database VO ORCA (Pertama — Jadwal &amp; Status Kantor)
               </label>
               <input type="url" id="cloudDbUrlInput" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-400" />
             </div>
 
-            <!-- URL Apps Script 2: Log WA Asisten Direktur (Baru) -->
+            <!-- URL Apps Script 2: Log WA Asisten Direktur (Terbaru) -->
             <div class="pt-3 border-t border-slate-700/60 space-y-2.5">
               <div class="flex items-center justify-between">
                 <label class="text-teal-300 font-bold flex items-center gap-1.5 text-xs">
-                  <i class="fa-solid fa-satellite-dish"></i> 2. URL Apps Script Asisten Direktur (Script 2 — Log_WA_PT_Modern_Jayaland)
+                  <i class="fa-solid fa-satellite-dish"></i> 2. URL Apps Script Asisten Direktur (Terbaru — Log WA &amp; ACC)
                 </label>
-                <span id="waAutoSyncStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">3 Script Aktif (15 Detik)</span>
+                <span id="waAutoSyncStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Auto-Sync 15 Detik</span>
               </div>
-              <input type="url" id="waIncomingWebhookInput" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-navy-950 border border-teal-500/50 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
-            </div>
-
-            <!-- URL Apps Script 3: Jalur Integrasi Tambahan -->
-            <div class="pt-3 border-t border-slate-700/60 space-y-2.5">
-              <label class="text-amber-300 font-bold flex items-center gap-1.5 text-xs">
-                <i class="fa-solid fa-network-wired"></i> 3. URL Apps Script Jalur Tambahan (Script 3 — Berjalan Bersama)
-              </label>
               <div class="flex flex-col sm:flex-row gap-2">
-                <input type="url" id="waIncomingWebhook3Input" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-navy-950 border border-amber-500/50 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
+                <input type="url" id="waIncomingWebhookInput" oninput="saveAIConfig(true)" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-navy-950 border border-teal-500/50 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
                 <button type="button" onclick="saveAIConfig(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
                   <i class="fa-solid fa-floppy-disk"></i> Simpan &amp; Sync
                 </button>
                 <button type="button" onclick="syncIncomingWAWebhook(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs whitespace-nowrap">
-                  <i class="fa-solid fa-rotate"></i> Tarik Semua Laporan WA
+                  <i class="fa-solid fa-rotate"></i> Tarik Laporan WA
                 </button>
               </div>
             </div>
@@ -675,8 +643,8 @@
       <div class="glass-panel rounded-2xl p-6 space-y-5">
         <div class="flex items-center justify-between pb-4 border-b border-slate-700/70">
           <div>
-            <h4 class="font-bold text-sm text-white">Simulasi Pergerakan & Progres Tugas Otomatis</h4>
-            <p class="text-xs text-slate-400">Karyawan AI akan bergerak dinamis di ruang 3D & memperbarui progres tugas.</p>
+            <h4 class="font-bold text-sm text-white">Simulasi Pergerakan &amp; Progres Tugas Otomatis</h4>
+            <p class="text-xs text-slate-400">Karyawan AI akan bergerak dinamis di ruang 3D &amp; memperbarui progres tugas.</p>
           </div>
           <label class="relative inline-flex items-center cursor-pointer">
             <input type="checkbox" id="autoSimToggle" checked class="sr-only peer" onchange="toggleAutoSimulation(this.checked)">
@@ -696,7 +664,7 @@
 
         <div class="flex items-center justify-between">
           <div>
-            <h4 class="font-bold text-sm text-white">Reset Data & Posisi Kantor</h4>
+            <h4 class="font-bold text-sm text-white">Reset Data &amp; Posisi Kantor</h4>
             <p class="text-xs text-slate-400">Kembalikan status seluruh personil, posisi titik, dan tugas ke kondisi awal.</p>
           </div>
           <button onclick="resetDemoState()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition-colors">
@@ -756,7 +724,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 2: DETAIL TUGAS & DELIVERABLES
+       MODAL 2: DETAIL TUGAS & DELIVERABLES (TANPA TOMBOL GAMBAR/POSTER)
        ===================================================================== -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="glass-panel w-full max-w-lg rounded-2xl border border-slate-600/80 shadow-2xl overflow-hidden">
@@ -792,7 +760,7 @@
         </div>
         <div>
           <label class="block text-slate-300 font-semibold mb-1.5">Deskripsi Tugas / Instruksi</label>
-          <textarea id="newTaskDesc" rows="3" placeholder="Contoh: Susun brosur digital promo KPR Cluster GMR3 Tahap 2..." class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-amber-400" required></textarea>
+          <textarea id="newTaskDesc" rows="3" placeholder="Contoh: Susun laporan progres penjualan Cluster GMR3 minggu ini..." class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-amber-400" required></textarea>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -824,14 +792,14 @@
        MODAL 5: JADWAL RAPAT PER-DIVISI & OTOMATIS MASUK RUANG MEETING 3D
        ===================================================================== -->
   <div id="meetingScheduleModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="glass-panel w-full max-w-2xl rounded-2xl border border-emerald-500/50 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="glass-panel w-full max-w-xl rounded-2xl border border-emerald-500/50 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="p-4 bg-navy-950/95 border-b border-slate-700/80 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300">
             <i class="fa-solid fa-users-viewfinder text-lg"></i>
           </div>
           <div>
-            <h3 class="font-display font-bold text-base text-white">Jadwal Rapat Per-Divisi & Ruang Meeting 3D</h3>
+            <h3 class="font-display font-bold text-base text-white">Jadwal Rapat Per-Divisi &amp; Ruang Meeting 3D</h3>
             <p class="text-[11px] text-slate-400">Centang divisi yang diundang saja — otomatis masuk Ruang Meeting saat jam rapat tiba!</p>
           </div>
         </div>
@@ -841,54 +809,52 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
-        <form onsubmit="handleCreateMeetingWA(event, false)" class="space-y-3 bg-navy-950/70 p-4 rounded-xl border border-slate-700/70">
+        <div class="space-y-3 bg-navy-950/70 p-4 rounded-xl border border-slate-700/70">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-slate-300 font-semibold mb-1">Topik / Judul Rapat</label>
-              <input type="text" id="meetingTitleInput" value="Evaluasi Progres Cluster GMR3 & Persetujuan PO" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" required />
+              <input type="text" id="meetingTitleInput" value="Evaluasi Progres Cluster GMR3 & Persetujuan PO" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
             </div>
             <div>
               <label class="block text-slate-300 font-semibold mb-1">Jam Rapat (WIB)</label>
-              <input type="time" id="meetingClockInput" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" required />
+              <input type="time" id="meetingClockInput" value="14:00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
             </div>
           </div>
 
-          <!-- Checklist Pemilihan Divisi Peserta Rapat -->
-          <div class="space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-slate-200 font-semibold">Pilih Divisi Peserta Rapat (Centang yang perlu hadir):</label>
-              <div class="flex flex-wrap gap-1.5 text-[10px]">
-                <button type="button" onclick="setMeetingPresetDivs('all')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600">Semua</button>
-                <button type="button" onclick="setMeetingPresetDivs('none')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600">Reset</button>
-                <button type="button" onclick="setMeetingPresetDivs('proyek')" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Tim Proyek</button>
-                <button type="button" onclick="setMeetingPresetDivs('marketing')" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">Marketing & IT</button>
-                <button type="button" onclick="setMeetingPresetDivs('finance')" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Finance & Legal</button>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label class="text-slate-300 font-semibold">Pilih Divisi Peserta Rapat (Centang yang perlu hadir):</label>
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                <button type="button" onclick="selectMeetingPreset('all')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600">Semua</button>
+                <button type="button" onclick="selectMeetingPreset('none')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700">Reset</button>
+                <button type="button" onclick="selectMeetingPreset('project')" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Tim Proyek</button>
+                <button type="button" onclick="selectMeetingPreset('marketing')" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">Marketing &amp; IT</button>
+                <button type="button" onclick="selectMeetingPreset('finance')" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Finance &amp; Legal</button>
               </div>
             </div>
-            <div id="meetingDivCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto p-2 bg-slate-900/90 rounded-xl border border-slate-800"></div>
+            <div id="meetingDivisionCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto p-2.5 rounded-xl bg-slate-900/90 border border-slate-800"></div>
           </div>
 
           <div>
             <label class="block text-slate-300 font-semibold mb-1">Catatan / Agenda Utama</label>
-            <textarea id="meetingNotesInput" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400">1. Evaluasi konten & leads marketing GMR3
-2. Pembahasan PO material & progres fisik Blok A</textarea>
+            <textarea id="meetingNotesInput" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400">1. Evaluasi konten &amp; leads marketing GMR3
+2. Pembahasan PO material &amp; progres fisik Blok A</textarea>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <label class="inline-flex items-center gap-2 text-xs text-amber-300 cursor-pointer font-medium">
-              <input type="checkbox" id="meetingMoveNowCheck" class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0">
-              <span>Masuk Ruang Meeting 3D sekarang juga (selain otomatis saat jam tiba)</span>
-            </label>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="handleCreateMeetingWA(event, false)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs flex items-center gap-1.5 shadow-lg">
-                <i class="fa-solid fa-calendar-check text-sm"></i> Simpan Jadwal
-              </button>
-              <button type="button" onclick="handleCreateMeetingWA(event, true)" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs flex items-center gap-1.5 shadow-lg">
-                <i class="fa-brands fa-whatsapp text-sm"></i> Simpan &amp; Kirim WA
-              </button>
-            </div>
+          <label class="inline-flex items-center gap-2 text-xs text-amber-300 cursor-pointer">
+            <input type="checkbox" id="meetingMove3DCheck" class="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-0">
+            <span>Masuk Ruang Meeting 3D sekarang juga (selain otomatis saat jam tiba)</span>
+          </label>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <button type="button" onclick="saveMeetingScheduleOnly()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-calendar-check"></i> Simpan Jadwal
+            </button>
+            <button type="button" onclick="saveAndSendMeetingWA()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs flex items-center gap-1.5 shadow">
+              <i class="fa-brands fa-whatsapp text-sm"></i> Simpan &amp; Kirim WA
+            </button>
           </div>
-        </form>
+        </div>
 
         <div>
           <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">Agenda Rapat Terjadwal (Otomatis Masuk Ruangan Saat Jam Tiba)</h4>
@@ -899,7 +865,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 6: RANGKUM CHAT WHATSAPP (AI WA SUMMARIZER & AUTO-ASSIGN)
+       MODAL 6: RANGKUM CHAT WHATSAPP (AI WA SUMMARIZER)
        ===================================================================== -->
   <div id="waSummarizerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="glass-panel w-full max-w-2xl rounded-2xl border border-teal-500/50 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -909,8 +875,8 @@
             <i class="fa-brands fa-whatsapp text-lg"></i>
           </div>
           <div>
-            <h3 class="font-display font-bold text-base text-white">Rangkum Chat & Grup WhatsApp dengan AI</h3>
-            <p class="text-[11px] text-slate-400">Tempel isi chat WA atau unggah file <code>.txt</code> Export Chat WA untuk dirangkum & dibagi ke divisi AI.</p>
+            <h3 class="font-display font-bold text-base text-white">Rangkum Chat &amp; Grup WhatsApp dengan AI</h3>
+            <p class="text-[11px] text-slate-400">Tempel isi chat WA atau unggah file <code>.txt</code> Export Chat WA untuk dirangkum &amp; disimpan ke tab Laporan.</p>
           </div>
         </div>
         <button onclick="closeModal('waSummarizerModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
@@ -936,9 +902,9 @@
           <textarea id="waRawChatInput" rows="5" placeholder="[09:10] Pak Direktur: Tolong cek progres video promo GMR3 dan siapkan PO baja ringan sebelum jam 2 siang...&#10;[09:12] Marketing 1: Leads masuk hari ini sudah 48 prospek Pak..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-teal-400 leading-relaxed"></textarea>
 
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-shield-halved text-teal-400"></i> Tempel chat atau gunakan Auto-Sync Google Apps Script untuk otomatis membagi tugas.</span>
+            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-shield-halved text-teal-400"></i> Rangkuman terbaru otomatis muncul di paling atas tab Laporan.</span>
             <button type="button" onclick="summarizeWhatsAppChat()" id="waSummarizeBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-navy-950 font-bold text-xs whitespace-nowrap shadow-lg flex items-center gap-1.5">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> Rangkum & Analisis AI
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Rangkum &amp; Analisis AI
             </button>
           </div>
         </div>
@@ -958,23 +924,30 @@
        JAVASCRIPT APPLICATION LOGIC
        ===================================================================== -->
   <script>
-    // =========================================================================
-    // PERSISTENT DATABASE ENGINE (TRIPLE GOOGLE APPS SCRIPT + EMBEDDED CONFIG)
-    // =========================================================================
-    window.__ORCA_EMBEDDED_CONFIG__ = Object.assign({
-      orca_ai_provider: 'groq',
-      orca_ai_model: 'llama-3.3-70b-versatile',
-      orca_ai_key: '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',
-      orca_ai_custom_url: '',
-      orca_wa_phone: '',
-      orca_wa_token: '',
-      orca_wa_url: 'https://api.fonnte.com/send',
-      orca_cloud_db_url: 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec',
-      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbyNp6eW9StOASQLBaKy4S86ScMqNm5prbQTVoSOoaB2fg76UDraaCM6Jsw0aAZlWVXcrg/exec',
-      orca_wa_incoming_webhook_3: 'https://script.google.com/macros/s/AKfycbw_pgDU5BpWx2TwSimhxZ2Pka3V-Uq83jzFqXM5_CXNX03PteZckG_8O8qdE1YaFTloPg/exec'
-    }, window.__ORCA_EMBEDDED_CONFIG__ || {});
-    const runtimeMemoryStore = Object.assign({}, window.__ORCA_EMBEDDED_CONFIG__);
+    function getCurrentDateID() {
+      return new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
 
+    function getCurrentTimeWIB() {
+      return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB';
+    }
+
+    function getCurrentDateTimeStamp() {
+      return `${getCurrentDateID()}, ${getCurrentTimeWIB()}`;
+    }
+
+    function ensureDateIncluded(timeText) {
+      const str = String(timeText || '').trim();
+      if (!str || str === '—') return getCurrentDateTimeStamp();
+      if (/\d{4}/.test(str) || /(Sen|Sel|Rab|Kam|Jum|Sab|Min|Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)/i.test(str)) {
+        return str;
+      }
+      return `${getCurrentDateID()}, ${str}`;
+    }
+
+    // =========================================================================
+    // MASTER DATA: 16 PERSONIL ORCA VIRTUAL OFFICE (BERSIH TANPA TUGAS DUMMY)
+    // =========================================================================
     const initialAgentsData = [
       {
         id: 'direktur',
@@ -990,12 +963,12 @@
         hairColor: '#1e293b',
         isHijab: false,
         task: {
-          title: 'Monitoring KPI Harian & Persetujuan Strategis PT Modern Jayaland',
-          progress: 100,
-          startTime: '08:30 WIB',
-          estTime: 'Aktif',
+          title: 'Siap memimpin & meninjau keputusan strategis PT Modern Jayaland',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
           priority: 'Tinggi',
-          subtasks: ['Review laporan divisi harian', 'Persetujuan anggaran & PO material', 'Koordinasi rapat direksi']
+          subtasks: ['Menunggu instruksi atau pengajuan divisi']
         }
       },
       {
@@ -1007,17 +980,17 @@
         genderSymbol: 'P',
         inRoster: true,
         rosterIndex: 1,
-        status: 'Bekerja',
+        status: 'Siap',
         accentColor: '#38bdf8',
         hairColor: '#312e81',
         isHijab: false,
         task: {
-          title: 'Membuat konten video promo GMR3 (30 detik) & poster digital',
-          progress: 72,
-          startTime: '09:05 WIB',
-          estTime: '±09:40 WIB',
-          priority: 'Tinggi',
-          subtasks: ['Penyusunan naskah & storyboard reels (Selesai)', 'Rendering animasi 3D fasad cluster (Berjalan)', 'Finalisasi caption & export HD']
+          title: 'Standby menerima perintah konten & pengembangan sistem IT',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1029,17 +1002,17 @@
         genderSymbol: 'P',
         inRoster: true,
         rosterIndex: 2,
-        status: 'Bekerja',
+        status: 'Siap',
         accentColor: '#f472b6',
         hairColor: '#4c1d95',
         isHijab: true,
         task: {
-          title: 'Optimasi kampanye Meta & TikTok Ads Cluster GMR3',
-          progress: 64,
-          startTime: '08:50 WIB',
-          estTime: '±10:15 WIB',
-          priority: 'Tinggi',
-          subtasks: ['Evaluasi CTR iklan harian (Selesai)', 'Filter 48 leads prospek baru ke CRM (Berjalan)', 'Siapkan skrip follow-up WhatsApp']
+          title: 'Standby menerima perintah kampanye iklan & pengelolaan leads',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1056,12 +1029,12 @@
         hairColor: '#1e293b',
         isHijab: false,
         task: {
-          title: 'Simulasi angsuran KPR BTN & Mandiri untuk calon pembeli Blok A',
-          progress: 90,
-          startTime: '08:45 WIB',
-          estTime: '±09:50 WIB',
-          priority: 'Sedang',
-          subtasks: ['Hitung skema DP 0% & subsidi biaya akad (Selesai)', 'Konfirmasi jadwal survei lokasi akhir pekan (Berjalan)']
+          title: 'Standby menerima perintah simulasi KPR & jadwal survei konsumen',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1078,12 +1051,12 @@
         hairColor: '#1e293b',
         isHijab: false,
         task: {
-          title: 'Konsep acara Open House & Gathering Agen Properti GMR3',
-          progress: 85,
-          startTime: '09:00 WIB',
-          estTime: '±10:30 WIB',
-          priority: 'Sedang',
-          subtasks: ['Susun rundown acara & undangan VIP (Selesai)', 'Koordinasi konsumsi & dekorasi marketing gallery']
+          title: 'Standby menerima perintah event open house & kemitraan agen',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1100,12 +1073,12 @@
         hairColor: '#064e3b',
         isHijab: true,
         task: {
-          title: 'Rekap arus kas mingguan & verifikasi termin kontraktor',
-          progress: 88,
-          startTime: '08:40 WIB',
-          estTime: '±10:00 WIB',
-          priority: 'Tinggi',
-          subtasks: ['Rekonsiliasi mutasi rekening operasional (Selesai)', 'Verifikasi invoice termin pembangunan Blok A (Berjalan)']
+          title: 'Standby menerima perintah rekap arus kas & verifikasi pembayaran',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1122,12 +1095,12 @@
         hairColor: '#1e3a8a',
         isHijab: true,
         task: {
-          title: 'Verifikasi draf PPJB konsumen & progres pecah sertifikat SHGB',
-          progress: 92,
-          startTime: '08:55 WIB',
-          estTime: '±10:20 WIB',
-          priority: 'Tinggi',
-          subtasks: ['Cek kelengkapan berkas KTP/NPWP pembeli (Selesai)', 'Koordinasi jadwal tanda tangan akta dengan Notaris']
+          title: 'Standby menerima perintah verifikasi PPJB, SHGB & perizinan',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1139,17 +1112,17 @@
         genderSymbol: 'L',
         inRoster: true,
         rosterIndex: 7,
-        status: 'Review',
+        status: 'Siap',
         accentColor: '#fbbf24',
         hairColor: '#27272a',
         isHijab: false,
         task: {
-          title: 'Pengajuan PO Baja Ringan & Granit 60x60 Tahap 2 GMR3',
-          progress: 95,
-          startTime: '08:35 WIB',
-          estTime: 'Menunggu ACC',
-          priority: 'Tinggi',
-          subtasks: ['Perbandingan harga 3 supplier utama (Selesai)', 'Penyusunan draf PO resmi (Selesai)', 'Menunggu ACC Direktur Utama']
+          title: 'Standby menerima perintah pengadaan material & pembuatan PO',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1166,12 +1139,12 @@
         hairColor: '#1c1917',
         isHijab: false,
         task: {
-          title: 'Evaluasi master schedule pembangunan 24 unit Cluster GMR3',
-          progress: 82,
-          startTime: '08:30 WIB',
-          estTime: '±11:00 WIB',
-          priority: 'Tinggi',
-          subtasks: ['Review kurva-S progres fisik lapangan (Selesai)', 'Penyesuaian jadwal cor dak unit Blok A3–A8']
+          title: 'Standby menerima perintah evaluasi jadwal & target proyek',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1188,12 +1161,12 @@
         hairColor: '#292524',
         isHijab: false,
         task: {
-          title: 'Checklist inspeksi mutu struktur beton & instalasi MEP Blok A',
-          progress: 78,
-          startTime: '08:45 WIB',
-          estTime: '±10:45 WIB',
-          priority: 'Sedang',
-          subtasks: ['Uji kerataan plesteran dinding & instalasi pipa air (Selesai)', 'Dokumentasi foto progres lapangan harian']
+          title: 'Standby menerima perintah inspeksi kualitas lapangan',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1210,12 +1183,12 @@
         hairColor: '#0f172a',
         isHijab: false,
         task: {
-          title: 'Revisi gambar kerja (DED) saluran drainase & gerbang utama',
-          progress: 86,
-          startTime: '09:00 WIB',
-          estTime: '±11:15 WIB',
-          priority: 'Sedang',
-          subtasks: ['Perhitungan debit air saluran utama cluster (Selesai)', 'Finalisasi gambar potong detail untuk mandor']
+          title: 'Standby menerima perintah gambar kerja (DED) & perhitungan teknis',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1232,12 +1205,12 @@
         hairColor: '#334155',
         isHijab: false,
         task: {
-          title: 'Analisis kelayakan & proyeksi ROI pengembangan ruko komersial',
-          progress: 91,
-          startTime: '09:10 WIB',
-          estTime: '±11:30 WIB',
-          priority: 'Sedang',
-          subtasks: ['Riset harga kompetitor radius 5 km (Selesai)', 'Simulasi BEP & margin bersih proyek']
+          title: 'Standby menerima perintah analisis kelayakan & proyeksi ROI',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1254,12 +1227,12 @@
         hairColor: '#4a044e',
         isHijab: true,
         task: {
-          title: 'Pengarsipan surat menyurat resmi & memo internal perusahaan',
-          progress: 94,
-          startTime: '08:30 WIB',
-          estTime: '±09:55 WIB',
+          title: 'Standby menerima perintah surat menyurat & memo internal',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
           priority: 'Normal',
-          subtasks: ['Registrasi nomor surat keluar hari ini (Selesai)', 'Update database kontak vendor & notaris']
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1276,12 +1249,12 @@
         hairColor: '#431407',
         isHijab: false,
         task: {
-          title: 'Rekap surat jalan pengiriman semen & stok gudang lapangan',
-          progress: 89,
-          startTime: '08:40 WIB',
-          estTime: '±10:10 WIB',
-          priority: 'Sedang',
-          subtasks: ['Input bon penerimaan material pagi (Selesai)', 'Cek ambang batas minimum stok besi & semen']
+          title: 'Standby menerima perintah rekap logistik & surat jalan material',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
+          priority: 'Normal',
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1298,12 +1271,12 @@
         hairColor: '#1e293b',
         isHijab: false,
         task: {
-          title: 'Rekap evaluasi KPI bulanan tim & jadwal briefing K3 proyek',
-          progress: 87,
-          startTime: '09:00 WIB',
-          estTime: '±10:40 WIB',
+          title: 'Standby menerima perintah evaluasi KPI tim & jadwal K3',
+          progress: 0,
+          startTime: '—',
+          estTime: 'Standby',
           priority: 'Normal',
-          subtasks: ['Rekap kehadiran & produktivitas divisi (Selesai)', 'Susun jadwal pelatihan keselamatan kerja lapangan']
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       },
       {
@@ -1320,53 +1293,39 @@
         hairColor: '#164e63',
         isHijab: false,
         task: {
-          title: 'Konfirmasi jadwal kunjungan tamu VIP & akad kredit bank',
-          progress: 96,
-          startTime: '08:30 WIB',
+          title: 'Standby menerima jadwal kunjungan tamu & akad kredit bank',
+          progress: 0,
+          startTime: '—',
           estTime: 'Standby',
           priority: 'Normal',
-          subtasks: ['Sambut tamu & calon konsumen di lobi utama (Selesai)', 'Siapkan ruang meeting direksi']
+          subtasks: ['Siap menerima tugas baru dari Direksi atau WhatsApp']
         }
       }
     ];
 
-    let approvalItems = [
-      {
-        id: 'APP-001',
-        title: 'Persetujuan PO Baja Ringan & Granit 60x60 Tahap 2 GMR3',
-        division: 'Purchasing',
-        agentId: 'purchasing',
-        submittedAt: '09:12 WIB',
-        budget: 'Rp 84.500.000',
-        priority: 'Tinggi',
-        summary: 'Pengadaan material atap baja ringan SNI dan granit lantai untuk 12 unit Blok A Cluster GMR3 dengan diskon termin 14 hari dari supplier utama.',
-        status: 'pending'
-      }
-    ];
-
-    let completedTasksHistory = [
-      { id: 'DONE-01', title: 'Riset kata kunci & audiens iklan Meta Ads Cluster GMR3', division: 'Marketing 1', time: '08:50 WIB' },
-      { id: 'DONE-02', title: 'Rekonsiliasi mutasi rekening operasional harian', division: 'Finance', time: '08:45 WIB' },
-      { id: 'DONE-03', title: 'Verifikasi kelengkapan berkas KTP/NPWP konsumen akad', division: 'Legal & Perizinan', time: '08:55 WIB' },
-      { id: 'DONE-04', title: 'Input bon penerimaan material semen & besi pagi', division: 'Admin Proyek', time: '08:40 WIB' }
-    ];
-
-    let waAutoDigests = [
-      {
-        id: 'DIGEST-01',
-        source: 'Grup Koordinasi Proyek & Marketing',
-        time: '09:15 WIB',
-        summary: 'Tim melaporkan 48 leads prospek GMR3 masuk pagi ini, progres video promo 30 detik mencapai 72%, dan Purchasing mengajukan PO Baja Ringan Tahap 2 untuk segera di-ACC Direksi.'
-      }
-    ];
-
+    let approvalItems = [];
+    let completedTasksHistory = [];
+    let waAutoDigests = [];
+    let scheduledMeetings = [];
     const chatHistories = {};
-    let agents = JSON.parse(JSON.stringify(initialAgentsData));
-    let selectedAgentId = 'direktur';
-    let autoSimEnabled = true;
-    let isMeetingMode = false;
-    let isBreakTime = false;
-    let cameraFollowCEO = false;
+
+    // =========================================================================
+    // PERSISTENT DATABASE ENGINE (HANYA 2 URL GOOGLE APPS SCRIPT AKTIF)
+    // =========================================================================
+    window.__ORCA_EMBEDDED_CONFIG__ = Object.assign({
+      orca_ai_provider: 'groq',
+      orca_ai_model: 'llama-3.3-70b-versatile',
+      orca_ai_key: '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',
+      orca_ai_custom_url: '',
+      orca_wa_phone: '',
+      orca_wa_token: '',
+      orca_wa_url: 'https://api.fonnte.com/send',
+      orca_cloud_db_url: 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec',
+      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbz_1SSUynbK1QQR4gUonM3fN5axb1ZVaQVDAUPNQnnhCvQvFbHafvhlG4V_mCIqWt6XsA/exec'
+    }, window.__ORCA_EMBEDDED_CONFIG__ || {});
+
+    delete window.__ORCA_EMBEDDED_CONFIG__.orca_wa_incoming_webhook_2;
+    const runtimeMemoryStore = Object.assign({}, window.__ORCA_EMBEDDED_CONFIG__);
 
     function getStoredVal(key, fallback = '') {
       if (runtimeMemoryStore[key] !== undefined && runtimeMemoryStore[key] !== '') return runtimeMemoryStore[key];
@@ -1382,8 +1341,10 @@
     function applyCloudSnapshot(snapshot) {
       if (!snapshot || typeof snapshot !== 'object') return;
       if (snapshot.config && typeof snapshot.config === 'object') {
-        Object.assign(runtimeMemoryStore, snapshot.config);
-        Object.assign(window.__ORCA_EMBEDDED_CONFIG__, snapshot.config);
+        const cleanCfg = { ...snapshot.config };
+        delete cleanCfg.orca_wa_incoming_webhook_2;
+        Object.assign(runtimeMemoryStore, cleanCfg);
+        Object.assign(window.__ORCA_EMBEDDED_CONFIG__, cleanCfg);
         loadAIConfig();
       }
       if (Array.isArray(snapshot.agents)) {
@@ -1391,14 +1352,34 @@
           const target = agents.find(a => a.id === savedAg.id);
           if (target) {
             target.status = savedAg.status || target.status;
-            if (savedAg.task) target.task = savedAg.task;
+            if (savedAg.task) {
+              target.task = savedAg.task;
+              if (target.task.startTime && target.task.startTime !== '—') {
+                target.task.startTime = ensureDateIncluded(target.task.startTime);
+              }
+            }
           }
         });
       }
-      if (Array.isArray(snapshot.approvalItems)) approvalItems = snapshot.approvalItems;
-      if (Array.isArray(snapshot.completedTasksHistory)) completedTasksHistory = snapshot.completedTasksHistory;
+      if (Array.isArray(snapshot.approvalItems)) {
+        approvalItems = snapshot.approvalItems.map(item => ({
+          ...item,
+          submittedAt: ensureDateIncluded(item.submittedAt)
+        }));
+      }
+      if (Array.isArray(snapshot.completedTasksHistory)) {
+        completedTasksHistory = snapshot.completedTasksHistory.map(t => ({
+          ...t,
+          time: ensureDateIncluded(t.time)
+        }));
+      }
       if (Array.isArray(snapshot.scheduledMeetings)) scheduledMeetings = snapshot.scheduledMeetings;
-      if (Array.isArray(snapshot.waAutoDigests)) waAutoDigests = snapshot.waAutoDigests;
+      if (Array.isArray(snapshot.waAutoDigests)) {
+        waAutoDigests = snapshot.waAutoDigests.map(d => ({
+          ...d,
+          time: ensureDateIncluded(d.time)
+        }));
+      }
       if (snapshot.chatHistories && typeof snapshot.chatHistories === 'object') {
         Object.assign(chatHistories, snapshot.chatHistories);
       }
@@ -1457,6 +1438,14 @@
       } catch (err) {}
     }
 
+    // Application State
+    let agents = JSON.parse(JSON.stringify(initialAgentsData));
+    let selectedAgentId = 'direktur';
+    let autoSimEnabled = true;
+    let isMeetingMode = false;
+    let isBreakTime = false;
+    let cameraFollowCEO = false;
+
     const breakWalkZones3D = [
       { x: -17.8, z: -6.0 }, { x: -17.5, z: 3.5 }, { x: -14.2, z: 11.8 }, { x: -7.5, z: 12.2 },
       { x: -1.5, z: 11.8 }, { x: 4.5, z: 12.4 }, { x: 10.5, z: 12.2 }, { x: 17.5, z: 11.5 },
@@ -1511,129 +1500,9 @@
       }
     }
 
-    async function pushApprovalStatusToSheet(rowIndex, newStatusText, sourceWebhookUrl = '') {
-      const targetUrls = sourceWebhookUrl
-        ? [sourceWebhookUrl]
-        : [getStoredVal('orca_wa_incoming_webhook', ''), getStoredVal('orca_wa_incoming_webhook_3', '')].filter(Boolean);
-      if (targetUrls.length === 0 || !rowIndex) return;
-      for (const url of targetUrls) {
-        try {
-          await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'updateStatus',
-              rowIndex: rowIndex,
-              newStatus: newStatusText
-            })
-          });
-        } catch (err) {}
-      }
-    }
-
-    function approveItem(appId) {
-      const item = approvalItems.find(i => i.id === appId);
-      if (!item || item.status === 'approved') return;
-      item.status = 'approved';
-
-      if (item.sheetRowIndex) {
-        pushApprovalStatusToSheet(item.sheetRowIndex, 'DISETUJUI DIREKTUR', item.sourceWebhookUrl || '');
-      }
-
-      const agent = agents.find(a => a.id === item.agentId);
-      if (agent) {
-        agent.status = 'Siap';
-        agent.task.progress = 100;
-        agent.task.estTime = 'Disetujui Direksi';
-      }
-
-      completedTasksHistory.unshift({
-        id: 'DONE-' + Date.now(),
-        title: item.title,
-        division: item.division,
-        time: getCurrentTimeWIB()
-      });
-
-      saveStateToDatabase(true);
-      renderApprovalsView();
-      updateRightDrawer();
-      renderBottomRoster();
-      updateDashboardSummaryCounts();
-      showToast(`✅ "${item.title}" resmi di-ACC & Google Sheets diperbarui!`);
-      dispatchWhatsAppMessage(`✅ *PERSETUJUAN DIREKSI (ACC) — PT MODERN JAYALAND*\n\n📌 *Dokumen:* ${item.title}\n👤 *Divisi:* ${item.division}\n⏰ *Waktu ACC:* ${getCurrentTimeWIB()}\n\n_Status: DISETUJUI DIREKTUR UTAMA_`, true);
-    }
-
-    function rejectItem(appId) {
-      const item = approvalItems.find(i => i.id === appId);
-      if (!item) return;
-      item.status = 'rejected';
-
-      if (item.sheetRowIndex) {
-        pushApprovalStatusToSheet(item.sheetRowIndex, 'REVISI / DITOLAK DIREKTUR', item.sourceWebhookUrl || '');
-      }
-
-      const agent = agents.find(a => a.id === item.agentId);
-      if (agent) {
-        agent.status = 'Bekerja';
-        agent.task.progress = 60;
-        agent.task.estTime = 'Revisi Direksi';
-      }
-
-      saveStateToDatabase(true);
-      renderApprovalsView();
-      updateRightDrawer();
-      renderBottomRoster();
-      updateDashboardSummaryCounts();
-      showToast(`📝 Catatan revisi dikirim ke ${item.division} & status Sheets diperbarui.`);
-    }
-
-    function deleteApprovalItem(appId) {
-      const idx = approvalItems.findIndex(i => i.id === appId);
-      if (idx === -1) return;
-      const removed = approvalItems[idx];
-
-      if (removed.sheetRowIndex) {
-        pushApprovalStatusToSheet(removed.sheetRowIndex, 'DIHAPUS DIREKTUR', removed.sourceWebhookUrl || '');
-      }
-
-      const agent = agents.find(a => a.id === removed.agentId);
-      if (agent && agent.status === 'Review') {
-        agent.status = 'Siap';
-        agent.task.estTime = 'Standby';
-      }
-
-      approvalItems.splice(idx, 1);
-      saveStateToDatabase(true);
-      renderApprovalsView();
-      updateRightDrawer();
-      renderBottomRoster();
-      updateDashboardSummaryCounts();
-      showToast(`🗑️ Item "${removed.title.slice(0, 45)}..." telah dihapus.`);
-    }
-
-    function clearProcessedApprovals() {
-      const beforeCount = approvalItems.length;
-      approvalItems = approvalItems.filter(i => i.status === 'pending');
-      const deletedCount = beforeCount - approvalItems.length;
-      if (deletedCount === 0) {
-        showToast('Tidak ada item selesai/revisi yang perlu dibersihkan.');
-        return;
-      }
-      saveStateToDatabase(true);
-      renderApprovalsView();
-      updateDashboardSummaryCounts();
-      showToast(`🧹 ${deletedCount} item pengajuan lama berhasil dibersihkan!`);
-    }
-
-    function deleteWADigestItem(digestId) {
-      const idx = waAutoDigests.findIndex(d => d.id === digestId);
-      if (idx === -1) return;
-      waAutoDigests.splice(idx, 1);
-      saveStateToDatabase(true);
-      renderApprovalsView();
-      showToast('🗑️ Rangkuman diskusi WA dihapus.');
-    }
-
+    // =========================================================================
+    // 1. THREE.JS 3D VIRTUAL OFFICE ENGINE
+    // =========================================================================
     const worldCoords3D = {
       direktur:        { x: -13.5, z: -11.5 },
       reception:       { x: -16.5, z: -1.5 },
@@ -2168,10 +2037,17 @@
       }
     }
 
-    function summonDivisionsToMeeting3D(invitedAgentIds = null, meetingLabel = 'Rapat Direksi') {
+    function summonDivisionsToMeeting3D(participantIds, topicTitle = 'Rapat Direksi') {
+      const targetIds = Array.isArray(participantIds) && participantIds.length > 0
+        ? participantIds
+        : agents.filter(a => a.id !== 'direktur').map(a => a.id);
+
       isMeetingMode = true;
       const btn = document.getElementById('meetingAllBtn');
       const txt = document.getElementById('meetingAllText');
+      if (btn) btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 border border-indigo-400 flex items-center gap-1.5 transition-all';
+      if (txt) txt.textContent = 'Kembali ke Meja';
+
       const spots = [
         { x: -5.4, z: -13.2 }, { x: -4.0, z: -14.2 }, { x: -2.5, z: -14.2 }, { x: -1.0, z: -14.2 },
         { x: 0.4,  z: -13.2 }, { x: -4.2, z: -11.0 }, { x: -2.5, z: -11.0 }, { x: -0.8, z: -11.0 }
@@ -2179,36 +2055,35 @@
       if (ceoAvatar) {
         ceoAvatar.targetPos = new THREE.Vector3(-2.5, 0, -14.4);
       }
+
       let spotIdx = 0;
       agents.forEach(a => {
         if (a.id === 'direktur') return;
-        const isInvited = !Array.isArray(invitedAgentIds) || invitedAgentIds.includes(a.id);
         const c = agent3DMap[a.id];
-        if (isInvited) {
+        if (!c) return;
+
+        if (targetIds.includes(a.id)) {
           const s = spots[spotIdx % spots.length];
-          if (c) {
-            c.targetPos = new THREE.Vector3(s.x + (spotIdx >= 8 ? 0.7 : 0), 0, s.z + (spotIdx >= 8 ? 0.6 : 0));
-          }
-          a.activityBubble = `📝 ${meetingLabel.slice(0, 18)}`;
+          c.targetPos = new THREE.Vector3(s.x + (spotIdx >= 8 ? 0.7 : 0), 0, s.z + (spotIdx >= 8 ? 0.6 : 0));
+          a.activityBubble = '📝 Rapat Direksi';
           spotIdx++;
         } else {
-          if (c && a.home3D) {
+          if (a.home3D && !isBreakTime) {
             c.targetPos = new THREE.Vector3(a.home3D.x, 0, a.home3D.z);
           }
-          if (a.activityBubble && a.activityBubble.startsWith('📝')) a.activityBubble = '';
+          a.activityBubble = '';
         }
       });
-      if (btn && txt) {
-        btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 border border-indigo-400 flex items-center gap-1.5 transition-all';
-        txt.textContent = 'Selesaikan Rapat';
-      }
+
+      const invitedNames = agents.filter(a => targetIds.includes(a.id)).map(a => a.shortName).join(', ');
+      showToast(`📢 Rapat "${topicTitle}" dimulai — peserta (${invitedNames}) menuju Ruang Meeting 3D!`, true, 'Rapat Direksi Dimulai');
     }
 
     function toggleAllHandsMeeting() {
       if (!isMeetingMode) {
-        summonDivisionsToMeeting3D(null, 'Rapat Direksi');
-        showToast('Seluruh karakter AI berjalan menuju Ruang Meeting!');
-        dispatchWhatsAppMessage(`📢 *PANGGILAN RAPAT DIREKSI — ORCA AI*\n\nSeluruh 15 personil AI telah berkumpul di *Ruang Meeting Utama*.\nWaktu: ${getCurrentTimeWIB()}\nAgenda: Briefing & Sinkronisasi Progres PT Modern Jayaland.\n\n_Virtual Office ORCA_`, true);
+        const allStaffIds = agents.filter(a => a.id !== 'direktur').map(a => a.id);
+        summonDivisionsToMeeting3D(allStaffIds, 'Rapat Seluruh Divisi');
+        dispatchWhatsAppMessage(`📢 *PANGGILAN RAPAT DIREKSI — ORCA AI*\n\nSeluruh 15 personil AI telah berkumpul di *Ruang Meeting Utama*.\nWaktu: ${getCurrentDateTimeStamp()}\nAgenda: Briefing & Sinkronisasi Progres PT Modern Jayaland.\n\n_Virtual Office ORCA_`, true);
       } else {
         isMeetingMode = false;
         const btn = document.getElementById('meetingAllBtn');
@@ -2217,10 +2092,9 @@
           const dirHome = worldCoords3D['direktur'] || { x: -13.5, z: -11.5 };
           ceoAvatar.targetPos = new THREE.Vector3(dirHome.x, 0, dirHome.z);
         }
-        if (btn && txt) {
-          btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-300 hover:bg-slate-800/90 border border-indigo-500/40 flex items-center gap-1.5 transition-all';
-          txt.textContent = 'Panggil Rapat AI';
-        }
+        if (btn) btn.className = 'glass-panel px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-300 hover:bg-slate-800/90 border border-indigo-500/40 flex items-center gap-1.5 transition-all';
+        if (txt) txt.textContent = 'Panggil Rapat AI';
+
         if (isBreakTime) {
           checkBreakSchedule(true);
           showToast('Rapat selesai — tim kembali beristirahat di luar meja kerja.');
@@ -2520,7 +2394,7 @@
       const elProgBar = document.getElementById('drawerProgressBar');
       if (elProgBar) elProgBar.style.width = `${agent.task.progress}%`;
       const elStart = document.getElementById('drawerStartTime');
-      if (elStart) elStart.textContent = agent.task.startTime;
+      if (elStart) elStart.textContent = agent.task.startTime && agent.task.startTime !== '—' ? ensureDateIncluded(agent.task.startTime) : '—';
       const elEst = document.getElementById('drawerEstTime');
       if (elEst) elEst.textContent = agent.task.estTime;
 
@@ -2585,18 +2459,18 @@
           ...approvalItems.filter(i => i.status === 'pending').map(i => ({
             icon: 'fa-crown text-amber-400',
             text: `Menunggu ACC: ${escapeHTML(i.title)}`,
-            time: i.submittedAt
+            time: ensureDateIncluded(i.submittedAt)
           })),
           ...waAutoDigests.slice(0, 3).map(d => ({
             icon: 'fa-brands fa-whatsapp text-teal-400',
             text: `Rangkuman WA (${escapeHTML(d.source)})`,
-            time: d.time
+            time: ensureDateIncluded(d.time)
           }))
         ];
         list.innerHTML = items.map(it => `
           <div class="p-2.5 rounded-xl bg-navy-950/80 border border-slate-800 space-y-1">
             <div class="text-slate-200 font-medium"><i class="fa-solid ${it.icon} mr-1"></i> ${it.text}</div>
-            <div class="text-[10px] text-slate-400">${it.time}</div>
+            <div class="text-[10px] text-slate-400"><i class="fa-regular fa-calendar mr-1 text-amber-400"></i>${it.time}</div>
           </div>
         `).join('') || '<p class="text-slate-400">Tidak ada notifikasi baru.</p>';
       }
@@ -2635,6 +2509,29 @@
       if (tabName === 'agents') renderAgentsDirectory();
     }
 
+    function deleteAgentActiveTask(agentId) {
+      const def = initialAgentsData.find(a => a.id === agentId);
+      const target = agents.find(a => a.id === agentId);
+      if (target && def) {
+        target.status = 'Siap';
+        target.task = JSON.parse(JSON.stringify(def.task));
+        saveStateToDatabase(true);
+        renderKanbanBoard();
+        updateRightDrawer();
+        renderBottomRoster();
+        updateDashboardSummaryCounts();
+        showToast(`🗑️ Tugas uji coba divisi ${target.name} dihapus.`);
+      }
+    }
+
+    function deleteCompletedTask(doneId) {
+      completedTasksHistory = completedTasksHistory.filter(t => t.id !== doneId);
+      saveStateToDatabase(true);
+      renderKanbanBoard();
+      updateDashboardSummaryCounts();
+      showToast('🗑️ Riwayat tugas selesai dihapus.');
+    }
+
     function renderKanbanBoard() {
       const working = agents.filter(a => a.status === 'Bekerja');
       const review = agents.filter(a => a.status === 'Review');
@@ -2644,49 +2541,192 @@
 
       document.getElementById('kanbanWorkingList').innerHTML = working.map(a => `
         <div class="bg-navy-950/80 p-3.5 rounded-xl border border-slate-700/70 space-y-2">
-          <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center justify-between text-xs gap-2">
             <span class="font-bold text-sky-300">${a.name}</span>
-            <span class="font-bold text-emerald-400">${a.task.progress}%</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-amber-300/90 font-medium"><i class="fa-regular fa-calendar mr-1"></i>${escapeHTML(ensureDateIncluded(a.task.startTime))}</span>
+              <span class="font-bold text-emerald-400">${a.task.progress}%</span>
+              <button onclick="deleteAgentActiveTask('${a.id}')" class="p-1 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30" title="Hapus tugas uji coba">
+                <i class="fa-solid fa-trash-can text-[11px]"></i>
+              </button>
+            </div>
           </div>
           <p class="text-xs text-slate-200">${escapeHTML(a.task.title)}</p>
           <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
             <div class="h-full bg-sky-400" style="width:${a.task.progress}%"></div>
           </div>
         </div>
-      `).join('') || '<p class="text-xs text-slate-500">Tidak ada tugas berjalan.</p>';
+      `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas berjalan.</p>';
 
       document.getElementById('kanbanReviewList').innerHTML = review.map(a => `
         <div class="bg-navy-950/80 p-3.5 rounded-xl border border-amber-500/40 space-y-2">
-          <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center justify-between text-xs gap-2">
             <span class="font-bold text-amber-300">${a.name}</span>
-            <span class="text-[11px] text-amber-200">Menunggu ACC</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-amber-200"><i class="fa-regular fa-calendar mr-1"></i>${escapeHTML(ensureDateIncluded(a.task.startTime))}</span>
+              <button onclick="deleteAgentActiveTask('${a.id}')" class="p-1 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30" title="Hapus tugas uji coba">
+                <i class="fa-solid fa-trash-can text-[11px]"></i>
+              </button>
+            </div>
           </div>
           <p class="text-xs text-slate-200">${escapeHTML(a.task.title)}</p>
           <button onclick="switchTab('approvals')" class="text-[11px] font-bold text-amber-300 hover:underline">Tinjau di Meja Direksi →</button>
         </div>
-      `).join('') || '<p class="text-xs text-slate-500">Semua sudah direview.</p>';
+      `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas menunggu review.</p>';
 
       document.getElementById('kanbanDoneList').innerHTML = completedTasksHistory.map(t => `
         <div class="bg-navy-950/80 p-3 rounded-xl border border-slate-800 space-y-1">
-          <div class="flex items-center justify-between text-[11px] text-emerald-400 font-semibold">
-            <span>${t.division}</span>
-            <span>${t.time}</span>
+          <div class="flex items-center justify-between text-[11px] text-emerald-400 font-semibold gap-2">
+            <span>${escapeHTML(t.division)}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-slate-300"><i class="fa-regular fa-calendar mr-1 text-emerald-400"></i>${escapeHTML(ensureDateIncluded(t.time))}</span>
+              <button onclick="deleteCompletedTask('${t.id}')" class="p-1 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30" title="Hapus riwayat">
+                <i class="fa-solid fa-trash-can text-[10px]"></i>
+              </button>
+            </div>
           </div>
           <p class="text-xs text-slate-300">${escapeHTML(t.title)}</p>
         </div>
-      `).join('');
+      `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada riwayat tugas selesai.</p>';
+    }
+
+    async function pushApprovalStatusToSheet(rowIndex, newStatusText) {
+      const waWebhookUrl = getStoredVal('orca_wa_incoming_webhook', '');
+      if (!waWebhookUrl || !rowIndex) return;
+      try {
+        await fetch(waWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            rowIndex: rowIndex,
+            newStatus: newStatusText
+          })
+        });
+      } catch (err) {}
+    }
+
+    function approveItem(appId) {
+      const item = approvalItems.find(i => i.id === appId);
+      if (!item || item.status === 'approved') return;
+      item.status = 'approved';
+      item.budget = 'DISETUJUI DIREKTUR';
+
+      if (item.sheetRowIndex) {
+        pushApprovalStatusToSheet(item.sheetRowIndex, 'DISETUJUI DIREKTUR');
+      }
+
+      const agent = agents.find(a => a.id === item.agentId);
+      if (agent) {
+        agent.status = 'Siap';
+        agent.task.progress = 100;
+        agent.task.estTime = 'Disetujui Direksi';
+      }
+
+      completedTasksHistory.unshift({
+        id: 'DONE-' + Date.now(),
+        title: item.title,
+        division: item.division,
+        time: getCurrentDateTimeStamp()
+      });
+
+      saveStateToDatabase(true);
+      renderApprovalsView();
+      updateRightDrawer();
+      renderBottomRoster();
+      updateDashboardSummaryCounts();
+      showToast(`✅ "${item.title}" resmi di-ACC & Google Sheets diperbarui!`);
+      dispatchWhatsAppMessage(`✅ *PERSETUJUAN DIREKSI (ACC) — PT MODERN JAYALAND*\n\n📌 *Dokumen:* ${item.title}\n👤 *Divisi:* ${item.division}\n⏰ *Waktu ACC:* ${getCurrentDateTimeStamp()}\n\n_Status: DISETUJUI DIREKTUR UTAMA_`, true);
+    }
+
+    function rejectItem(appId) {
+      const item = approvalItems.find(i => i.id === appId);
+      if (!item) return;
+      item.status = 'rejected';
+      item.budget = 'REVISI DIREKTUR';
+
+      if (item.sheetRowIndex) {
+        pushApprovalStatusToSheet(item.sheetRowIndex, 'REVISI / DITOLAK DIREKTUR');
+      }
+
+      const agent = agents.find(a => a.id === item.agentId);
+      if (agent) {
+        agent.status = 'Bekerja';
+        agent.task.progress = 60;
+        agent.task.estTime = 'Revisi Direksi';
+      }
+
+      saveStateToDatabase(true);
+      renderApprovalsView();
+      updateRightDrawer();
+      renderBottomRoster();
+      updateDashboardSummaryCounts();
+      showToast(`📝 Catatan revisi dikirim ke ${item.division} & status Sheets diperbarui.`);
+    }
+
+    function deleteApprovalItem(appId) {
+      const idx = approvalItems.findIndex(i => i.id === appId);
+      if (idx === -1) return;
+      const item = approvalItems[idx];
+
+      if (item.sheetRowIndex) {
+        pushApprovalStatusToSheet(item.sheetRowIndex, 'DIHAPUS DIREKTUR');
+      }
+
+      const agent = agents.find(a => a.id === item.agentId);
+      if (agent && agent.status === 'Review') {
+        agent.status = 'Siap';
+        agent.task.estTime = 'Standby';
+      }
+
+      approvalItems.splice(idx, 1);
+      saveStateToDatabase(true);
+      renderApprovalsView();
+      updateRightDrawer();
+      renderBottomRoster();
+      updateDashboardSummaryCounts();
+      showToast('🗑️ Pengajuan dihapus dari Meja Persetujuan Direksi.');
+    }
+
+    function clearCompletedApprovals() {
+      const beforeCount = approvalItems.length;
+      approvalItems = approvalItems.filter(i => i.status === 'pending');
+      const removed = beforeCount - approvalItems.length;
+      if (removed === 0) {
+        showToast('Tidak ada item selesai/revisi untuk dibersihkan.');
+        return;
+      }
+      saveStateToDatabase(true);
+      renderApprovalsView();
+      updateDashboardSummaryCounts();
+      showToast(`🗑️ ${removed} item selesai/uji coba dibersihkan.`);
+    }
+
+    function deleteWADigestItem(digestId) {
+      waAutoDigests = waAutoDigests.filter(d => d.id !== digestId);
+      saveStateToDatabase(true);
+      renderReportsView();
+      showToast('🗑️ Rangkuman diskusi WA dihapus.');
     }
 
     function renderApprovalsView() {
       const container = document.getElementById('approvalsContainer');
       if (container) {
-        container.innerHTML = approvalItems.map(item => `
+        container.innerHTML = approvalItems.map(item => {
+          const statusLabel = item.status === 'approved'
+            ? 'DISETUJUI DIREKTUR'
+            : (item.status === 'rejected' ? 'REVISI DIREKTUR' : (item.budget || 'Menunggu Persetujuan'));
+          const statusColor = item.status === 'approved'
+            ? 'text-emerald-400'
+            : (item.status === 'rejected' ? 'text-rose-400' : 'text-amber-300');
+
+          return `
           <div class="glass-panel rounded-2xl p-5 border ${item.status === 'pending' ? 'border-amber-500/50' : (item.status === 'rejected' ? 'border-rose-500/40' : 'border-emerald-500/40')} space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">${escapeHTML(item.division)}</span>
               <div class="flex items-center gap-2">
-                <span class="text-xs text-slate-400">${escapeHTML(item.submittedAt)} • <strong class="text-white">${escapeHTML(item.budget)}</strong></span>
-                <button onclick="deleteApprovalItem('${item.id}')" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 flex items-center justify-center transition-colors" title="Hapus pengajuan / data percobaan ini">
+                <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1 text-amber-400"></i>${escapeHTML(ensureDateIncluded(item.submittedAt))} • <strong class="${statusColor}">${escapeHTML(statusLabel)}</strong></span>
+                <button onclick="deleteApprovalItem('${item.id}')" class="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 transition-colors" title="Hapus item ini">
                   <i class="fa-solid fa-trash-can text-xs"></i>
                 </button>
               </div>
@@ -2706,29 +2746,30 @@
               ? `<div class="text-xs font-bold text-rose-400"><i class="fa-solid fa-rotate-left"></i> Diminta Revisi oleh Direksi</div>`
               : `<div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-circle-check"></i> Telah Disetujui Direksi (Tercatat di Google Sheets)</div>`)}
           </div>
-        `).join('') || '<div class="col-span-full glass-panel rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada pengajuan yang perlu disetujui saat ini.</div>';
-      }
-
-      const digestList = document.getElementById('waAutoDigestList');
-      if (digestList) {
-        digestList.innerHTML = waAutoDigests.map(d => `
-          <div class="bg-navy-950/80 p-3.5 rounded-xl border border-slate-700/70 space-y-1.5">
-            <div class="flex items-center justify-between text-xs gap-2">
-              <span class="font-bold text-teal-300"><i class="fa-brands fa-whatsapp"></i> ${escapeHTML(d.source)}</span>
-              <div class="flex items-center gap-2">
-                <span class="text-slate-400">${escapeHTML(d.time)}</span>
-                <button onclick="deleteWADigestItem('${d.id}')" class="w-6 h-6 rounded-md bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 flex items-center justify-center transition-colors" title="Hapus rangkuman ini">
-                  <i class="fa-solid fa-trash-can text-[10px]"></i>
-                </button>
-              </div>
-            </div>
-            <p class="text-xs text-slate-200 leading-relaxed">${d.summary}</p>
-          </div>
-        `).join('') || '<p class="text-xs text-slate-500">Belum ada rangkuman diskusi WA baru.</p>';
+        `;
+        }).join('') || '<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400"><i class="fa-solid fa-inbox text-2xl text-slate-500 mb-2 block"></i>Belum ada pengajuan yang membutuhkan ACC Direksi.</div>';
       }
     }
 
     function renderReportsView() {
+      const digestList = document.getElementById('waAutoDigestList');
+      if (digestList) {
+        digestList.innerHTML = waAutoDigests.map(d => `
+          <div class="bg-navy-950/80 p-3.5 rounded-xl border border-slate-700/70 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-teal-300"><i class="fa-brands fa-whatsapp"></i> ${escapeHTML(d.source)}</span>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-800/90 text-amber-300/90 border border-slate-700/70 text-[11px] font-medium"><i class="fa-regular fa-calendar mr-1"></i>${escapeHTML(ensureDateIncluded(d.time))}</span>
+                <button onclick="deleteWADigestItem('${d.id}')" class="p-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30" title="Hapus rangkuman ini">
+                  <i class="fa-solid fa-trash-can text-[11px]"></i>
+                </button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed whitespace-pre-line">${d.summary}</p>
+          </div>
+        `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada rangkuman diskusi WA baru.</p>';
+      }
+
       const bars = document.getElementById('divisionReportBars');
       if (!bars) return;
       bars.innerHTML = agents.filter(a => a.id !== 'direktur').map(a => `
@@ -2781,7 +2822,7 @@
         agent.task = {
           title: desc,
           progress: 10,
-          startTime: getCurrentTimeWIB(),
+          startTime: getCurrentDateTimeStamp(),
           estTime: `+${duration}`,
           priority,
           subtasks: ['Menerima instruksi Direksi (Selesai)', 'Analisis & penyusunan draf awal (Berjalan)', 'Finalisasi laporan untuk review']
@@ -2791,6 +2832,9 @@
         updateRightDrawer();
         renderBottomRoster();
         updateDashboardSummaryCounts();
+        if (!document.getElementById('view-tasks')?.classList.contains('hidden')) {
+          renderKanbanBoard();
+        }
         closeModal('newTaskModal');
         document.getElementById('newTaskDesc').value = '';
         showToast(`Tugas baru dimulai oleh ${agent.name}!`);
@@ -2804,11 +2848,15 @@
 
     function resetDemoState() {
       agents = JSON.parse(JSON.stringify(initialAgentsData));
+      approvalItems = [];
+      completedTasksHistory = [];
+      waAutoDigests = [];
       selectedAgentId = 'direktur';
       saveStateToDatabase(true);
       updateRightDrawer();
       renderBottomRoster();
-      showToast('Data & posisi kantor dikembalikan ke pengaturan awal.');
+      updateDashboardSummaryCounts();
+      showToast('Data & posisi kantor dikembalikan ke kondisi bersih awal.');
     }
 
     // =========================================================================
@@ -2822,7 +2870,7 @@
         chatHistories[agent.id] = [
           {
             sender: 'ai',
-            text: `Halo Pak Direktur! Saya <strong>${agent.name}</strong> (${agent.role}). Saat ini saya sedang menangani: <em>"${agent.task.title}"</em> (progres ${agent.task.progress}%). Ada instruksi khusus yang ingin Anda berikan?`
+            text: `Halo Pak Direktur! Saya <strong>${agent.name}</strong> (${agent.role}). Saat ini status saya <em>"${agent.task.title}"</em>. Ada instruksi khusus yang ingin Anda berikan?`
           }
         ];
       }
@@ -2865,6 +2913,9 @@
       if (text.toLowerCase().includes('percepat')) {
         agent.task.progress = Math.min(98, agent.task.progress + 15);
         agent.status = 'Bekerja';
+        if (!agent.task.startTime || agent.task.startTime === '—') {
+          agent.task.startTime = getCurrentDateTimeStamp();
+        }
         updateRightDrawer();
         renderBottomRoster();
       }
@@ -2885,7 +2936,7 @@
       const model = getStoredVal('orca_ai_model', provider === 'groq' ? 'llama-3.3-70b-versatile' : provider === 'openai' ? 'gpt-4o-mini' : 'gemini-3-flash-preview');
       const customUrl = getStoredVal('orca_ai_custom_url', '');
 
-      const systemPrompt = `Anda adalah ${agent.name} (${agent.role}) di PT Modern Jayaland. Tugas aktif Anda saat ini adalah "${agent.task.title}" dengan progres ${agent.task.progress}%. Jawab secara profesional, singkat, ramah, dan berorientasi solusi kepada CEO/Direktur dalam Bahasa Indonesia.`;
+      const systemPrompt = `Anda adalah ${agent.name} (${agent.role}) di PT Modern Jayaland. Status/tugas Anda saat ini: "${agent.task.title}" (progres ${agent.task.progress}%). Jawab secara profesional, singkat, ramah, dan berorientasi solusi kepada CEO/Direktur dalam Bahasa Indonesia.`;
 
       if (apiKey) {
         try {
@@ -2961,9 +3012,8 @@
       const waPhone = getStoredVal('orca_wa_phone', '');
       const waToken = getStoredVal('orca_wa_token', '');
       const waUrl = getStoredVal('orca_wa_url', 'https://api.fonnte.com/send');
-      const cloudDbUrl = getStoredVal('orca_cloud_db_url', '');
-      const waWebhook = getStoredVal('orca_wa_incoming_webhook', '');
-      const waWebhook3 = getStoredVal('orca_wa_incoming_webhook_3', '');
+      const cloudDbUrl = getStoredVal('orca_cloud_db_url', 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec');
+      const waWebhook = getStoredVal('orca_wa_incoming_webhook', 'https://script.google.com/macros/s/AKfycbz_1SSUynbK1QQR4gUonM3fN5axb1ZVaQVDAUPNQnnhCvQvFbHafvhlG4V_mCIqWt6XsA/exec');
 
       onAIProviderChange(provider);
       if (document.getElementById('aiModelNameInput')) document.getElementById('aiModelNameInput').value = model;
@@ -2973,7 +3023,6 @@
       if (document.getElementById('waGatewayUrlInput')) document.getElementById('waGatewayUrlInput').value = waUrl;
       if (document.getElementById('cloudDbUrlInput')) document.getElementById('cloudDbUrlInput').value = cloudDbUrl;
       if (document.getElementById('waIncomingWebhookInput')) document.getElementById('waIncomingWebhookInput').value = waWebhook;
-      if (document.getElementById('waIncomingWebhook3Input')) document.getElementById('waIncomingWebhook3Input').value = waWebhook3;
     }
 
     function saveAIConfig(silent = false) {
@@ -2986,7 +3035,6 @@
       const waUrl = document.getElementById('waGatewayUrlInput')?.value.trim() || 'https://api.fonnte.com/send';
       const cloudDbUrl = document.getElementById('cloudDbUrlInput')?.value.trim() || '';
       const waWebhook = document.getElementById('waIncomingWebhookInput')?.value.trim() || '';
-      const waWebhook3 = document.getElementById('waIncomingWebhook3Input')?.value.trim() || '';
 
       setStoredVal('orca_ai_provider', provider);
       setStoredVal('orca_ai_model', model);
@@ -2997,11 +3045,10 @@
       setStoredVal('orca_wa_url', waUrl);
       setStoredVal('orca_cloud_db_url', cloudDbUrl);
       setStoredVal('orca_wa_incoming_webhook', waWebhook);
-      setStoredVal('orca_wa_incoming_webhook_3', waWebhook3);
 
       saveStateToDatabase(true);
       if (!silent) {
-        showToast('Konfigurasi AI & ketiga URL Google Apps Script berhasil tersimpan!');
+        showToast('Konfigurasi AI & 2 URL Google Apps Script berhasil tersimpan!');
         syncIncomingWAWebhook(true);
       }
     }
@@ -3054,21 +3101,8 @@
     }
 
     // =========================================================================
-    // 6. CLOCK, WHATSAPP DISPATCHER & UTILITIES
+    // 6. CLOCK, PER-DIVISION MEETINGS, WA DISPATCHER & UTILITIES
     // =========================================================================
-    let scheduledMeetings = [
-      {
-        id: 'MTG-01',
-        title: 'Briefing Harian Cluster GMR3 & Review PO',
-        clockTime: '14:00',
-        time: '14:00 WIB',
-        invitedIds: ['it_content', 'marketing1', 'purchasing', 'pimpinan_proyek'],
-        participants: 'IT & Content, Marketing 1, Purchasing, Pimpinan Proyek',
-        notes: 'Review video promo 30 detik & persetujuan PO baja ringan.',
-        autoSummoned: false
-      }
-    ];
-
     function closeModal(modalId) {
       const el = document.getElementById(modalId);
       if (el) el.classList.add('hidden');
@@ -3090,6 +3124,7 @@
         <div class="bg-navy-950/80 p-3.5 rounded-xl border border-slate-800 space-y-1">
           <div class="text-xs text-amber-300 font-bold">${agent.name} — ${agent.role}</div>
           <div class="text-sm font-semibold text-white">${agent.task.title}</div>
+          <div class="text-[11px] text-slate-400 pt-1"><i class="fa-regular fa-calendar mr-1 text-amber-400"></i>Waktu: ${escapeHTML(agent.task.startTime && agent.task.startTime !== '—' ? ensureDateIncluded(agent.task.startTime) : 'Standby')}</div>
         </div>
         <div>
           <div class="text-xs font-bold text-slate-300 mb-2">Rincian Tahapan (Sub-Tasks):</div>
@@ -3117,8 +3152,8 @@
           <div id="generatedDeliverableContent" class="max-h-48 overflow-y-auto text-xs text-slate-200 leading-relaxed bg-slate-900/90 p-3 rounded-lg border border-slate-800"></div>
         </div>
         <div class="pt-1">
-          <button type="button" id="btnGenDoc" onclick="generateOfficialDeliverableDoc()" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow">
-            <i class="fa-solid fa-file-signature"></i> Buat Dokumen Resmi
+          <button type="button" id="btnGenDoc" onclick="generateOfficialDeliverableDoc()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow">
+            <i class="fa-solid fa-file-signature"></i> Buat Dokumen Resmi (.DOC / PDF)
           </button>
         </div>
         <div class="flex justify-end gap-2 pt-1 border-t border-slate-800">
@@ -3170,7 +3205,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       contentEl.innerHTML = docBody;
 
       btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-file-signature"></i> Buat Dokumen Resmi';
+      btn.innerHTML = '<i class="fa-solid fa-file-signature"></i> Buat Dokumen Resmi (.DOC / PDF)';
       showToast('Dokumen resmi berhasil dibuat! Klik Unduh .DOC atau Simpan PDF.');
     }
 
@@ -3226,36 +3261,43 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       win.document.close();
     }
 
-    function renderMeetingDivisionCheckboxes(selectedIds = ['it_content', 'marketing1', 'purchasing', 'pimpinan_proyek']) {
-      const box = document.getElementById('meetingDivCheckboxes');
+    // =========================================================================
+    // PER-DIVISION MEETING SCHEDULER & AUTO-TRIGGER
+    // =========================================================================
+    function renderMeetingDivisionCheckboxes() {
+      const box = document.getElementById('meetingDivisionCheckboxes');
       if (!box) return;
       const staff = agents.filter(a => a.id !== 'direktur');
       box.innerHTML = staff.map(a => `
-        <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-navy-950/80 hover:bg-slate-800/80 border border-slate-800 cursor-pointer text-[11px] text-slate-200">
-          <input type="checkbox" value="${a.id}" class="mtg-div-checkbox rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-0" ${selectedIds.includes(a.id) ? 'checked' : ''}>
-          <span class="truncate">${a.shortName}</span>
+        <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-navy-950/80 border border-slate-700/70 hover:border-amber-400/50 cursor-pointer text-[11px] text-slate-200">
+          <input type="checkbox" name="mtgDivCheck" value="${a.id}" class="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-0">
+          <span class="truncate font-medium">${a.shortName}</span>
         </label>
       `).join('');
     }
 
-    function setMeetingPresetDivs(preset) {
-      const staff = agents.filter(a => a.id !== 'direktur');
-      let ids = [];
-      if (preset === 'all') ids = staff.map(a => a.id);
-      else if (preset === 'none') ids = [];
-      else if (preset === 'proyek') ids = ['pimpinan_proyek', 'pengawas_proyek', 'engineering', 'admin_proyek', 'purchasing'];
-      else if (preset === 'marketing') ids = ['it_content', 'marketing1', 'marketing2', 'marketing3'];
-      else if (preset === 'finance') ids = ['finance', 'legal', 'purchasing', 'konsultan', 'admin'];
-      renderMeetingDivisionCheckboxes(ids);
+    function selectMeetingPreset(preset) {
+      const presets = {
+        all: agents.filter(a => a.id !== 'direktur').map(a => a.id),
+        none: [],
+        project: ['pimpinan_proyek', 'pengawas_proyek', 'engineering', 'admin_proyek'],
+        marketing: ['it_content', 'marketing1', 'marketing2', 'marketing3'],
+        finance: ['finance', 'legal', 'purchasing', 'admin']
+      };
+      const picked = presets[preset] || [];
+      document.querySelectorAll('input[name="mtgDivCheck"]').forEach(cb => {
+        cb.checked = picked.includes(cb.value);
+      });
     }
 
     function openMeetingScheduleModal() {
-      const clockInput = document.getElementById('meetingClockInput');
-      if (clockInput && !clockInput.value) {
-        const soon = new Date(Date.now() + 15 * 60000);
-        clockInput.value = soon.toTimeString().slice(0, 5);
-      }
       renderMeetingDivisionCheckboxes();
+      const now = new Date();
+      now.setMinutes(now.getMinutes() + 5);
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const clockInp = document.getElementById('meetingClockInput');
+      if (clockInp) clockInp.value = `${hh}:${mm}`;
       renderScheduledMeetings();
       document.getElementById('meetingScheduleModal').classList.remove('hidden');
     }
@@ -3264,103 +3306,102 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       const list = document.getElementById('scheduledMeetingsList');
       if (!list) return;
       list.innerHTML = scheduledMeetings.map(m => `
-        <div class="bg-navy-950/80 p-3 rounded-xl border border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-xs text-white truncate">${escapeHTML(m.title)}</span>
-              ${m.autoSummoned ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">Sedang Rapat</span>' : '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Auto-Masuk Saat Jam Tiba</span>'}
+        <div class="bg-navy-950/80 p-3 rounded-xl border border-slate-700/70 flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-xs text-white">${escapeHTML(m.title)}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Auto-Masuk Saat Jam Tiba</span>
             </div>
             <div class="text-[11px] text-emerald-400 mt-0.5"><i class="fa-regular fa-clock"></i> ${escapeHTML(m.time)} • Peserta: ${escapeHTML(m.participants)}</div>
             <div class="text-[11px] text-slate-400 mt-1 whitespace-pre-line">${escapeHTML(m.notes)}</div>
           </div>
-          <div class="flex sm:flex-col gap-1.5 flex-shrink-0">
-            <button onclick="startScheduledMeetingNow('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-[11px] font-bold whitespace-nowrap" title="Panggil divisi peserta masuk ruang meeting sekarang">
+          <div class="flex flex-col gap-1.5">
+            <button onclick="startScheduledMeetingNow('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-300 border border-indigo-500/40 text-[11px] font-bold whitespace-nowrap">
               <i class="fa-solid fa-door-open"></i> Mulai Sekarang
             </button>
-            <button onclick="resendMeetingToWA('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold whitespace-nowrap" title="Kirim ulang jadwal ini ke WhatsApp">
+            <button onclick="resendMeetingToWA('${m.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold whitespace-nowrap">
               <i class="fa-brands fa-whatsapp"></i> Kirim WA
             </button>
           </div>
         </div>
-      `).join('');
+      `).join('') || '<p class="text-xs text-slate-500">Belum ada agenda rapat terjadwal.</p>';
     }
 
     function startScheduledMeetingNow(mtgId) {
       const m = scheduledMeetings.find(item => item.id === mtgId);
       if (!m) return;
-      m.autoSummoned = true;
-      summonDivisionsToMeeting3D(m.invitedIds || null, m.title);
-      saveStateToDatabase(true);
-      renderScheduledMeetings();
+      summonDivisionsToMeeting3D(m.participantIds, m.title);
       closeModal('meetingScheduleModal');
-      showToast(`🚪 Peserta rapat "${m.title}" masuk ke Ruang Meeting 3D!`, true, 'Rapat Dimulai — ORCA AI');
     }
 
-    function checkScheduledMeetingsAutoTrigger() {
-      const now = new Date();
-      const currentHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      scheduledMeetings.forEach(m => {
-        if (m.clockTime && m.clockTime === currentHHMM && !m.autoSummoned) {
-          m.autoSummoned = true;
-          summonDivisionsToMeeting3D(m.invitedIds || null, m.title);
-          saveStateToDatabase(true);
-          renderScheduledMeetings();
-          showToast(`⏰ Jam ${currentHHMM} WIB tiba! Peserta rapat "${m.title}" otomatis menuju Ruang Meeting 3D.`, true, 'Jadwal Rapat Dimulai — ORCA AI');
-        }
-      });
-    }
-
-    function handleCreateMeetingWA(e, sendWA = true) {
-      if (e && e.preventDefault) e.preventDefault();
+    function buildMeetingFromForm() {
       const title = document.getElementById('meetingTitleInput').value.trim();
-      const clockTime = document.getElementById('meetingClockInput').value.trim();
+      const clockVal = document.getElementById('meetingClockInput').value || '14:00';
+      const checkedIds = Array.from(document.querySelectorAll('input[name="mtgDivCheck"]:checked')).map(cb => cb.value);
+
+      if (checkedIds.length === 0) {
+        showToast('Pilih minimal 1 divisi peserta rapat terlebih dahulu.');
+        return null;
+      }
+
+      const participantNames = agents.filter(a => checkedIds.includes(a.id)).map(a => a.shortName).join(', ');
       const notes = document.getElementById('meetingNotesInput').value.trim();
-      const moveNow = document.getElementById('meetingMoveNowCheck').checked;
-
-      if (!title || !clockTime) {
-        showToast('Isi topik rapat dan jam rapat terlebih dahulu.');
-        return;
-      }
-
-      const checkedBoxes = [...document.querySelectorAll('.mtg-div-checkbox:checked')];
-      const invitedIds = checkedBoxes.map(cb => cb.value);
-      if (invitedIds.length === 0) {
-        showToast('Centang minimal 1 divisi peserta rapat terlebih dahulu.');
-        return;
-      }
-
-      const participantNames = invitedIds
-        .map(id => agents.find(a => a.id === id)?.shortName)
-        .filter(Boolean)
-        .join(', ');
+      const move3D = document.getElementById('meetingMove3DCheck').checked;
 
       const newMtg = {
         id: 'MTG-' + Date.now(),
         title,
-        clockTime,
-        time: `${clockTime} WIB`,
-        invitedIds,
+        clock24: clockVal,
+        time: `${getCurrentDateID()}, ${clockVal} WIB`,
+        participantIds: checkedIds,
         participants: participantNames,
         notes,
-        autoSummoned: moveNow
+        triggeredToday: false
       };
+
       scheduledMeetings.unshift(newMtg);
       saveStateToDatabase(true);
       renderScheduledMeetings();
 
-      if (moveNow) {
-        summonDivisionsToMeeting3D(invitedIds, title);
-        showToast(`Divisi terpilih (${participantNames}) langsung menuju Ruang Meeting 3D!`);
-      } else {
-        showToast(`Jadwal tersimpan! Pukul ${clockTime} WIB divisi terpilih otomatis masuk Ruang Meeting.`);
+      if (move3D) {
+        summonDivisionsToMeeting3D(checkedIds, title);
       }
 
-      if (sendWA) {
-        const waText = `📅 *JADWAL RAPAT PER-DIVISI — PT MODERN JAYALAND*\n\n📌 *Agenda:* ${title}\n⏰ *Waktu:* ${clockTime} WIB\n👥 *Divisi Diundang (${invitedIds.length}):* ${participantNames}\n📍 *Lokasi:* Ruang Meeting Virtual Office ORCA\n\n📝 *Catatan:*\n${notes}\n\n_Otomatis masuk ruang meeting saat jam tiba_`;
-        dispatchWhatsAppMessage(waText, false);
-      }
+      return newMtg;
+    }
+
+    function saveMeetingScheduleOnly() {
+      const mtg = buildMeetingFromForm();
+      if (!mtg) return;
+      showToast(`📅 Jadwal rapat disimpan (${mtg.time}) — divisi otomatis masuk ruangan saat jam tiba.`);
       closeModal('meetingScheduleModal');
+    }
+
+    function saveAndSendMeetingWA() {
+      const mtg = buildMeetingFromForm();
+      if (!mtg) return;
+      const waText = `📅 *JADWAL RAPAT DIREKSI — PT MODERN JAYALAND*\n\n📌 *Agenda:* ${mtg.title}\n⏰ *Waktu:* ${mtg.time}\n👥 *Peserta Divisi:* ${mtg.participants}\n📍 *Lokasi:* Ruang Meeting Virtual Office ORCA\n\n📝 *Catatan:*\n${mtg.notes}\n\n_Dikirim otomatis dari ORCA Virtual Office_`;
+      dispatchWhatsAppMessage(waText, false);
+      closeModal('meetingScheduleModal');
+    }
+
+    function checkScheduledMeetingsAutoTrigger() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const currentHHMM = `${hh}:${mm}`;
+
+      scheduledMeetings.forEach(m => {
+        const targetClock = m.clock24 || (String(m.time || '').match(/(\d{1,2})[:.](\d{2})/) || [])[0]?.replace('.', ':');
+        if (!targetClock) return;
+        const normalizedTarget = targetClock.length === 4 ? '0' + targetClock : targetClock;
+
+        if (normalizedTarget === currentHHMM && !m.triggeredToday) {
+          m.triggeredToday = true;
+          saveStateToDatabase(true);
+          summonDivisionsToMeeting3D(m.participantIds, m.title);
+        }
+      });
     }
 
     function resendMeetingToWA(mtgId) {
@@ -3372,7 +3413,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
 
     function sendAgentReportToWhatsApp() {
       const agent = agents.find(a => a.id === selectedAgentId) || agents[0];
-      const msg = `📊 *LAPORAN PROGRES DIVISI — ORCA AI*\n\n👤 *Divisi:* ${agent.name} (${agent.role})\n📌 *Status:* ${agent.status}\n📋 *Tugas Aktif:* ${agent.task.title}\n📈 *Progres:* ${agent.task.progress}%\n⏱️ *Estimasi Selesai:* ${agent.task.estTime}\n\n_PT Modern Jayaland — ${getCurrentTimeWIB()}_`;
+      const msg = `📊 *LAPORAN PROGRES DIVISI — ORCA AI*\n\n👤 *Divisi:* ${agent.name} (${agent.role})\n📌 *Status:* ${agent.status}\n📋 *Tugas Aktif:* ${agent.task.title}\n📈 *Progres:* ${agent.task.progress}%\n⏱️ *Estimasi Selesai:* ${agent.task.estTime}\n\n_PT Modern Jayaland — ${getCurrentDateTimeStamp()}_`;
       dispatchWhatsAppMessage(msg, false);
     }
 
@@ -3423,10 +3464,13 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       waAutoDigests.unshift({
         id: 'DIGEST-' + Date.now(),
         source: 'Rangkuman Manual Chat WA',
-        time: getCurrentTimeWIB(),
+        time: getCurrentDateTimeStamp(),
         summary: summaryReply
       });
       saveStateToDatabase(true);
+      if (!document.getElementById('view-reports')?.classList.contains('hidden')) {
+        renderReportsView();
+      }
 
       if (btn) {
         btn.disabled = false;
@@ -3445,12 +3489,12 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         box.innerHTML = `
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <span class="font-bold text-teal-300"><i class="fa-solid fa-sparkles"></i> Hasil Rangkuman & Auto-Routing AI</span>
-            <span class="text-[11px] text-amber-300">${routingRes.routedCount} tugas diarahkan • ${scheduleAdded ? 'Jadwal ditambahkan' : 'Teranalisis'}</span>
+            <span class="text-[11px] text-amber-300">${routingRes.routedCount} tugas diarahkan • ${scheduleAdded ? 'Jadwal ditambahkan' : 'Tersimpan di Laporan'}</span>
           </div>
           <div>${summaryReply}</div>
         `;
       }
-      showToast('Rangkuman chat WA & pembagian divisi selesai!');
+      showToast('Rangkuman chat WA disimpan di paling atas tab Laporan!');
     }
 
     function extractAndApplyScheduleFromText(rawText, source = 'Chat WA') {
@@ -3459,22 +3503,19 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       lines.forEach(line => {
         const cleanBody = line.replace(/^\[.*?\]\s*[^:]+:\s*/, '').trim();
         if (/(rapat|meeting|jadwal|briefing|survei|evaluasi)/i.test(cleanBody) && /(jam|\d{1,2}[:.]\d{2}|wib|besok|hari ini)/i.test(cleanBody)) {
-          const timeMatch = cleanBody.match(/(\d{1,2})[:.](\d{2})/);
-          const clockHHMM = timeMatch ? `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}` : '';
-          const detectedTime = clockHHMM ? `${clockHHMM} WIB` : 'Sesuai Chat WA';
-          const targetDiv = detectTargetDivisionFromText(cleanBody);
-          const invitedIds = targetDiv ? [targetDiv.id] : ['it_content', 'marketing1', 'purchasing', 'pimpinan_proyek'];
-          const participantNames = invitedIds.map(id => agents.find(a => a.id === id)?.shortName).filter(Boolean).join(', ');
-
+          const timeMatch = cleanBody.match(/((?:besok|hari ini)?\s*(?:jam\s*)?\d{1,2}[:.]\d{2}\s*(?:wib)?)/i);
+          const detectedTime = timeMatch ? timeMatch[1].trim() : 'Sesuai Chat WA';
+          const hhmmMatch = cleanBody.match(/(\d{1,2})[:.](\d{2})/);
+          const clock24 = hhmmMatch ? `${hhmmMatch[1].padStart(2, '0')}:${hhmmMatch[2]}` : '';
           scheduledMeetings.unshift({
             id: 'MTG-' + Date.now() + Math.floor(Math.random() * 100),
             title: cleanBody.slice(0, 75),
-            clockTime: clockHHMM,
-            time: detectedTime,
-            invitedIds,
-            participants: participantNames,
+            clock24,
+            time: `${getCurrentDateID()} (${detectedTime})`,
+            participantIds: agents.filter(a => a.id !== 'direktur').map(a => a.id),
+            participants: 'Divisi Terkait (Auto-WA)',
             notes: `Dijadwalkan otomatis dari ${source}: "${cleanBody}"`,
-            autoSummoned: false
+            triggeredToday: false
           });
           added = true;
         }
@@ -3551,6 +3592,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
               const newAppId = 'APP-' + String(approvalItems.length + 1).padStart(3, '0');
               targetAgent.status = 'Review';
               targetAgent.task.title = `[Setoran WA] ${cleanBody}`;
+              targetAgent.task.startTime = getCurrentDateTimeStamp();
               targetAgent.task.progress = 100;
               targetAgent.task.estTime = 'Menunggu ACC Direksi';
 
@@ -3559,7 +3601,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
                 title: `Setoran Tugas (${senderName}): ${cleanBody.slice(0, 80)}`,
                 division: targetAgent.name,
                 agentId: targetAgent.id,
-                submittedAt: getCurrentTimeWIB(),
+                submittedAt: getCurrentDateTimeStamp(),
                 budget: 'Setoran Hasil Kerja WA',
                 priority: 'Tinggi',
                 summary: `Pengirim "${senderName}" menyetor hasil pekerjaan / meminta persetujuan via WhatsApp: "${cleanBody}"`,
@@ -3570,7 +3612,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
               targetAgent.task = {
                 title: `[Tugas WA] ${cleanBody}`,
                 progress: 15,
-                startTime: getCurrentTimeWIB(),
+                startTime: getCurrentDateTimeStamp(),
                 estTime: '+30 menit',
                 priority: 'Tinggi',
                 subtasks: [
@@ -3600,147 +3642,115 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       return { routedCount, autoApprovedCount, submissionCount };
     }
 
-    async function autoSummarizeIncomingWADiscussion(combinedNewChat, sourceLabel = 'WhatsApp (Grup / Pribadi)') {
-      const meaningfulLines = combinedNewChat
-        .split('\n')
-        .map(l => l.trim())
-        .filter(l => l.length > 18);
-
-      if (meaningfulLines.length < 2 && combinedNewChat.length < 90) return;
-
-      const directorAgent = agents[0];
-      const summaryReply = await fetchAgentAIReply(
-        directorAgent,
-        `Rangkum inti percakapan WhatsApp berikut menjadi 2-3 kalimat padat untuk Direktur Utama (soroti: 1. Topik diskusi, 2. Tugas yang masuk, 3. Laporan/setoran yang butuh ACC):\n\n${combinedNewChat}`
-      );
-
-      waAutoDigests.unshift({
-        id: 'DIGEST-' + Date.now(),
-        source: sourceLabel,
-        time: getCurrentTimeWIB(),
-        summary: summaryReply
-      });
-      if (waAutoDigests.length > 15) waAutoDigests.pop();
-
-      saveStateToDatabase(true);
-      if (!document.getElementById('view-approvals')?.classList.contains('hidden')) {
-        renderApprovalsView();
-      }
-      showToast('📝 Rangkuman diskusi WA baru tersimpan di tab Persetujuan Direksi!', true, 'Rangkuman Chat WA Baru');
-    }
-
     async function syncIncomingWAWebhook(manualTrigger = false) {
-      const webhookUrls = [
-        { label: 'Script 2', url: getStoredVal('orca_wa_incoming_webhook', '') },
-        { label: 'Script 3', url: getStoredVal('orca_wa_incoming_webhook_3', '') }
-      ].filter(item => item.url);
-
-      if (webhookUrls.length === 0) {
+      const webhookUrl = getStoredVal('orca_wa_incoming_webhook', '');
+      if (!webhookUrl) {
         if (manualTrigger) showToast('Masukkan URL Apps Script Asisten Direktur terlebih dahulu di menu Pengaturan.');
         return;
       }
 
-      let totalNewSheetItemsCount = 0;
-      let totalCombinedRawLines = '';
-      let errorCount = 0;
+      try {
+        const res = await fetch(webhookUrl, { method: 'GET' });
+        const payload = await res.json();
 
-      for (const hook of webhookUrls) {
-        try {
-          const res = await fetch(hook.url, { method: 'GET' });
-          const payload = await res.json();
+        const rows = Array.isArray(payload?.data)
+          ? payload.data
+          : (Array.isArray(payload) ? payload : (payload.messages || []));
 
-          const rows = Array.isArray(payload?.data)
-            ? payload.data
-            : (Array.isArray(payload) ? payload : (payload.messages || []));
+        let newSheetItemsCount = 0;
 
-          rows.forEach((row, idx) => {
-            const rowIdx = row.rowIndex || (idx + 2);
-            const uniqueKey = `${hook.label}_ROW_${rowIdx}_${String(row.Pesan_Asli || row.text || row.message || '').slice(0, 25)}`;
-            if (processedWAMessageIds.has(uniqueKey)) return;
-            processedWAMessageIds.add(uniqueKey);
+        rows.forEach((row, idx) => {
+          const rowIdx = row.rowIndex || (idx + 2);
+          const uniqueKey = `SHEET_ROW_${rowIdx}_${String(row.Pesan_Asli || row.text || '').slice(0, 25)}`;
+          if (processedWAMessageIds.has(uniqueKey)) return;
+          processedWAMessageIds.add(uniqueKey);
 
-            const sender = row.Sumber_Grup_atau_Pengirim && row.Sumber_Grup_atau_Pengirim !== false && row.Sumber_Grup_atau_Pengirim !== 'FALSE'
-              ? String(row.Sumber_Grup_atau_Pengirim)
-              : (row.sender || row.pushName || 'Tim PT Modern Jayaland');
-            const rawMsg = String(row.Pesan_Asli || row.text || row.message || '').trim();
-            const aiSummary = String(row.Ringkasan_Direktur || '').trim();
-            const statusCol = String(row.Status_Approval || '').trim();
-            const timeCol = row.Waktu
-              ? new Date(row.Waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB'
-              : getCurrentTimeWIB();
+          const sender = row.Sumber_Grup_atau_Pengirim && row.Sumber_Grup_atau_Pengirim !== false && row.Sumber_Grup_atau_Pengirim !== 'FALSE'
+            ? String(row.Sumber_Grup_atau_Pengirim)
+            : 'Tim PT Modern Jayaland';
+          const rawMsg = String(row.Pesan_Asli || row.text || row.message || '').trim();
+          const aiSummary = String(row.Ringkasan_Direktur || '').trim();
+          const statusCol = String(row.Status_Approval || '').trim();
 
-            if (!rawMsg && !aiSummary) return;
-            if (/^ignore$/i.test(aiSummary) || /^(ok|oke|siap|makasih|terima kasih|terimakasih|baik|sip|noted|aman|ya|iya|halo|pagi|siang|sore|malam)[.!?]*$/i.test(rawMsg)) return;
-
-            totalCombinedRawLines += `[${timeCol}] ${sender}: ${rawMsg || aiSummary}\n`;
-            const combinedSearch = `${row.Divisi_Terkait || ''} ${aiSummary} ${rawMsg}`;
-            const targetAgent = detectTargetDivisionFromText(combinedSearch);
-            const isApprovedInSheet = /disetujui|acc|selesai/i.test(statusCol);
-            const isRejectedInSheet = /tolak|revisi/i.test(statusCol);
-            const needsApproval = !isApprovedInSheet && !isRejectedInSheet && (/butuh_approval|menunggu acc|acc|izin/i.test(statusCol) || /butuh_approval|menunggu acc|acc|izin/i.test(aiSummary) || /minta acc|izin|mohon acc|setor tugas/i.test(rawMsg));
-
-            totalNewSheetItemsCount++;
-
-            waAutoDigests.unshift({
-              id: `DIGEST-${hook.label}-${rowIdx}-${Date.now()}`,
-              source: `${sender} (${targetAgent.name} • ${hook.label})`,
-              time: timeCol,
-              summary: aiSummary || rawMsg
-            });
-
-            if (needsApproval) {
-              const appId = `${hook.label}-SHEET-${rowIdx}`;
-              if (!approvalItems.some(a => a.id === appId)) {
-                approvalItems.unshift({
-                  id: appId,
-                  sheetRowIndex: rowIdx,
-                  sourceWebhookUrl: hook.url,
-                  title: `${sender}: ${rawMsg.slice(0, 75)}${rawMsg.length > 75 ? '...' : ''}`,
-                  division: targetAgent.name,
-                  agentId: targetAgent.id,
-                  submittedAt: timeCol,
-                  budget: statusCol || 'Menunggu ACC Direktur',
-                  priority: 'Tinggi',
-                  summary: aiSummary ? `${aiSummary}\n\nPesan Asli: "${rawMsg}"` : rawMsg,
-                  status: 'pending'
-                });
-              }
-
-              if (targetAgent && targetAgent.id !== 'direktur') {
-                targetAgent.status = 'Review';
-                targetAgent.task.title = `[WA] ${rawMsg}`;
-                targetAgent.task.progress = 100;
-                targetAgent.task.estTime = 'Menunggu ACC Direksi';
-              }
+          let formattedDateTime = getCurrentDateTimeStamp();
+          if (row.Waktu) {
+            const parsedDt = new Date(row.Waktu);
+            if (!isNaN(parsedDt.getTime())) {
+              const dStr = parsedDt.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+              const tStr = parsedDt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB';
+              formattedDateTime = `${dStr}, ${tStr}`;
+            } else {
+              formattedDateTime = ensureDateIncluded(String(row.Waktu));
             }
+          }
+
+          if (!rawMsg && !aiSummary) return;
+
+          // Saring obrolan singkat biasa agar tidak masuk menjadi kartu tugas/ACC
+          if (/^ignore$/i.test(aiSummary) || /^(ok|oke|siap|makasih|terima kasih|terimakasih|baik|sip|noted|aman|ya|iya|halo|pagi|siang|sore|malam)[.!?]*$/i.test(rawMsg)) return;
+          if (/dihapus direktur/i.test(statusCol)) return;
+
+          const combinedSearch = `${row.Divisi_Terkait || ''} ${aiSummary} ${rawMsg}`;
+          const targetAgent = detectTargetDivisionFromText(combinedSearch);
+          const isApprovedInSheet = /disetujui|acc|selesai/i.test(statusCol);
+          const isRejectedInSheet = /tolak|revisi/i.test(statusCol);
+          const needsApproval = !isApprovedInSheet && !isRejectedInSheet && (/butuh_approval|menunggu acc|acc|izin/i.test(statusCol) || /butuh_approval|menunggu acc|acc|izin/i.test(aiSummary) || /minta acc|izin/i.test(rawMsg));
+
+          newSheetItemsCount++;
+
+          // Rangkuman WA selalu disisipkan di urutan paling atas (unshift)
+          waAutoDigests.unshift({
+            id: `DIGEST-SHEET-${rowIdx}`,
+            source: `${sender} (${targetAgent.name})`,
+            time: formattedDateTime,
+            summary: escapeHTML(aiSummary || rawMsg)
           });
-        } catch (err) {
-          errorCount++;
-        }
-      }
 
-      if (totalNewSheetItemsCount > 0) {
-        extractAndApplyScheduleFromText(totalCombinedRawLines, 'Auto-Webhook WA');
-        updateRightDrawer();
-        renderBottomRoster();
-        updateDashboardSummaryCounts();
-        if (!document.getElementById('view-approvals')?.classList.contains('hidden')) {
-          renderApprovalsView();
-        }
-        showToast(`📥 ${totalNewSheetItemsCount} laporan WA baru dari Google Sheets masuk ke Persetujuan Direksi!`, true, 'Laporan WA Asisten Direktur');
-      } else if (manualTrigger) {
-        if (errorCount > 0 && errorCount === webhookUrls.length) {
-          showToast('Gagal menghubungi URL Apps Script. Pastikan akses Deploy diset ke "Siapa saja (Anyone)".');
-        } else {
-          showToast('Semua 3 jalur sudah sinkron — belum ada data baru.');
-        }
-      }
-    }
+          // Hanya buat kartu di Persetujuan Direksi jika benar-benar butuh ACC/persetujuan
+          if (needsApproval) {
+            const appId = `SHEET-${rowIdx}`;
+            if (!approvalItems.some(a => a.id === appId)) {
+              approvalItems.unshift({
+                id: appId,
+                sheetRowIndex: rowIdx,
+                title: `${sender}: ${rawMsg.slice(0, 75)}${rawMsg.length > 75 ? '...' : ''}`,
+                division: targetAgent.name,
+                agentId: targetAgent.id,
+                submittedAt: formattedDateTime,
+                budget: statusCol || 'Menunggu ACC Direktur',
+                priority: 'Tinggi',
+                summary: aiSummary ? `${aiSummary}\n\nPesan Asli: "${rawMsg}"` : rawMsg,
+                status: isApprovedInSheet ? 'approved' : (isRejectedInSheet ? 'rejected' : 'pending')
+              });
+            }
 
-    function simulateIncomingWAWebhook() {
-      const sampleIncoming = `[${getCurrentTimeWIB()}] Pak Direktur (WA): Tim, besok jam 10:00 WIB kita rapat evaluasi penjualan Cluster GMR3 dan cek progres lapangan Blok A ya.`;
-      extractAndApplyScheduleFromText(sampleIncoming, 'Simulasi WA Masuk');
-      openMeetingScheduleModal();
+            if (targetAgent && targetAgent.id !== 'direktur') {
+              targetAgent.status = 'Review';
+              targetAgent.task.title = `[WA] ${rawMsg}`;
+              targetAgent.task.startTime = formattedDateTime;
+              targetAgent.task.progress = 100;
+              targetAgent.task.estTime = 'Menunggu ACC Direksi';
+            }
+          }
+        });
+
+        if (newSheetItemsCount > 0) {
+          updateRightDrawer();
+          renderBottomRoster();
+          updateDashboardSummaryCounts();
+          if (!document.getElementById('view-approvals')?.classList.contains('hidden')) {
+            renderApprovalsView();
+          }
+          if (!document.getElementById('view-reports')?.classList.contains('hidden')) {
+            renderReportsView();
+          }
+          showToast(`📥 ${newSheetItemsCount} pembaruan WA baru masuk (urutan terbaru di paling atas)!`, true, 'Laporan WA Asisten Direktur');
+        } else if (manualTrigger) {
+          showToast('Data sudah sinkron — belum ada pesan baru di Google Sheets.');
+        }
+      } catch (err) {
+        if (manualTrigger) showToast('Gagal menghubungi URL Apps Script Asisten Direktur. Pastikan akses diset ke "Siapa saja (Anyone)".');
+      }
     }
 
     function forwardLastChatToWA() {
@@ -3748,7 +3758,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
       const msgs = chatHistories[agent.id] || [];
       const lastAiMsg = [...msgs].reverse().find(m => m.sender === 'ai');
       const cleanText = lastAiMsg ? lastAiMsg.text.replace(/<[^>]*>/g, '').replace(/\*\*/g, '*') : agent.task.title;
-      const msg = `💬 *KOORDINASI AI (${agent.name.toUpperCase()})*\n\n${cleanText}\n\n_PT Modern Jayaland — ${getCurrentTimeWIB()}_`;
+      const msg = `💬 *KOORDINASI AI (${agent.name.toUpperCase()})*\n\n${cleanText}\n\n_PT Modern Jayaland — ${getCurrentDateTimeStamp()}_`;
       dispatchWhatsAppMessage(msg, false);
     }
 
@@ -3780,11 +3790,6 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
         window.open(waLink, '_blank', 'noopener');
         showToast('Membuka WhatsApp dengan draf jadwal/laporan siap kirim!');
       }
-    }
-
-    function getCurrentTimeWIB() {
-      const now = new Date();
-      return now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB';
     }
 
     function updateClock() {
