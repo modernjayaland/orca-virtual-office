@@ -3661,72 +3661,73 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
 
         rows.forEach((row, idx) => {
           const rowIdx = row.rowIndex || (idx + 2);
-          const uniqueKey = `SHEET_ROW_${rowIdx}_${String(row.Pesan_Asli || row.text || '').slice(0, 25)}`;
+          const groupId = String(row['ID Chat / Grup'] || row.chat_id || '').trim();
+          const sender = String(row['Pengirim'] || row.Sumber_Grup_atau_Pengirim || 'Grup WhatsApp').trim();
+          const aiSummary = String(row['Ringkasan / Hasil AI'] || row.Ringkasan_Direktur || '').trim();
+          const rawMsg = String(row['Pesan Asli'] || row.Pesan_Asli || row.text || row.message || '').trim();
+          const statusCol = String(row['Status'] || row.Status_Approval || '').trim();
+
+          const uniqueKey = `SHEET_ROW_${rowIdx}_${groupId}_${aiSummary.slice(0, 25)}`;
           if (processedWAMessageIds.has(uniqueKey)) return;
           processedWAMessageIds.add(uniqueKey);
 
-          const sender = row.Sumber_Grup_atau_Pengirim && row.Sumber_Grup_atau_Pengirim !== false && row.Sumber_Grup_atau_Pengirim !== 'FALSE'
-            ? String(row.Sumber_Grup_atau_Pengirim)
-            : 'Tim PT Modern Jayaland';
-          const rawMsg = String(row.Pesan_Asli || row.text || row.message || '').trim();
-          const aiSummary = String(row.Ringkasan_Direktur || '').trim();
-          const statusCol = String(row.Status_Approval || '').trim();
-
           let formattedDateTime = getCurrentDateTimeStamp();
-          if (row.Waktu) {
-            const parsedDt = new Date(row.Waktu);
+          const rawTime = row['Waktu'] || row.Waktu;
+          if (rawTime) {
+            const parsedDt = new Date(rawTime);
             if (!isNaN(parsedDt.getTime())) {
               const dStr = parsedDt.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
               const tStr = parsedDt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':') + ' WIB';
               formattedDateTime = `${dStr}, ${tStr}`;
             } else {
-              formattedDateTime = ensureDateIncluded(String(row.Waktu));
+              formattedDateTime = ensureDateIncluded(String(rawTime));
             }
           }
 
-          if (!rawMsg && !aiSummary) return;
-
-          // Saring obrolan singkat biasa agar tidak masuk menjadi kartu tugas/ACC
+          const displayContent = aiSummary || rawMsg;
+          if (!displayContent) return;
           if (/^ignore$/i.test(aiSummary) || /^(ok|oke|siap|makasih|terima kasih|terimakasih|baik|sip|noted|aman|ya|iya|halo|pagi|siang|sore|malam)[.!?]*$/i.test(rawMsg)) return;
           if (/dihapus direktur/i.test(statusCol)) return;
 
-          const combinedSearch = `${row.Divisi_Terkait || ''} ${aiSummary} ${rawMsg}`;
+          const combinedSearch = `${sender} ${groupId} ${displayContent}`;
           const targetAgent = detectTargetDivisionFromText(combinedSearch);
           const isApprovedInSheet = /disetujui|acc|selesai/i.test(statusCol);
           const isRejectedInSheet = /tolak|revisi/i.test(statusCol);
-          const needsApproval = !isApprovedInSheet && !isRejectedInSheet && (/butuh_approval|menunggu acc|acc|izin/i.test(statusCol) || /butuh_approval|menunggu acc|acc|izin/i.test(aiSummary) || /minta acc|izin/i.test(rawMsg));
+          const needsApproval = !isApprovedInSheet && !isRejectedInSheet &&
+            /(persetujuan|approval|menunggu acc|butuh acc|minta acc|izin)/i.test(combinedSearch);
 
           newSheetItemsCount++;
 
-          // Rangkuman WA selalu disisipkan di urutan paling atas (unshift)
-          waAutoDigests.unshift({
-            id: `DIGEST-SHEET-${rowIdx}`,
-            source: `${sender} (${targetAgent.name})`,
-            time: formattedDateTime,
-            summary: escapeHTML(aiSummary || rawMsg)
-          });
+          const digestId = `DIGEST-SHEET-${rowIdx}`;
+          if (!waAutoDigests.some(d => d.id === digestId)) {
+            waAutoDigests.unshift({
+              id: digestId,
+              source: `${sender} (${groupId || targetAgent.name})`,
+              time: formattedDateTime,
+              summary: escapeHTML(displayContent)
+            });
+          }
 
-          // Hanya buat kartu di Persetujuan Direksi jika benar-benar butuh ACC/persetujuan
           if (needsApproval) {
             const appId = `SHEET-${rowIdx}`;
             if (!approvalItems.some(a => a.id === appId)) {
               approvalItems.unshift({
                 id: appId,
                 sheetRowIndex: rowIdx,
-                title: `${sender}: ${rawMsg.slice(0, 75)}${rawMsg.length > 75 ? '...' : ''}`,
+                title: `${sender}: ${displayContent.replace(/\*\*/g, '').slice(0, 75)}`,
                 division: targetAgent.name,
                 agentId: targetAgent.id,
                 submittedAt: formattedDateTime,
                 budget: statusCol || 'Menunggu ACC Direktur',
                 priority: 'Tinggi',
-                summary: aiSummary ? `${aiSummary}\n\nPesan Asli: "${rawMsg}"` : rawMsg,
-                status: isApprovedInSheet ? 'approved' : (isRejectedInSheet ? 'rejected' : 'pending')
+                summary: displayContent,
+                status: 'pending'
               });
             }
 
             if (targetAgent && targetAgent.id !== 'direktur') {
               targetAgent.status = 'Review';
-              targetAgent.task.title = `[WA] ${rawMsg}`;
+              targetAgent.task.title = `[WA Grup] ${displayContent.replace(/\*\*/g, '').slice(0, 90)}`;
               targetAgent.task.startTime = formattedDateTime;
               targetAgent.task.progress = 100;
               targetAgent.task.estTime = 'Menunggu ACC Direksi';
@@ -3744,12 +3745,12 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
           if (!document.getElementById('view-reports')?.classList.contains('hidden')) {
             renderReportsView();
           }
-          showToast(`📥 ${newSheetItemsCount} pembaruan WA baru masuk (urutan terbaru di paling atas)!`, true, 'Laporan WA Asisten Direktur');
+          showToast(`📥 ${newSheetItemsCount} ringkasan WA dari Google Sheets berhasil dimuat!`, true, 'Laporan WA Asisten Direktur');
         } else if (manualTrigger) {
-          showToast('Data sudah sinkron — belum ada pesan baru di Google Sheets.');
+          showToast('Data sudah sinkron — belum ada baris baru di Google Sheets.');
         }
       } catch (err) {
-        if (manualTrigger) showToast('Gagal menghubungi URL Apps Script Asisten Direktur. Pastikan akses diset ke "Siapa saja (Anyone)".');
+        if (manualTrigger) showToast('Gagal menghubungi URL Apps Script Asisten Direktur. Pastikan akses diset ke "Anyone".');
       }
     }
 
