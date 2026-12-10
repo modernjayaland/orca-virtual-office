@@ -3661,18 +3661,30 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
 
         rows.forEach((row, idx) => {
           const rowIdx = row.rowIndex || (idx + 2);
-          const groupId = String(row['ID Chat / Grup'] || row.chat_id || '').trim();
-          const sender = String(row['Pengirim'] || row.Sumber_Grup_atau_Pengirim || 'Grup WhatsApp').trim();
-          const aiSummary = String(row['Ringkasan / Hasil AI'] || row.Ringkasan_Direktur || '').trim();
-          const rawMsg = String(row['Pesan Asli'] || row.Pesan_Asli || row.text || row.message || '').trim();
-          const statusCol = String(row['Status'] || row.Status_Approval || '').trim();
+          const values = Object.entries(row)
+            .filter(([k]) => k !== 'rowIndex')
+            .map(([, v]) => String(v ?? '').trim())
+            .filter(Boolean);
 
-          const uniqueKey = `SHEET_ROW_${rowIdx}_${groupId}_${aiSummary.slice(0, 25)}`;
+          if (values.length === 0) return;
+
+          const uniqueKey = `SHEET_ROW_${rowIdx}_${values.join('|').slice(0, 40)}`;
           if (processedWAMessageIds.has(uniqueKey)) return;
           processedWAMessageIds.add(uniqueKey);
 
+          const groupId = String(row['ID Chat / Grup'] || row.chat_id || values[0] || '').trim();
+          const sender = String(row['Pengirim'] || row.Sumber_Grup_atau_Pengirim || values[1] || 'Grup WhatsApp').trim();
+          const aiSummary = String(row['Ringkasan / Hasil AI'] || row.Ringkasan_Direktur || '').trim();
+          const rawMsg = String(row['Pesan Asli'] || row.Pesan_Asli || row.text || row.message || '').trim();
+          const summaryText = aiSummary || rawMsg || values[2] || values.join(' — ');
+          const statusCol = String(row['Status'] || row.Status_Approval || values[4] || '').trim();
+          const rawTime = row['Waktu'] || row.Waktu || values[3];
+
+          if (!summaryText) return;
+          if (/^ignore$/i.test(aiSummary) || /^(ok|oke|siap|makasih|terima kasih|terimakasih|baik|sip|noted|aman|ya|iya|halo|pagi|siang|sore|malam)[.!?]*$/i.test(rawMsg)) return;
+          if (/dihapus direktur/i.test(statusCol)) return;
+
           let formattedDateTime = getCurrentDateTimeStamp();
-          const rawTime = row['Waktu'] || row.Waktu;
           if (rawTime) {
             const parsedDt = new Date(rawTime);
             if (!isNaN(parsedDt.getTime())) {
@@ -3684,12 +3696,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
             }
           }
 
-          const displayContent = aiSummary || rawMsg;
-          if (!displayContent) return;
-          if (/^ignore$/i.test(aiSummary) || /^(ok|oke|siap|makasih|terima kasih|terimakasih|baik|sip|noted|aman|ya|iya|halo|pagi|siang|sore|malam)[.!?]*$/i.test(rawMsg)) return;
-          if (/dihapus direktur/i.test(statusCol)) return;
-
-          const combinedSearch = `${sender} ${groupId} ${displayContent}`;
+          const combinedSearch = `${sender} ${groupId} ${summaryText}`;
           const targetAgent = detectTargetDivisionFromText(combinedSearch);
           const isApprovedInSheet = /disetujui|acc|selesai/i.test(statusCol);
           const isRejectedInSheet = /tolak|revisi/i.test(statusCol);
@@ -3704,7 +3711,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
               id: digestId,
               source: `${sender} (${groupId || targetAgent.name})`,
               time: formattedDateTime,
-              summary: escapeHTML(displayContent)
+              summary: escapeHTML(summaryText)
             });
           }
 
@@ -3714,20 +3721,20 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
               approvalItems.unshift({
                 id: appId,
                 sheetRowIndex: rowIdx,
-                title: `${sender}: ${displayContent.replace(/\*\*/g, '').slice(0, 75)}`,
+                title: `${sender}: ${summaryText.replace(/\*\*/g, '').slice(0, 75)}`,
                 division: targetAgent.name,
                 agentId: targetAgent.id,
                 submittedAt: formattedDateTime,
                 budget: statusCol || 'Menunggu ACC Direktur',
                 priority: 'Tinggi',
-                summary: displayContent,
+                summary: summaryText,
                 status: 'pending'
               });
             }
 
             if (targetAgent && targetAgent.id !== 'direktur') {
               targetAgent.status = 'Review';
-              targetAgent.task.title = `[WA Grup] ${displayContent.replace(/\*\*/g, '').slice(0, 90)}`;
+              targetAgent.task.title = `[WA Grup] ${summaryText.replace(/\*\*/g, '').slice(0, 90)}`;
               targetAgent.task.startTime = formattedDateTime;
               targetAgent.task.progress = 100;
               targetAgent.task.estTime = 'Menunggu ACC Direksi';
