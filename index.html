@@ -1344,7 +1344,7 @@
       orca_wa_token: '',
       orca_wa_url: 'https://api.fonnte.com/send',
       orca_cloud_db_url: 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec',
-      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbyXQ0J-JdSb4XO-QRH5Oz8wRrGMTpBUy1gerhBvISUkr-irPKD4phAMK1QOQTcx2HVWnw/exec'
+      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbzKZg7adiQFGsBQgg2iv92E8DFPOha82GuElNpgpLhgodhvOTG6PUXkTsydXi8k-l6wRA/exec'
     }, window.__ORCA_EMBEDDED_CONFIG__ || {});
 
     delete window.__ORCA_EMBEDDED_CONFIG__.orca_wa_incoming_webhook_2;
@@ -2732,42 +2732,42 @@
       showToast('🗑️ Rangkuman diskusi WA dihapus.');
     }
 
-    function openWADigestDetailModal(digestId) {
-      const d = waAutoDigests.find(item => item.id === digestId);
-      if (!d) return;
+    function openWADigestDetail(digestId) {
+      const item = waAutoDigests.find(d => d.id === digestId);
+      if (!item) return;
 
       const metaEl = document.getElementById('waDigestDetailMeta');
       const bodyEl = document.getElementById('waDigestDetailBody');
-      if (metaEl) metaEl.textContent = `${d.source} • ${ensureDateIncluded(d.time)}`;
-
-      const rawOriginal = d.rawMessage
-        ? `<div class="space-y-1.5">
-            <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5"><i class="fa-solid fa-align-left text-sky-400"></i> Transkrip / Pesan Asli Lengkap:</div>
-            <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-300 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto">${escapeHTML(d.rawMessage)}</div>
-          </div>`
-        : '';
-
+      if (metaEl) {
+        metaEl.textContent = `${item.source || 'Grup WhatsApp'} • ${ensureDateIncluded(item.time)}`;
+      }
       if (bodyEl) {
+        const cleanRaw = item.rawMessage ? escapeHTML(item.rawMessage) : '';
         bodyEl.innerHTML = `
           <div class="bg-navy-950/85 p-4 rounded-xl border border-teal-500/40 space-y-2">
-            <div class="text-xs font-bold text-teal-300 flex items-center gap-1.5">
-              <i class="fa-solid fa-sparkles"></i> Ringkasan &amp; Poin Utama AI:
+            <div class="text-[11px] font-bold uppercase tracking-wider text-teal-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-sparkles"></i> Ringkasan &amp; Poin Penting AI
             </div>
-            <div class="text-xs sm:text-sm text-slate-100 leading-relaxed whitespace-pre-line">${d.summary}</div>
+            <div class="text-xs sm:text-sm text-slate-100 leading-relaxed">${formatSummaryHTML(item.summary)}</div>
           </div>
-          ${rawOriginal}
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-            <button type="button" onclick="deleteWADigestItem('${d.id}'); closeModal('waDigestDetailModal');" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 font-bold text-xs flex items-center gap-1.5">
-              <i class="fa-solid fa-trash-can"></i> Hapus Rangkuman
-            </button>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="forwardWADigestToWA('${d.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5">
-                <i class="fa-brands fa-whatsapp"></i> Teruskan ke WA
-              </button>
-              <button type="button" onclick="closeModal('waDigestDetailModal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs">
-                Tutup
-              </button>
+          ${cleanRaw ? `
+            <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <i class="fa-regular fa-comment-dots mr-1"></i> Pesan Asli dari WhatsApp
+              </div>
+              <div class="text-xs text-slate-300 leading-relaxed whitespace-pre-line">${cleanRaw}</div>
             </div>
+          ` : ''}
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <button type="button" onclick="forwardWADigestToWA('${item.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5">
+              <i class="fa-brands fa-whatsapp"></i> Teruskan ke WA
+            </button>
+            <button type="button" onclick="deleteWADigestItem('${item.id}'); closeModal('waDigestDetailModal');" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 font-bold text-xs">
+              Hapus
+            </button>
+            <button type="button" onclick="closeModal('waDigestDetailModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold text-xs">
+              Tutup
+            </button>
           </div>
         `;
       }
@@ -2775,73 +2775,111 @@
     }
 
     function forwardWADigestToWA(digestId) {
-      const d = waAutoDigests.find(item => item.id === digestId);
-      if (!d) return;
-      const cleanSummary = String(d.summary || '').replace(/<[^>]*>/g, '').replace(/\*\*/g, '*');
-      const msg = `📝 *RANGKUMAN DISKUSI WA — PT MODERN JAYALAND*\n\n📌 *Sumber:* ${d.source}\n⏰ *Waktu:* ${ensureDateIncluded(d.time)}\n\n${cleanSummary}`;
+      const item = waAutoDigests.find(d => d.id === digestId);
+      if (!item) return;
+      const plainSummary = String(item.summary || '').replace(/<[^>]*>/g, '').replace(/\*\*/g, '*');
+      const msg = `📋 *RANGKUMAN DISKUSI WA — ORCA AI*\n\n👥 *Sumber:* ${item.source}\n⏰ *Waktu:* ${ensureDateIncluded(item.time)}\n\n${plainSummary}\n\n_PT Modern Jayaland_`;
       dispatchWhatsAppMessage(msg, false);
+    }
+
+    function formatSummaryHTML(rawText) {
+      return String(rawText || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')
+        .replace(/\n{2,}/g, '<br><br>')
+        .replace(/\n/g, '<br>');
     }
 
     function renderApprovalsView() {
       const container = document.getElementById('approvalsContainer');
-      if (container) {
-        container.innerHTML = approvalItems.map(item => {
-          const statusLabel = item.status === 'approved'
-            ? 'DISETUJUI DIREKTUR'
-            : (item.status === 'rejected' ? 'REVISI DIREKTUR' : (item.budget || 'Menunggu Persetujuan'));
-          const statusColor = item.status === 'approved'
-            ? 'text-emerald-400'
-            : (item.status === 'rejected' ? 'text-rose-400' : 'text-amber-300');
+      if (!container) return;
+      container.innerHTML = approvalItems.map(item => {
+        const statusLabel = item.status === 'approved'
+          ? 'DISETUJUI DIREKTUR'
+          : (item.status === 'rejected' ? 'REVISI DIREKTUR' : (item.budget || 'Menunggu ACC Direktur'));
+        const statusColor = item.status === 'approved'
+          ? 'text-emerald-400'
+          : (item.status === 'rejected' ? 'text-rose-400' : 'text-amber-300');
+        const borderClass = item.status === 'pending'
+          ? 'border-amber-500/50 hover:border-amber-400/80'
+          : (item.status === 'rejected' ? 'border-rose-500/40' : 'border-emerald-500/40');
 
-          return `
-          <div class="glass-panel rounded-2xl p-5 border ${item.status === 'pending' ? 'border-amber-500/50' : (item.status === 'rejected' ? 'border-rose-500/40' : 'border-emerald-500/40')} space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">${escapeHTML(item.division)}</span>
-              <div class="flex items-center gap-2">
-                <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1 text-amber-400"></i>${escapeHTML(ensureDateIncluded(item.submittedAt))} • <strong class="${statusColor}">${escapeHTML(statusLabel)}</strong></span>
-                <button onclick="deleteApprovalItem('${item.id}')" class="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 transition-colors" title="Hapus item ini">
+        const cleanTitle = String(item.title || '').replace(/\*\*/g, '');
+        const cleanGroup = String(item.division || '').replace(/\*\*/g, '');
+
+        return `
+          <div class="glass-panel rounded-2xl p-5 border ${borderClass} flex flex-col justify-between gap-4 transition-all">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    <i class="fa-solid fa-layer-group mr-1"></i>${escapeHTML(cleanGroup)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800/90 ${statusColor} border border-slate-700/70">
+                    ${escapeHTML(statusLabel)}
+                  </span>
+                </div>
+                <button onclick="deleteApprovalItem('${item.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition-colors flex-shrink-0" title="Hapus pengajuan ini">
                   <i class="fa-solid fa-trash-can text-xs"></i>
                 </button>
               </div>
+
+              <div class="space-y-1">
+                <h3 class="font-display font-bold text-sm sm:text-base text-white leading-snug">
+                  ${escapeHTML(cleanTitle)}
+                </h3>
+                <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                  <i class="fa-regular fa-calendar text-amber-400"></i>
+                  <span>${escapeHTML(ensureDateIncluded(item.submittedAt))}</span>
+                </div>
+              </div>
+
+              <div class="text-xs sm:text-[13px] text-slate-200 leading-relaxed bg-navy-950/80 p-3.5 rounded-xl border border-slate-800/90">
+                ${formatSummaryHTML(item.summary)}
+              </div>
             </div>
-            <h3 class="font-bold text-base text-white">${escapeHTML(item.title)}</h3>
-            <div class="text-xs text-slate-300 leading-relaxed whitespace-pre-line bg-navy-950/60 p-3 rounded-xl border border-slate-800">${escapeHTML(item.summary)}</div>
+
             ${item.status === 'pending' ? `
-              <div class="flex items-center gap-2 pt-2">
-                <button onclick="approveItem('${item.id}')" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs shadow-lg">
+              <div class="flex items-center gap-2 pt-3 border-t border-slate-800/80">
+                <button onclick="approveItem('${item.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs shadow-lg flex items-center justify-center gap-1.5 transition-colors">
                   <i class="fa-solid fa-check"></i> Setujui (ACC Direksi)
                 </button>
-                <button onclick="rejectItem('${item.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs">
-                  Minta Revisi
+                <button onclick="rejectItem('${item.id}')" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                  <i class="fa-solid fa-rotate-left"></i> Revisi
                 </button>
               </div>
-            ` : (item.status === 'rejected'
-              ? `<div class="text-xs font-bold text-rose-400"><i class="fa-solid fa-rotate-left"></i> Diminta Revisi oleh Direksi</div>`
-              : `<div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-circle-check"></i> Telah Disetujui Direksi (Tercatat di Google Sheets)</div>`)}
+            ` : `
+              <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold ${statusColor}">
+                <span>
+                  <i class="fa-solid ${item.status === 'approved' ? 'fa-circle-check' : 'fa-rotate-left'} mr-1"></i>
+                  ${item.status === 'approved' ? 'Telah Disetujui Direksi' : 'Dikembalikan untuk Revisi'}
+                </span>
+                <span class="text-[11px] font-medium text-slate-400">Tersinkronisasi</span>
+              </div>
+            `}
           </div>
         `;
-        }).join('') || '<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400"><i class="fa-solid fa-inbox text-2xl text-slate-500 mb-2 block"></i>Belum ada pengajuan yang membutuhkan ACC Direksi.</div>';
-      }
+      }).join('') || '<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400"><i class="fa-solid fa-inbox text-2xl text-slate-500 mb-2 block"></i>Belum ada pengajuan yang membutuhkan ACC Direksi.</div>';
     }
 
     function renderReportsView() {
       const digestList = document.getElementById('waAutoDigestList');
       if (digestList) {
         digestList.innerHTML = waAutoDigests.map(d => `
-          <div onclick="openWADigestDetailModal('${d.id}')" class="group cursor-pointer bg-navy-950/80 hover:bg-slate-900/95 p-3.5 rounded-xl border border-slate-700/70 hover:border-teal-400/60 transition-all space-y-1.5">
+          <div onclick="openWADigestDetail('${d.id}')" class="bg-navy-950/80 hover:bg-slate-900/95 p-3.5 rounded-xl border border-slate-700/70 hover:border-teal-400/60 space-y-1.5 cursor-pointer transition-all group">
             <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-teal-300 group-hover:text-teal-200 flex items-center gap-1.5">
-                <i class="fa-brands fa-whatsapp"></i> ${escapeHTML(d.source)}
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30">Klik untuk detail</span>
-              </span>
+              <span class="font-bold text-teal-300 group-hover:text-teal-200"><i class="fa-brands fa-whatsapp"></i> ${escapeHTML(d.source)}</span>
               <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded bg-slate-800/90 text-amber-300/90 border border-slate-700/70 text-[11px] font-medium"><i class="fa-regular fa-calendar mr-1"></i>${escapeHTML(ensureDateIncluded(d.time))}</span>
+                <span class="text-[11px] text-sky-300 hidden sm:inline group-hover:underline">Lihat detail →</span>
                 <button onclick="event.stopPropagation(); deleteWADigestItem('${d.id}')" class="p-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30" title="Hapus rangkuman ini">
                   <i class="fa-solid fa-trash-can text-[11px]"></i>
                 </button>
               </div>
             </div>
-            <p class="text-xs text-slate-200 leading-relaxed line-clamp-3 whitespace-pre-line">${d.summary}</p>
+            <p class="text-xs text-slate-200 leading-relaxed line-clamp-3">${formatSummaryHTML(d.summary)}</p>
           </div>
         `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada rangkuman diskusi WA baru.</p>';
       }
@@ -3089,7 +3127,7 @@
       const waToken = getStoredVal('orca_wa_token', '');
       const waUrl = getStoredVal('orca_wa_url', 'https://api.fonnte.com/send');
       const cloudDbUrl = getStoredVal('orca_cloud_db_url', 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec');
-      const waWebhook = getStoredVal('orca_wa_incoming_webhook', 'https://script.google.com/macros/s/AKfycbyXQ0J-JdSb4XO-QRH5Oz8wRrGMTpBUy1gerhBvISUkr-irPKD4phAMK1QOQTcx2HVWnw/exec');
+      const waWebhook = getStoredVal('orca_wa_incoming_webhook', 'https://script.google.com/macros/s/AKfycbzKZg7adiQFGsBQgg2iv92E8DFPOha82GuElNpgpLhgodhvOTG6PUXkTsydXi8k-l6wRA/exec');
 
       onAIProviderChange(provider);
       if (document.getElementById('aiModelNameInput')) document.getElementById('aiModelNameInput').value = model;
@@ -3749,17 +3787,18 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
           if (processedWAMessageIds.has(uniqueKey)) return;
           processedWAMessageIds.add(uniqueKey);
 
-          const groupId = String(row['ID Chat / Grup'] || row.chat_id || values[0] || '').trim();
+          const groupId = String(row['ID Chat / Grup'] || values[0] || '').trim();
           const sender = String(row['Pengirim'] || row.Sumber_Grup_atau_Pengirim || values[1] || 'Grup WhatsApp').trim();
-          const aiSummary = String(row['Ringkasan / Hasil AI'] || row.Ringkasan_Direktur || '').trim();
-          const rawMsg = String(row['Pesan Asli'] || row.Pesan_Asli || row.text || row.message || '').trim();
-          const summaryText = aiSummary || rawMsg || values[2] || values.join(' — ');
+          const summaryText = String(row['Ringkasan / Hasil AI'] || row.Ringkasan_Direktur || values[2] || values.join(' — ')).trim();
+          const rawMsgText = String(row['Pesan Asli'] || row.Pesan_Asli || row.text || row.message || '').trim();
           const statusCol = String(row['Status'] || row.Status_Approval || values[4] || '').trim();
           const rawTime = row['Waktu'] || row.Waktu || values[3];
 
-          if (!summaryText) return;
-          if (/^ignore$/i.test(aiSummary) || /^(ok|oke|siap|makasih|terima kasih|terimakasih|baik|sip|noted|aman|ya|iya|halo|pagi|siang|sore|malam)[.!?]*$/i.test(rawMsg)) return;
+          if (!summaryText && !rawMsgText) return;
           if (/dihapus direktur/i.test(statusCol)) return;
+          if (/^ignore$/i.test(summaryText) || /^(ok|oke|siap|makasih|terima kasih|terimakasih|baik|sip|noted|aman|ya|iya|halo|pagi|siang|sore|malam)[.!?]*$/i.test(rawMsgText || summaryText)) {
+            return;
+          }
 
           let formattedDateTime = getCurrentDateTimeStamp();
           if (rawTime) {
@@ -3773,7 +3812,7 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
             }
           }
 
-          const combinedSearch = `${sender} ${groupId} ${summaryText}`;
+          const combinedSearch = `${sender} ${groupId} ${summaryText} ${rawMsgText}`;
           const targetAgent = detectTargetDivisionFromText(combinedSearch);
           const isApprovedInSheet = /disetujui|acc|selesai/i.test(statusCol);
           const isRejectedInSheet = /tolak|revisi/i.test(statusCol);
@@ -3782,17 +3821,14 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
 
           newSheetItemsCount++;
 
-          const digestId = `DIGEST-SHEET-${rowIdx}`;
-          if (!waAutoDigests.some(d => d.id === digestId)) {
-            const cleanGroupName = sender || 'Grup WhatsApp';
-            waAutoDigests.unshift({
-              id: digestId,
-              source: cleanGroupName,
-              time: formattedDateTime,
-              summary: formatSummaryHTML(summaryText),
-              rawMessage: rawMsg || summaryText
-            });
-          }
+          const cleanGroupName = sender || 'Grup WhatsApp';
+          waAutoDigests.unshift({
+            id: `DIGEST-SHEET-${rowIdx}`,
+            source: cleanGroupName,
+            time: formattedDateTime,
+            summary: summaryText || rawMsgText,
+            rawMessage: rawMsgText
+          });
 
           if (needsApproval) {
             const appId = `SHEET-${rowIdx}`;
@@ -3800,20 +3836,20 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
               approvalItems.unshift({
                 id: appId,
                 sheetRowIndex: rowIdx,
-                title: `${sender}: ${summaryText.replace(/\*\*/g, '').slice(0, 75)}`,
+                title: `${sender}: ${(summaryText || rawMsgText).replace(/\*\*/g, '').slice(0, 75)}`,
                 division: targetAgent.name,
                 agentId: targetAgent.id,
                 submittedAt: formattedDateTime,
                 budget: statusCol || 'Menunggu ACC Direktur',
                 priority: 'Tinggi',
-                summary: summaryText,
+                summary: summaryText || rawMsgText,
                 status: 'pending'
               });
             }
 
             if (targetAgent && targetAgent.id !== 'direktur') {
               targetAgent.status = 'Review';
-              targetAgent.task.title = `[WA Grup] ${summaryText.replace(/\*\*/g, '').slice(0, 90)}`;
+              targetAgent.task.title = `[WA Grup] ${(summaryText || rawMsgText).replace(/\*\*/g, '').slice(0, 90)}`;
               targetAgent.task.startTime = formattedDateTime;
               targetAgent.task.progress = 100;
               targetAgent.task.estTime = 'Menunggu ACC Direksi';
@@ -3893,16 +3929,6 @@ Sertakan Nomor Surat/Dokumen, Tanggal hari ini, Ringkasan Eksekutif, Rincian Tek
 
     function escapeHTML(str) {
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    function formatSummaryHTML(rawText) {
-      return String(rawText || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')
-        .replace(/\n{2,}/g, '<br><br>')
-        .replace(/\n/g, '<br>');
     }
 
     function playNotificationChime() {
