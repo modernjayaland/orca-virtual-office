@@ -834,6 +834,7 @@
     let completedTasksHistory = [];
     let waAutoDigests = [];
     let scheduledMeetings = [];
+    let waTugasList = [];
     const chatHistories = {};
     let selectedAgentId = 'direktur';
     let autoSimEnabled = true;
@@ -1598,6 +1599,13 @@
       document.getElementById('kanbanReviewBadge').textContent = review.length;
       document.getElementById('kanbanDoneBadge').textContent = completedTasksHistory.length;
       document.getElementById('kanbanWorkingList').innerHTML = working.map(a => `<div class="bg-navy-950/80 p-3 rounded-xl border border-slate-700/70 text-xs space-y-1"><div class="font-bold text-sky-300">${a.name} (${a.task.progress}%)</div><div class="text-slate-200">${escapeHTML(a.task.title)}</div></div>`).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas berjalan.</p>';
+      const extraWorking = waTugasList
+        .filter(t => !String(t.Status || '').toUpperCase().includes('ACC') && String(t.Status || '').toUpperCase() !== 'SELESAI')
+        .map(t => `<div class="bg-navy-950/80 p-3 rounded-xl border border-sky-500/40 text-xs space-y-1">
+          <div class="font-bold text-sky-300">${escapeHTML(t.Divisi || 'Umum')} • WA</div>
+          <div class="text-slate-200">${escapeHTML(t.Judul || t.Isi_Pesan || '')}</div>
+        </div>`).join('');
+      document.getElementById('kanbanWorkingList').innerHTML += extraWorking;
       document.getElementById('kanbanReviewList').innerHTML = review.map(a => `<div class="bg-navy-950/80 p-3 rounded-xl border border-amber-500/40 text-xs space-y-1"><div class="font-bold text-amber-300">${a.name}</div><div class="text-slate-200">${escapeHTML(a.task.title)}</div></div>`).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas menunggu review.</p>';
       document.getElementById('kanbanDoneList').innerHTML = completedTasksHistory.map(t => `<div class="bg-navy-950/80 p-3 rounded-xl border border-slate-800 text-xs"><div class="font-bold text-emerald-400">${escapeHTML(t.division)} • ${escapeHTML(ensureDateIncluded(t.time))}</div><div class="text-slate-300">${escapeHTML(t.title)}</div></div>`).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada riwayat tugas selesai.</p>';
     }
@@ -1676,6 +1684,47 @@
           summary: String(g.Isi_Pesan || ''),
           rawMessage: String(g.Isi_Pesan || '')
         }));
+
+        const tugas = Array.isArray(json.tugas) ? json.tugas : [];
+        waTugasList = tugas;
+
+        tugas.forEach((t, idx) => {
+          const divName = String(t.Divisi || '').toLowerCase();
+          const judul = String(t.Judul || t.Isi_Pesan || 'Tugas dari WA').trim();
+          const statusSheet = String(t.Status || 'Menunggu_ACC');
+          const taskId = String(t.Task_ID || t.Sumber_Msg_ID || `WA-TSK-${idx}`);
+
+          // Cocokkan ke divisi di ORCA (fallback ke purchasing/admin)
+          const agent = agents.find(a =>
+            a.name.toLowerCase().includes(divName) ||
+            a.shortName.toLowerCase().includes(divName) ||
+            a.id.toLowerCase().includes(divName.replace(/\s+/g, '_'))
+          ) || agents.find(a => a.id === 'purchasing');
+
+          if (agent && statusSheet.toUpperCase() !== 'SELESAI') {
+            agent.status = statusSheet.toUpperCase().includes('ACC') ? 'Review' : 'Bekerja';
+            agent.task = {
+              title: judul,
+              progress: statusSheet.toUpperCase().includes('ACC') ? 80 : 25,
+              startTime: ensureDateIncluded(String(t.Dibuat_Pada || '')),
+              estTime: statusSheet,
+              priority: 'Tinggi',
+              subtasks: [`Sumber: ${t.Nama_Grup || 'Grup WA'}`]
+            };
+          }
+
+          if (statusSheet.toUpperCase().includes('ACC') && !approvalItems.some(x => x.id === taskId)) {
+            approvalItems.push({
+              id: taskId,
+              division: t.Divisi || 'Umum',
+              title: judul,
+              summary: `Dari ${t.Nama_Grup || 'Grup WA'} • PIC: ${t.PIC || '-'}`,
+              submittedAt: ensureDateIncluded(String(t.Dibuat_Pada || '')),
+              status: 'pending'
+            });
+          }
+        });
+
         const logs = Array.isArray(json.logs) ? json.logs : [];
         const logEl = document.getElementById('makeAuditLogList');
         if (logEl && logs.length) {
@@ -1686,6 +1735,10 @@
           }).join('');
         }
         updateDashboardSummaryCounts();
+        renderBottomRoster();
+        updateRightDrawer();
+        renderKanbanBoard();
+        renderApprovalsView();
         if (!document.getElementById('view-reports')?.classList.contains('hidden')) renderReportsView();
         if (manualTrigger) showToast('Sinkronisasi data WA selesai!');
       } catch (e) {}
