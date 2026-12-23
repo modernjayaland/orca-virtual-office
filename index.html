@@ -851,7 +851,7 @@
       orca_wa_token: '',
       orca_wa_url: 'https://gate.whapi.cloud/messages/text',
       orca_cloud_db_url: 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec',
-      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbxkU0ikMdJlTT9KNl1xoTL-1UBrFYgSlwpV78qiEcpbgYpM4iMT72VobcZsMU5zyU9wqw/exec',
+      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbzMQ5NOC04JjKdQ_uMcCRWK7zJkbVTZNZf1D3uEJNIDVqJPNUQy5kE0JFarUnXSbMhAtg/exec',
       orca_security_log_url: 'https://script.google.com/macros/s/AKfycbwC2Gt7bV_i5FapdgeVefs4lN-mNrtyf5k03saptA9iVeoOvyMFgqC8ygom0ViUEVM8gA/exec'
     }, window.__ORCA_EMBEDDED_CONFIG__ || {});
 
@@ -1599,13 +1599,6 @@
       document.getElementById('kanbanReviewBadge').textContent = review.length;
       document.getElementById('kanbanDoneBadge').textContent = completedTasksHistory.length;
       document.getElementById('kanbanWorkingList').innerHTML = working.map(a => `<div class="bg-navy-950/80 p-3 rounded-xl border border-slate-700/70 text-xs space-y-1"><div class="font-bold text-sky-300">${a.name} (${a.task.progress}%)</div><div class="text-slate-200">${escapeHTML(a.task.title)}</div></div>`).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas berjalan.</p>';
-      const extraWorking = waTugasList
-        .filter(t => !String(t.Status || '').toUpperCase().includes('ACC') && String(t.Status || '').toUpperCase() !== 'SELESAI')
-        .map(t => `<div class="bg-navy-950/80 p-3 rounded-xl border border-sky-500/40 text-xs space-y-1">
-          <div class="font-bold text-sky-300">${escapeHTML(t.Divisi || 'Umum')} • WA</div>
-          <div class="text-slate-200">${escapeHTML(t.Judul || t.Isi_Pesan || '')}</div>
-        </div>`).join('');
-      document.getElementById('kanbanWorkingList').innerHTML += extraWorking;
       document.getElementById('kanbanReviewList').innerHTML = review.map(a => `<div class="bg-navy-950/80 p-3 rounded-xl border border-amber-500/40 text-xs space-y-1"><div class="font-bold text-amber-300">${a.name}</div><div class="text-slate-200">${escapeHTML(a.task.title)}</div></div>`).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas menunggu review.</p>';
       document.getElementById('kanbanDoneList').innerHTML = completedTasksHistory.map(t => `<div class="bg-navy-950/80 p-3 rounded-xl border border-slate-800 text-xs"><div class="font-bold text-emerald-400">${escapeHTML(t.division)} • ${escapeHTML(ensureDateIncluded(t.time))}</div><div class="text-slate-300">${escapeHTML(t.title)}</div></div>`).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada riwayat tugas selesai.</p>';
     }
@@ -1691,37 +1684,76 @@
         tugas.forEach((t, idx) => {
           const divName = String(t.Divisi || '').toLowerCase();
           const judul = String(t.Judul || t.Isi_Pesan || 'Tugas dari WA').trim();
+          const judulLower = judul.toLowerCase();
           const statusSheet = String(t.Status || 'Menunggu_ACC');
           const taskId = String(t.Task_ID || t.Sumber_Msg_ID || `WA-TSK-${idx}`);
 
-          // Cocokkan ke divisi di ORCA (fallback ke purchasing/admin)
-          const agent = agents.find(a =>
-            a.name.toLowerCase().includes(divName) ||
-            a.shortName.toLowerCase().includes(divName) ||
-            a.id.toLowerCase().includes(divName.replace(/\s+/g, '_'))
-          ) || agents.find(a => a.id === 'purchasing');
-
-          if (agent && statusSheet.toUpperCase() !== 'SELESAI') {
-            agent.status = statusSheet.toUpperCase().includes('ACC') ? 'Review' : 'Bekerja';
-            agent.task = {
-              title: judul,
-              progress: statusSheet.toUpperCase().includes('ACC') ? 80 : 25,
-              startTime: ensureDateIncluded(String(t.Dibuat_Pada || '')),
-              estTime: statusSheet,
-              priority: 'Tinggi',
-              subtasks: [`Sumber: ${t.Nama_Grup || 'Grup WA'}`]
-            };
+          let agent = agents.find(a =>
+            divName && (
+              a.name.toLowerCase().includes(divName) ||
+              a.shortName.toLowerCase().includes(divName) ||
+              a.id.toLowerCase().includes(divName.replace(/\s+/g, '_'))
+            )
+          );
+          if (!agent) {
+            if (judulLower.includes('konten') || judulLower.includes('desain')) {
+              agent = agents.find(a => a.id === 'it_content');
+            } else {
+              agent = agents.find(a => a.id === 'admin');
+            }
           }
 
-          if (statusSheet.toUpperCase().includes('ACC') && !approvalItems.some(x => x.id === taskId)) {
-            approvalItems.push({
-              id: taskId,
-              division: t.Divisi || 'Umum',
-              title: judul,
-              summary: `Dari ${t.Nama_Grup || 'Grup WA'} • PIC: ${t.PIC || '-'}`,
-              submittedAt: ensureDateIncluded(String(t.Dibuat_Pada || '')),
-              status: 'pending'
-            });
+          const st = statusSheet.toUpperCase();
+          if (st.includes('MENUNGGU') || st.includes('REVIEW') || st === 'ACC') {
+            // Tahap 2: Menunggu Review / ACC Direksi
+            if (agent) {
+              agent.status = 'Review';
+              agent.task = {
+                title: judul,
+                progress: 80,
+                startTime: ensureDateIncluded(String(t.Dibuat_Pada || '')),
+                estTime: 'Menunggu ACC',
+                priority: 'Tinggi',
+                subtasks: [`Sumber: ${t.Nama_Grup || 'Grup WA'}`]
+              };
+            }
+            if (!approvalItems.some(x => x.id === taskId)) {
+              approvalItems.push({
+                id: taskId,
+                division: t.Divisi || 'Operasional',
+                title: judul,
+                summary: `Dari ${t.Nama_Grup || 'Grup WA'}${t.PIC ? ' • PIC: ' + t.PIC : ''}`,
+                submittedAt: ensureDateIncluded(String(t.Dibuat_Pada || '')),
+                status: 'pending'
+              });
+            }
+          } else if (st.includes('SELESAI') || st.includes('DISETUJUI')) {
+            // Tahap 3: Selesai & Disetujui
+            if (!completedTasksHistory.some(x => x.id === taskId)) {
+              completedTasksHistory.push({
+                id: taskId,
+                division: t.Divisi || 'Operasional',
+                title: judul,
+                time: ensureDateIncluded(String(t.Dibuat_Pada || ''))
+              });
+            }
+            if (agent && agent.task && agent.task.title === judul) {
+              agent.status = 'Siap';
+              agent.task.progress = 100;
+            }
+          } else {
+            // Tahap 1: Sedang Dikerjakan
+            if (agent) {
+              agent.status = 'Bekerja';
+              agent.task = {
+                title: judul,
+                progress: 25,
+                startTime: ensureDateIncluded(String(t.Dibuat_Pada || '')),
+                estTime: 'Dikerjakan',
+                priority: 'Tinggi',
+                subtasks: [`Sumber: ${t.Nama_Grup || 'Grup WA'}`]
+              };
+            }
           }
         });
 
