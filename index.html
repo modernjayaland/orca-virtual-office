@@ -851,7 +851,7 @@
       orca_wa_token: '',
       orca_wa_url: 'https://gate.whapi.cloud/messages/text',
       orca_cloud_db_url: 'https://script.google.com/macros/s/AKfycbxzm44VOx64bmOAwNIsX7bAbTJKBOUrFeTwMzz9BkubBNL0ZuzhmMVSlExw79JDmsnN/exec',
-      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbzMQ5NOC04JjKdQ_uMcCRWK7zJkbVTZNZf1D3uEJNIDVqJPNUQy5kE0JFarUnXSbMhAtg/exec',
+      orca_wa_incoming_webhook: 'https://script.google.com/macros/s/AKfycbx7p8YUDMyJ--U-8t26EG7sou13zGqk0DXdN4hRLY4h9je-XJmDIvrd1wbmDmhMd66DiQ/exec',
       orca_security_log_url: 'https://script.google.com/macros/s/AKfycbwC2Gt7bV_i5FapdgeVefs4lN-mNrtyf5k03saptA9iVeoOvyMFgqC8ygom0ViUEVM8gA/exec'
     }, window.__ORCA_EMBEDDED_CONFIG__ || {});
 
@@ -1598,15 +1598,193 @@
       document.getElementById('kanbanWorkingBadge').textContent = working.length;
       document.getElementById('kanbanReviewBadge').textContent = review.length;
       document.getElementById('kanbanDoneBadge').textContent = completedTasksHistory.length;
-      document.getElementById('kanbanWorkingList').innerHTML = working.map(a => `<div class="bg-navy-950/80 p-3 rounded-xl border border-slate-700/70 text-xs space-y-1"><div class="font-bold text-sky-300">${a.name} (${a.task.progress}%)</div><div class="text-slate-200">${escapeHTML(a.task.title)}</div></div>`).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas berjalan.</p>';
-      document.getElementById('kanbanReviewList').innerHTML = review.map(a => `<div class="bg-navy-950/80 p-3 rounded-xl border border-amber-500/40 text-xs space-y-1"><div class="font-bold text-amber-300">${a.name}</div><div class="text-slate-200">${escapeHTML(a.task.title)}</div></div>`).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas menunggu review.</p>';
-      document.getElementById('kanbanDoneList').innerHTML = completedTasksHistory.map(t => `<div class="bg-navy-950/80 p-3 rounded-xl border border-slate-800 text-xs"><div class="font-bold text-emerald-400">${escapeHTML(t.division)} • ${escapeHTML(ensureDateIncluded(t.time))}</div><div class="text-slate-300">${escapeHTML(t.title)}</div></div>`).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada riwayat tugas selesai.</p>';
+      document.getElementById('kanbanWorkingList').innerHTML = working.map(a => `
+        <div class="bg-navy-950/80 p-3 rounded-xl border border-slate-700/70 text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sky-300">${a.name} (${a.task.progress}%)</span>
+            <span class="text-[11px] text-amber-300/90 whitespace-nowrap"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(ensureDateIncluded(a.task.startTime))}</span>
+          </div>
+          <div class="text-slate-200">${escapeHTML(a.task.title)}</div>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas berjalan.</p>';
+      document.getElementById('kanbanReviewList').innerHTML = review.map(a => `
+        <div class="bg-navy-950/80 p-3 rounded-xl border border-amber-500/40 text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-amber-300">${a.name}</span>
+            <span class="text-[11px] text-amber-200 whitespace-nowrap"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(ensureDateIncluded(a.task.startTime))}</span>
+          </div>
+          <div class="text-slate-200">${escapeHTML(a.task.title)}</div>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas menunggu review.</p>';
+      document.getElementById('kanbanDoneList').innerHTML = completedTasksHistory.map(t => `
+        <div class="bg-navy-950/80 p-3 rounded-xl border border-slate-800 text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-emerald-400">${escapeHTML(t.division)}</span>
+            <span class="text-[11px] text-slate-300 whitespace-nowrap"><i class="fa-regular fa-clock mr-1 text-emerald-400"></i>${escapeHTML(ensureDateIncluded(t.time))}</span>
+          </div>
+          <div class="text-slate-300">${escapeHTML(t.title)}</div>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada riwayat tugas selesai.</p>';
     }
 
     function renderApprovalsView() {
       const container = document.getElementById('approvalsContainer');
       if (!container) return;
-      container.innerHTML = approvalItems.map(item => `<div class="glass-panel rounded-2xl p-5 border border-amber-500/40 space-y-2"><div class="text-xs font-bold text-amber-300">${escapeHTML(item.division)} • ${escapeHTML(ensureDateIncluded(item.submittedAt))}</div><div class="font-bold text-white">${escapeHTML(item.title)}</div><div class="text-xs text-slate-200">${formatSummaryHTML(item.summary)}</div></div>`).join('') || '<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400">Belum ada pengajuan yang membutuhkan ACC Direksi.</div>';
+      container.innerHTML = approvalItems.map(item => {
+        const statusLabel = item.status === 'approved'
+          ? 'DISETUJUI DIREKTUR'
+          : (item.status === 'rejected' ? 'REVISI DIREKTUR' : (item.budget || 'Menunggu ACC Direktur'));
+        const statusColor = item.status === 'approved'
+          ? 'text-emerald-400'
+          : (item.status === 'rejected' ? 'text-rose-400' : 'text-amber-300');
+        const borderClass = item.status === 'pending'
+          ? 'border-amber-500/50 hover:border-amber-400/80'
+          : (item.status === 'rejected' ? 'border-rose-500/40' : 'border-emerald-500/40');
+
+        return `
+          <div class="glass-panel rounded-2xl p-5 border ${borderClass} flex flex-col justify-between gap-4 transition-all">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    <i class="fa-solid fa-layer-group mr-1"></i>${escapeHTML(item.division)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800/90 ${statusColor} border border-slate-700/70">
+                    ${escapeHTML(statusLabel)}
+                  </span>
+                </div>
+                <button onclick="deleteApprovalItem('${item.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 transition-colors flex-shrink-0" title="Hapus pengajuan ini">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+
+              <div class="space-y-1">
+                <h3 class="font-display font-bold text-sm sm:text-base text-white leading-snug">
+                  ${escapeHTML(item.title)}
+                </h3>
+                <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                  <i class="fa-regular fa-calendar text-amber-400"></i>
+                  <span>${escapeHTML(ensureDateIncluded(item.submittedAt))}</span>
+                </div>
+              </div>
+
+              <div class="text-xs sm:text-[13px] text-slate-200 leading-relaxed bg-navy-950/80 p-3.5 rounded-xl border border-slate-800/90">
+                ${formatSummaryHTML(item.summary)}
+              </div>
+            </div>
+
+            ${item.status === 'pending' ? `
+              <div class="flex items-center gap-2 pt-3 border-t border-slate-800/80">
+                <button onclick="approveItem('${item.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-bold text-xs shadow-lg flex items-center justify-center gap-1.5 transition-colors">
+                  <i class="fa-solid fa-check"></i> Setujui (ACC Direksi)
+                </button>
+                <button onclick="rejectItem('${item.id}')" class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                  <i class="fa-solid fa-rotate-left"></i> Revisi
+                </button>
+              </div>
+            ` : `
+              <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold ${statusColor}">
+                <span>
+                  <i class="fa-solid ${item.status === 'approved' ? 'fa-circle-check' : 'fa-rotate-left'} mr-1"></i>
+                  ${item.status === 'approved' ? 'Telah Disetujui Direksi' : 'Dikembalikan untuk Revisi'}
+                </span>
+                <span class="text-[11px] font-medium text-slate-400">Tersinkronisasi</span>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('') || '<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-xs sm:text-sm text-slate-400"><i class="fa-solid fa-inbox text-2xl text-slate-500 mb-2 block"></i>Belum ada pengajuan yang membutuhkan ACC Direksi.</div>';
+    }
+
+    async function pushApprovalStatusToSheet(rowIndex, newStatusText, targetSheet = 'Asisten_Direktur') {
+      const waWebhookUrl = getStoredVal('orca_wa_incoming_webhook', '');
+      if (!waWebhookUrl || !rowIndex) return;
+      try {
+        await fetch(waWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            targetSheet: targetSheet,
+            rowIndex: rowIndex,
+            newStatus: newStatusText
+          })
+        });
+      } catch (err) {}
+    }
+
+    function approveItem(appId) {
+      const item = approvalItems.find(i => i.id === appId);
+      if (!item || item.status === 'approved') return;
+      item.status = 'approved';
+      item.budget = 'DISETUJUI DIREKTUR';
+
+      if (item.sheetRowIndex) {
+        pushApprovalStatusToSheet(item.sheetRowIndex, 'DISETUJUI DIREKTUR', item.targetSheet || 'Asisten_Direktur');
+      }
+
+      const agent = agents.find(a => a.id === item.agentId || a.name === item.division);
+      if (agent) {
+        agent.status = 'Siap';
+        agent.task.progress = 100;
+        agent.task.estTime = 'Disetujui Direksi';
+      }
+
+      if (!completedTasksHistory.some(x => x.id === item.id)) {
+        completedTasksHistory.unshift({
+          id: item.id,
+          title: item.title,
+          division: item.division,
+          time: getCurrentDateTimeStamp()
+        });
+      }
+
+      renderApprovalsView();
+      renderKanbanBoard();
+      updateRightDrawer();
+      renderBottomRoster();
+      updateDashboardSummaryCounts();
+      showToast(`✅ "${item.title}" resmi di-ACC melalui Virtual Office!`);
+    }
+
+    function rejectItem(appId) {
+      const item = approvalItems.find(i => i.id === appId);
+      if (!item) return;
+      item.status = 'rejected';
+      item.budget = 'REVISI DIREKTUR';
+
+      if (item.sheetRowIndex) {
+        pushApprovalStatusToSheet(item.sheetRowIndex, 'REVISI / DITOLAK DIREKTUR', item.targetSheet || 'Asisten_Direktur');
+      }
+
+      const agent = agents.find(a => a.id === item.agentId || a.name === item.division);
+      if (agent) {
+        agent.status = 'Bekerja';
+        agent.task.progress = 60;
+        agent.task.estTime = 'Revisi Direksi';
+      }
+
+      renderApprovalsView();
+      renderKanbanBoard();
+      updateRightDrawer();
+      renderBottomRoster();
+      updateDashboardSummaryCounts();
+      showToast(`📝 Catatan revisi dikirim untuk "${item.title}".`);
+    }
+
+    function deleteApprovalItem(appId) {
+      const idx = approvalItems.findIndex(i => i.id === appId);
+      if (idx === -1) return;
+      const item = approvalItems[idx];
+
+      if (item.sheetRowIndex) {
+        pushApprovalStatusToSheet(item.sheetRowIndex, 'DIHAPUS DIREKTUR', item.targetSheet || 'Asisten_Direktur');
+      }
+
+      approvalItems.splice(idx, 1);
+      renderApprovalsView();
+      updateDashboardSummaryCounts();
+      showToast('🗑️ Pengajuan dihapus dari Meja Persetujuan Direksi.');
     }
 
     function renderReportsView() {
@@ -1662,6 +1840,102 @@
       }
     }
 
+    let WA_DIVISION_MAP = {};
+
+    const DIVISION_ALIASES = {
+      'direktur gmr': 'direktur',
+      'direktur utama': 'direktur',
+      'admin': 'admin',
+      'admin proyek': 'admin_proyek',
+      'marketing 1': 'marketing1',
+      'marketing 2': 'marketing2',
+      'marketing 3': 'marketing3',
+      'marketing': 'marketing1',
+      'finance': 'finance',
+      'hrd': 'hrd',
+      'legal': 'legal',
+      'legal & perizinan': 'legal',
+      'konsultan': 'konsultan',
+      'purchasing': 'purchasing',
+      'design engineering': 'engineering',
+      'engineering': 'engineering',
+      'pimpinan proyek': 'pimpinan_proyek',
+      'it & konten': 'it_content',
+      'it & content': 'it_content',
+      'pengawas proyek': 'pengawas_proyek',
+      'reception': 'reception'
+    };
+
+    function normalizeWaId(val = '') {
+      return String(val || '')
+        .replace(/@s\.whatsapp\.net$/i, '')
+        .replace(/@lid$/i, '')
+        .replace(/^@/, '')
+        .replace(/\D/g, '')
+        .trim();
+    }
+
+    function mapSheetDivisionToVoId(rawDiv = '') {
+      const cleaned = String(rawDiv || '').trim().toLowerCase();
+      const aliased = DIVISION_ALIASES[cleaned] || cleaned.replace(/\s+/g, '_');
+      const validIds = new Set(agents.map(a => a.id));
+
+      if (validIds.has(aliased)) return aliased;
+      if (cleaned.includes('it') || cleaned.includes('konten') || cleaned.includes('content')) return 'it_content';
+      if (cleaned.includes('marketing')) return 'marketing1';
+      if (cleaned.includes('proyek') && cleaned.includes('admin')) return 'admin_proyek';
+      if (cleaned.includes('proyek') && cleaned.includes('pimpinan')) return 'pimpinan_proyek';
+      if (cleaned.includes('proyek') && cleaned.includes('pengawas')) return 'pengawas_proyek';
+      return 'admin';
+    }
+
+    function buildTeamMap(masterTim = []) {
+      const map = {};
+      for (const row of masterTim) {
+        const rawPhone = row.Nomor_WA || row['Nomor WA'] || row.nomor_wa || '';
+        const rawDiv   = row.Divisi || row.divisi || '';
+        const phone    = normalizeWaId(rawPhone);
+        if (!phone || !String(rawDiv).trim()) continue;
+        map[phone] = mapSheetDivisionToVoId(rawDiv);
+      }
+      return map;
+    }
+
+    function extractMentionIds(mentionsInput, rawText = '') {
+      const ids = [];
+      if (Array.isArray(mentionsInput)) {
+        for (const m of mentionsInput) {
+          const c = normalizeWaId(m);
+          if (c) ids.push(c);
+        }
+      } else if (typeof mentionsInput === 'string' && mentionsInput.trim()) {
+        for (const part of mentionsInput.split(/[,\s;|]+/)) {
+          const c = normalizeWaId(part);
+          if (c) ids.push(c);
+        }
+      }
+      for (const match of (String(rawText || '').match(/@(\d{6,20})/g) || [])) {
+        const c = normalizeWaId(match);
+        if (c) ids.push(c);
+      }
+      return [...new Set(ids)];
+    }
+
+    function resolveDivision({ rawText = '', sheetDivision = '', pic = '', mentions = [] } = {}) {
+      for (const id of extractMentionIds(mentions, `${rawText} ${pic}`)) {
+        if (WA_DIVISION_MAP[id]) return WA_DIVISION_MAP[id];
+      }
+
+      const textLower = `${rawText} ${sheetDivision}`.toLowerCase();
+      const isAdsOrCampaign = /\b(ads|iklan|campaign|kampanye|promo|budget iklan)\b/.test(textLower);
+      const isContentProd =
+        /\b(konten|desain|feed|reels|tiktok|banner|poster|video|edit|thumbnail|copywriting)\b/.test(textLower) &&
+        !isAdsOrCampaign;
+
+      if (isContentProd) return 'it_content';
+      return mapSheetDivisionToVoId(sheetDivision);
+    }
+
     async function syncDBAsistenWA(manualTrigger = false) {
       const baseUrl = getStoredVal('orca_wa_incoming_webhook', '') || getStoredVal('orca_cloud_db_url', '');
       if (!baseUrl) return;
@@ -1679,29 +1953,23 @@
         }));
 
         const tugas = Array.isArray(json.tugas) ? json.tugas : [];
+        if (Array.isArray(json.masterTim)) {
+          WA_DIVISION_MAP = buildTeamMap(json.masterTim);
+        }
         waTugasList = tugas;
 
         tugas.forEach((t, idx) => {
-          const divName = String(t.Divisi || '').toLowerCase();
           const judul = String(t.Judul || t.Isi_Pesan || 'Tugas dari WA').trim();
-          const judulLower = judul.toLowerCase();
           const statusSheet = String(t.Status || 'Menunggu_ACC');
           const taskId = String(t.Task_ID || t.Sumber_Msg_ID || `WA-TSK-${idx}`);
 
-          let agent = agents.find(a =>
-            divName && (
-              a.name.toLowerCase().includes(divName) ||
-              a.shortName.toLowerCase().includes(divName) ||
-              a.id.toLowerCase().includes(divName.replace(/\s+/g, '_'))
-            )
-          );
-          if (!agent) {
-            if (judulLower.includes('konten') || judulLower.includes('desain')) {
-              agent = agents.find(a => a.id === 'it_content');
-            } else {
-              agent = agents.find(a => a.id === 'admin');
-            }
-          }
+          const divKey = resolveDivision({
+            rawText: `${judul} ${String(t.Isi_Pesan || '')}`,
+            sheetDivision: t.Divisi || '',
+            pic: t.PIC || '',
+            mentions: t.Mentions || t.context?.mentions || []
+          });
+          const agent = agents.find(a => a.id === divKey) || agents.find(a => a.id === 'admin');
 
           const st = statusSheet.toUpperCase();
           if (st.includes('MENUNGGU') || st.includes('REVIEW') || st === 'ACC') {
