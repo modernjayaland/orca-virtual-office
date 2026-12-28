@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <!-- Three.js for Real-Time 3D Roblox-Style Virtual Office -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- SheetJS (XLSX) & jsPDF untuk Ekspor Dokumen Chat AI -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -134,12 +137,6 @@
         <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all whitespace-nowrap">
           <i class="fa-solid fa-list-check text-sky-400"></i>
           <span>Tugas &amp; Produksi</span>
-        </button>
-
-        <button onclick="switchTab('approvals')" data-tab="approvals" class="nav-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all whitespace-nowrap relative">
-          <i class="fa-solid fa-file-signature text-amber-400"></i>
-          <span>Persetujuan Direksi</span>
-          <span id="approvalBadgeCount" class="ml-0.5 px-1.5 py-0.2 text-[11px] font-bold rounded-full bg-rose-500 text-white shadow">0</span>
         </button>
 
         <button onclick="switchTab('reports')" data-tab="reports" class="nav-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all whitespace-nowrap">
@@ -356,7 +353,7 @@
             <span class="font-bold text-slate-300">Ringkasan Tugas Kantor</span>
             <span id="summaryTotalText" class="text-[11px] text-amber-400 font-semibold">Total: 0 Tugas</span>
           </div>
-          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="grid grid-cols-2 gap-2 text-center text-xs">
             <div class="bg-slate-900/90 p-2 rounded-xl border border-slate-800">
               <div id="statDoneCount" class="font-extrabold text-emerald-400 text-base">0</div>
               <div class="text-[10px] text-slate-400">Selesai</div>
@@ -365,10 +362,9 @@
               <div id="statWorkingCount" class="font-extrabold text-sky-400 text-base">0</div>
               <div class="text-[10px] text-slate-400">Berjalan</div>
             </div>
-            <button onclick="switchTab('approvals')" class="bg-slate-900/90 hover:bg-amber-500/10 p-2 rounded-xl border border-amber-500/30 transition-colors">
-              <div id="statReviewCount" class="font-extrabold text-amber-400 text-base">0</div>
-              <div class="text-[10px] text-amber-300">Butuh ACC</div>
-            </button>
+          </div>
+          <div class="text-center text-[11px] text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 rounded-xl py-1.5 px-2 font-medium">
+            <i class="fa-brands fa-whatsapp mr-1"></i> ACC &amp; revisi diproses di WhatsApp
           </div>
         </div>
       </aside>
@@ -419,26 +415,15 @@
       </div>
     </section>
 
-    <!-- VIEW 3: PERSETUJUAN DIREKSI -->
+    <!-- VIEW 3: PERSETUJUAN DIREKSI (DIPINDAHKAN KE WHATSAPP) -->
     <section id="view-approvals" class="tab-view hidden flex-1 p-4 lg:p-6 max-w-[1400px] w-full mx-auto space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-white flex items-center gap-2.5">
-            <i class="fa-solid fa-crown text-amber-400"></i> Meja Persetujuan Direksi
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-400">Hanya menampilkan pengajuan yang memerlukan ACC Direksi — klik ACC otomatis memperbarui Google Sheets.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="clearCompletedApprovals()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-xs flex items-center gap-1.5">
-            <i class="fa-solid fa-trash-can"></i> Bersihkan Selesai
-          </button>
-          <button onclick="syncDBAsistenWA(true)" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2">
-            <i class="fa-solid fa-rotate"></i> Tarik Laporan WA
-          </button>
-        </div>
+      <div class="glass-panel rounded-2xl p-8 border border-emerald-500/40 text-center space-y-3">
+        <i class="fa-brands fa-whatsapp text-4xl text-emerald-400"></i>
+        <h2 class="font-display font-bold text-xl text-white">ACC &amp; Revisi Diproses di WhatsApp</h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto">
+          Seluruh antrean persetujuan (ACC) dan revisi resmi kini ditangani penuh melalui alur <strong>WhatsApp + Make.com / Google Sheets</strong>. Gunakan Virtual Office untuk membuat draf &amp; rekapan kerja.
+        </p>
       </div>
-
-      <div id="approvalsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
 
     <!-- VIEW 4: LAPORAN, AUDIT LOG MAKE.COM & RANGKUMAN WA -->
@@ -525,89 +510,29 @@
         </div>
 
         <div class="space-y-4 text-xs sm:text-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-slate-200 font-semibold mb-1.5">Pilih Provider Otak AI</label>
-              <select id="aiProviderSelect" onchange="onAIProviderChange(this.value)" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400">
-                <option value="gemini" selected>Google Gemini (gemini-3-flash-preview)</option>
-                <option value="groq">Groq Cloud (llama-3.3-70b-versatile)</option>
-                <option value="openai">OpenAI (gpt-4o-mini)</option>
-                <option value="custom">Custom OpenAI-Compatible</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-slate-200 font-semibold mb-1.5">Nama Model AI</label>
-              <input type="text" id="aiModelNameInput" value="gemini-3-flash-preview" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400" />
-            </div>
+          <div>
+            <label class="block text-slate-200 font-semibold mb-1.5">Nama / Divisi Karyawan</label>
+            <input type="text" id="userLabelInput" oninput="saveAIConfig(true)" placeholder="Contoh: Rina — Finance" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400" />
           </div>
 
-          <div id="customEndpointWrapper" class="hidden">
-            <label class="block text-slate-200 font-semibold mb-1.5">Custom Chat Completions Endpoint URL</label>
-            <input type="url" id="customAiEndpointInput" placeholder="https://openrouter.ai/api/v1/chat/completions" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-200 font-semibold mb-1.5">URL Proxy AI (Cloudflare Worker)</label>
+              <input type="url" id="geminiProxyUrlInput" oninput="saveAIConfig(true)" placeholder="https://orca-gemini-proxy.akunmu.workers.dev" class="w-full bg-navy-950 border border-emerald-500/40 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-slate-200 font-semibold mb-1.5">PIN Akses Kantor (Opsional)</label>
+              <input type="password" id="officePinInput" oninput="saveAIConfig(true)" placeholder="Sesuai OFFICE_PIN di Worker" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400" />
+            </div>
           </div>
 
           <div>
-            <label class="block text-slate-200 font-semibold mb-1.5">API Key Provider AI (Gemini / Groq / OpenAI)</label>
-            <div class="flex gap-2">
-              <input type="password" id="geminiApiKeyInput" placeholder="Masukkan API Key AI Anda di sini" class="flex-1 bg-navy-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-sky-400" />
-              <button onclick="saveAIConfig()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold transition-colors">
-                Simpan Koneksi
+            <label class="block text-slate-200 font-semibold mb-1.5">URL Apps Script Sinkronisasi / Arsip Drive</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="url" id="waIncomingWebhookInput" oninput="saveAIConfig(true)" class="flex-1 bg-navy-950 border border-teal-500/50 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
+              <button type="button" onclick="saveAIConfig(false)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
+                Simpan &amp; Sync
               </button>
-            </div>
-          </div>
-
-          <!-- WhatsApp Gateway Integration Block -->
-          <div class="pt-3 border-t border-slate-700/70 space-y-3">
-            <label class="text-emerald-300 font-bold flex items-center gap-1.5">
-              <i class="fa-brands fa-whatsapp text-base"></i> Integrasi WhatsApp Gateway (Whapi Cloud)
-            </label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-slate-300 text-xs font-semibold mb-1">Nomor WA Tujuan / Grup Koordinasi</label>
-                <input type="text" id="waTargetPhoneInput" oninput="saveAIConfig(true)" placeholder="Contoh: 6281234567890" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
-              </div>
-              <div>
-                <label class="block text-slate-300 text-xs font-semibold mb-1">API Token Whapi Cloud</label>
-                <input type="password" id="waGatewayTokenInput" oninput="saveAIConfig(true)" placeholder="Kosongkan untuk buka WA Web langsung" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-slate-300 text-xs font-semibold mb-1">Endpoint URL Gateway (Default: Whapi Cloud)</label>
-              <input type="url" id="waGatewayUrlInput" oninput="saveAIConfig(true)" value="https://gate.whapi.cloud/messages/text" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400" />
-            </div>
-
-            <!-- 1. URL Database VO ORCA -->
-            <div class="pt-3 border-t border-slate-700/60 space-y-1.5">
-              <label class="text-sky-300 font-bold flex items-center gap-1.5 text-xs">
-                <i class="fa-solid fa-database"></i> 1. URL Apps Script Database VO ORCA (Jadwal &amp; Status Kantor)
-              </label>
-              <input type="url" id="cloudDbUrlInput" oninput="saveAIConfig(true)" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-400" />
-            </div>
-
-            <!-- 2. URL Asisten Direktur -->
-            <div class="pt-3 border-t border-slate-700/60 space-y-1.5">
-              <label class="text-teal-300 font-bold flex items-center gap-1.5 text-xs">
-                <i class="fa-solid fa-satellite-dish"></i> 2. URL Apps Script Asisten Direktur (Log_Grup, Jadwal_Rapat, Log_Sistem)
-              </label>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input type="url" id="waIncomingWebhookInput" oninput="saveAIConfig(true)" class="flex-1 bg-navy-950 border border-teal-500/50 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-teal-400" />
-                <button type="button" onclick="saveAIConfig(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs whitespace-nowrap">
-                  <i class="fa-solid fa-floppy-disk"></i> Simpan &amp; Sync
-                </button>
-              </div>
-            </div>
-
-            <!-- 3. URL Sistem Keamanan & Audit Log -->
-            <div class="pt-3 border-t border-slate-700/60 space-y-1.5">
-              <label class="text-amber-300 font-bold flex items-center gap-1.5 text-xs">
-                <i class="fa-solid fa-shield-halved"></i> 3. URL Apps Script Sistem Keamanan &amp; Audit Log
-              </label>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input type="url" id="securityLogUrlInput" oninput="saveAIConfig(true)" class="flex-1 bg-navy-950 border border-amber-500/50 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-400" />
-                <button type="button" onclick="syncMakeAuditLogs()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs whitespace-nowrap">
-                  <i class="fa-solid fa-shield-halved"></i> Cek Log Keamanan
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -629,7 +554,7 @@
         <div class="bg-gradient-to-r from-indigo-950/80 to-slate-900/80 p-4 rounded-xl border border-indigo-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <div class="font-bold text-white text-xs sm:text-sm">Unduh Aplikasi Jadi (.HTML)</div>
-            <p class="text-[11px] text-slate-300 mt-0.5">Simpan 1 file utuh lengkap dengan konfigurasi AI, Whapi &amp; 3 URL Apps Script Anda.</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">Simpan 1 file utuh lengkap dengan konfigurasi proxy AI &amp; sinkronisasi Google Apps Script Anda.</p>
           </div>
           <button type="button" onclick="exportStandaloneHTML()" class="px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs whitespace-nowrap shadow-lg flex items-center gap-2">
             <i class="fa-solid fa-download"></i> Unduh Sekarang
@@ -637,90 +562,123 @@
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- MODAL 1: CHAT INTERAKTIF DENGAN AI AGENT -->
-  <div id="chatModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="glass-panel w-full max-w-lg rounded-2xl border border-slate-600/80 shadow-2xl flex flex-col max-h-[85vh] overflow-hidden">
-      <div class="p-4 bg-navy-950/90 border-b border-slate-700/80 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div id="chatModalAvatar" class="w-11 h-11 rounded-xl border border-amber-400/70 overflow-hidden bg-slate-800 flex items-center justify-center"></div>
-          <div>
-            <h3 id="chatModalTitle" class="font-bold text-sm sm:text-base text-white">Chat dengan Direktur Utama</h3>
-            <p class="text-xs text-emerald-400 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Online • Siap Menerima Arahan Direksi
-            </p>
+  <!-- MODAL 1: CHAT AI PERSONIL (MULTI-SESI, UPLOAD & EXPORT) -->
+  <div id="chatModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="glass-panel w-full max-w-5xl h-[88vh] rounded-2xl border border-amber-500/50 shadow-2xl overflow-hidden flex flex-col">
+      <!-- Header -->
+      <div class="p-3.5 sm:p-4 bg-navy-950/95 border-b border-slate-700/80 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="chatModalAvatar" class="w-10 h-10 rounded-xl overflow-hidden border border-amber-400/70 bg-slate-900 flex-shrink-0"></div>
+          <div class="min-w-0">
+            <h3 id="chatModalTitle" class="font-display font-bold text-sm sm:text-base text-white truncate">Chat AI</h3>
+            <p id="chatModalScope" class="text-[11px] text-amber-300/90 truncate">—</p>
           </div>
         </div>
-        <button onclick="closeModal('chatModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button type="button" onclick="resetCurrentRoleChat()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1">
+            <i class="fa-solid fa-plus text-amber-400"></i> <span class="hidden sm:inline">Chat Baru</span>
+          </button>
+          <button type="button" onclick="closeModal('chatModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
       </div>
-      <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3 bg-navy-900/60 min-h-[280px]"></div>
-      <form onsubmit="handleChatSubmit(event)" class="p-3 bg-navy-950 border-t border-slate-700/80 flex items-center gap-2">
-        <input id="chatInputField" type="text" placeholder="Ketik instruksi atau pertanyaan untuk AI..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400" required />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-sm transition-colors flex items-center gap-1.5">
-          <span>Kirim</span> <i class="fa-solid fa-paper-plane text-xs"></i>
-        </button>
-      </form>
+
+      <!-- Body: Sidebar Sesi + Area Chat -->
+      <div class="flex-1 flex min-h-0 overflow-hidden">
+        <!-- Sidebar Riwayat Sesi -->
+        <aside class="hidden sm:flex flex-col w-56 md:w-64 bg-navy-950/90 border-r border-slate-800 p-2.5 gap-2">
+          <button type="button" onclick="createNewChatSession(selectedAgentId)" class="w-full py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+            <i class="fa-solid fa-plus"></i> Chat Baru
+          </button>
+          <div id="chatSessionList" class="flex-1 overflow-y-auto space-y-1.5 pr-0.5"></div>
+        </aside>
+
+        <!-- Panel Chat Utama -->
+        <div class="flex-1 flex flex-col min-w-0 bg-navy-900/40">
+          <!-- Bar Memori Divisi -->
+          <div class="px-3 py-2 bg-navy-950/80 border-b border-slate-800 flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 whitespace-nowrap">Memori Divisi</span>
+            <input type="text" id="roleMemoryInput" placeholder="Fakta tetap divisi (proyek aktif, aturan, format)..." class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-amber-400" />
+            <button type="button" onclick="saveCurrentRoleMemory()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold whitespace-nowrap">Simpan</button>
+          </div>
+
+          <!-- Daftar Pesan -->
+          <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3"></div>
+
+          <!-- Form Input & Lampiran -->
+          <form onsubmit="handleChatSubmit(event)" class="p-3 bg-navy-950/90 border-t border-slate-800 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <label for="chatFileInput" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5">
+                  <i class="fa-solid fa-paperclip text-amber-400"></i> Upload Foto / Excel / Dokumen
+                </label>
+                <input id="chatFileInput" type="file" multiple accept="image/*,.csv,.txt,.md,.xlsx,.xls" onchange="handleChatFileChange(event)" class="hidden" />
+                <select id="chatOutputFormat" class="bg-slate-900 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-400">
+                  <option value="auto">Output: Otomatis</option>
+                  <option value="text">Output: Teks Saja</option>
+                  <option value="xlsx">Output: Excel (.xlsx)</option>
+                  <option value="pdf">Output: PDF (.pdf)</option>
+                  <option value="doc">Output: Word (.doc)</option>
+                  <option value="png">Output: Foto Ringkasan (.png)</option>
+                </select>
+              </div>
+              <span class="text-[10px] text-emerald-300/90 hidden md:inline"><i class="fa-brands fa-whatsapp mr-1"></i>ACC &amp; revisi diproses di WhatsApp</span>
+            </div>
+            <div id="chatAttachmentsPreview" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex items-end gap-2">
+              <textarea id="chatInputField" rows="2" placeholder="Ketik perintah kerja, minta rekap Excel/foto, atau buat laporan..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400 resize-none"></textarea>
+              <button id="chatSendBtn" type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-navy-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap shadow-lg">
+                <i class="fa-solid fa-paper-plane"></i> Kirim
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL 2: DETAIL TUGAS -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="glass-panel w-full max-w-lg rounded-2xl border border-slate-600/80 shadow-2xl overflow-hidden">
-      <div class="p-4 bg-navy-950/90 border-b border-slate-700/80 flex items-center justify-between">
-        <h3 class="font-bold text-base text-white flex items-center gap-2">
-          <i class="fa-solid fa-folder-open text-amber-400"></i> Detail Deliverable Tugas
-        </h3>
-        <button onclick="closeModal('detailModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div id="detailModalBody" class="p-5 space-y-4 text-sm"></div>
-    </div>
-  </div>
-
-  <!-- MODAL 3: BERI TUGAS BARU -->
-  <div id="newTaskModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="glass-panel w-full max-w-md rounded-2xl border border-slate-600/80 shadow-2xl overflow-hidden">
-      <div class="p-4 bg-navy-950/90 border-b border-slate-700/80 flex items-center justify-between">
-        <h3 class="font-bold text-base text-white flex items-center gap-2">
-          <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Tugaskan Proyek Baru ke AI
-        </h3>
+  <!-- MODAL 2: BERI TUGAS BARU -->
+  <div id="newTaskModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-panel w-full max-w-md rounded-2xl border border-sky-500/50 shadow-2xl overflow-hidden">
+      <div class="p-4 bg-navy-950/95 border-b border-slate-700/80 flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-white">Beri Tugas Baru</h3>
         <button onclick="closeModal('newTaskModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form onsubmit="handleCreateTask(event)" class="p-5 space-y-4 text-xs sm:text-sm">
+      <form onsubmit="handleCreateTask(event)" class="p-4 space-y-3 text-xs sm:text-sm">
         <div>
-          <label class="block text-slate-300 font-semibold mb-1.5">Pilih Divisi / Personil AI</label>
-          <select id="newTaskAgentSelect" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-amber-400"></select>
+          <label class="block text-slate-300 mb-1 font-semibold">Divisi / Personil</label>
+          <select id="newTaskAgentSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
         </div>
         <div>
-          <label class="block text-slate-300 font-semibold mb-1.5">Deskripsi Tugas / Instruksi</label>
-          <textarea id="newTaskDesc" rows="3" placeholder="Contoh: Susun laporan progres penjualan Cluster GMR3 minggu ini..." class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-amber-400" required></textarea>
+          <label class="block text-slate-300 mb-1 font-semibold">Prioritas</label>
+          <select id="newTaskPriority" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="Tinggi">Tinggi</option>
+            <option value="Normal" selected>Normal</option>
+          </select>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1.5">Prioritas</label>
-            <select id="newTaskPriority" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
-              <option value="Tinggi">Tinggi</option>
-              <option value="Sedang" selected>Sedang</option>
-              <option value="Normal">Normal</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1.5">Estimasi Durasi</label>
-            <select id="newTaskDuration" class="w-full bg-navy-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
-              <option value="20 menit">20 menit</option>
-              <option value="35 menit" selected>35 menit</option>
-              <option value="1 jam">1 jam</option>
-            </select>
-          </div>
+        <div>
+          <label class="block text-slate-300 mb-1 font-semibold">Deskripsi Tugas</label>
+          <textarea id="newTaskDesc" rows="3" required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white"></textarea>
         </div>
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('newTaskModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold">Mulai Eksekusi AI</button>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('newTaskModal')" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-bold">Mulai Tugas</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DETAIL TUGAS -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-panel w-full max-w-lg rounded-2xl border border-amber-500/50 shadow-2xl overflow-hidden">
+      <div class="p-4 bg-navy-950/95 border-b border-slate-700/80 flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-white">Detail Tugas Aktif</h3>
+        <button onclick="closeModal('detailModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="detailModalBody" class="p-4 space-y-3"></div>
     </div>
   </div>
 
@@ -732,7 +690,7 @@
         <button onclick="closeModal('meetingScheduleModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
-        <div id="scheduledMeetingsList" class="space-y-2"></div>
+        <div id="scheduledMeetingsList" class="space-y-2 text-slate-300">Belum ada jadwal rapat tersinkronisasi.</div>
       </div>
     </div>
   </div>
@@ -835,7 +793,28 @@
     let waAutoDigests = [];
     let scheduledMeetings = [];
     let waTugasList = [];
-    const chatHistories = {};
+    const HISTORY_KEY = 'orca_vo_histories_v2';
+    const SESSIONS_KEY = 'orca_vo_sessions_v1';
+    const MEMORY_KEY = 'orca_vo_memories_v2';
+
+    function loadJsonStore(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function saveJsonStore(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    const chatHistories = loadJsonStore(HISTORY_KEY, {});
+    const chatSessions = loadJsonStore(SESSIONS_KEY, {});
+    let activeSessionId = null;
+    const roleMemories = loadJsonStore(MEMORY_KEY, {});
     let selectedAgentId = 'direktur';
     let autoSimEnabled = true;
     let isMeetingMode = false;
@@ -844,9 +823,10 @@
 
     window.__ORCA_EMBEDDED_CONFIG__ = Object.assign({
       orca_ai_provider: 'gemini',
-      orca_ai_model: 'gemini-3-flash-preview',
+      orca_ai_model: 'gemini-3.5-flash-lite',
+      orca_gemini_proxy_url: 'https://orca-gemini-proxy.rifdahmjl.workers.dev/',
+      orca_office_pin: '',
       orca_ai_key: '',
-      orca_ai_custom_url: '',
       orca_wa_phone: '',
       orca_wa_token: '',
       orca_wa_url: 'https://gate.whapi.cloud/messages/text',
@@ -1569,13 +1549,13 @@
 
     function updateDashboardSummaryCounts() {
       const w = agents.filter(a => a.status === 'Bekerja').length;
-      const r = approvalItems.filter(i => i.status === 'pending').length;
       const d = completedTasksHistory.length;
-      document.getElementById('statDoneCount').textContent = d;
-      document.getElementById('statWorkingCount').textContent = w;
-      document.getElementById('statReviewCount').textContent = r;
-      document.getElementById('summaryTotalText').textContent = `Total: ${w + r + d} Tugas`;
-      document.getElementById('approvalBadgeCount').textContent = r;
+      const doneEl = document.getElementById('statDoneCount');
+      const workEl = document.getElementById('statWorkingCount');
+      const totalEl = document.getElementById('summaryTotalText');
+      if (doneEl) doneEl.textContent = d;
+      if (workEl) workEl.textContent = w;
+      if (totalEl) totalEl.textContent = `Total: ${w + d} Tugas`;
     }
 
     function switchTab(tabName) {
@@ -1595,10 +1575,16 @@
     function renderKanbanBoard() {
       const working = agents.filter(a => a.status === 'Bekerja');
       const review = agents.filter(a => a.status === 'Review');
-      document.getElementById('kanbanWorkingBadge').textContent = working.length;
-      document.getElementById('kanbanReviewBadge').textContent = review.length;
-      document.getElementById('kanbanDoneBadge').textContent = completedTasksHistory.length;
-      document.getElementById('kanbanWorkingList').innerHTML = working.map(a => `
+      const workingBadge = document.getElementById('kanbanWorkingBadge');
+      const reviewBadge = document.getElementById('kanbanReviewBadge');
+      const doneBadge = document.getElementById('kanbanDoneBadge');
+      const workingList = document.getElementById('kanbanWorkingList');
+      const reviewList = document.getElementById('kanbanReviewList');
+      const doneList = document.getElementById('kanbanDoneList');
+      if (workingBadge) workingBadge.textContent = working.length;
+      if (reviewBadge) reviewBadge.textContent = review.length;
+      if (doneBadge) doneBadge.textContent = completedTasksHistory.length;
+      if (workingList) workingList.innerHTML = working.map(a => `
         <div class="bg-navy-950/80 p-3 rounded-xl border border-slate-700/70 text-xs space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-sky-300">${a.name} (${a.task.progress}%)</span>
@@ -1607,7 +1593,7 @@
           <div class="text-slate-200">${escapeHTML(a.task.title)}</div>
         </div>
       `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas berjalan.</p>';
-      document.getElementById('kanbanReviewList').innerHTML = review.map(a => `
+      if (reviewList) reviewList.innerHTML = review.map(a => `
         <div class="bg-navy-950/80 p-3 rounded-xl border border-amber-500/40 text-xs space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-amber-300">${a.name}</span>
@@ -1616,7 +1602,7 @@
           <div class="text-slate-200">${escapeHTML(a.task.title)}</div>
         </div>
       `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada tugas menunggu review.</p>';
-      document.getElementById('kanbanDoneList').innerHTML = completedTasksHistory.map(t => `
+      if (doneList) doneList.innerHTML = completedTasksHistory.map(t => `
         <div class="bg-navy-950/80 p-3 rounded-xl border border-slate-800 text-xs space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-emerald-400">${escapeHTML(t.division)}</span>
@@ -1807,20 +1793,860 @@
       const grid = document.getElementById('agentsDirectoryGrid');
       if (!grid) return;
       const q = (document.getElementById('agentSearchInput')?.value || '').toLowerCase();
-      grid.innerHTML = agents.filter(a => a.name.toLowerCase().includes(q) || a.role.toLowerCase().includes(q)).map(a => `
-        <div class="glass-panel rounded-2xl p-4 border border-slate-700/70 space-y-2">
-          <div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl overflow-hidden border border-slate-600">${generateAvatarSVG(a)}</div><div><h4 class="font-bold text-sm text-white">${a.name}</h4><p class="text-[11px] text-slate-400">${a.role}</p></div></div>
-          <div class="flex gap-2"><button onclick="selectAgent('${a.id}'); switchTab('office');" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold">Lihat di Kantor</button><button onclick="selectAgent('${a.id}'); openAgentChatModal();" class="flex-1 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold">Chat AI</button></div>
+      grid.innerHTML = agents.filter(a => a.name.toLowerCase().includes(q) || a.role.toLowerCase().includes(q) || (a.task?.title || '').toLowerCase().includes(q)).map(a => `
+        <div class="glass-panel rounded-2xl p-4 border border-slate-700/70 flex flex-col justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl overflow-hidden border border-slate-600 flex-shrink-0">${generateAvatarSVG(a)}</div>
+            <div class="min-w-0">
+              <h4 class="font-bold text-sm text-white truncate">${escapeHTML(a.name)}</h4>
+              <p class="text-[11px] text-slate-400 truncate">${escapeHTML(a.role)}</p>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-amber-300">${escapeHTML(a.status)} • ${a.task?.progress || 0}%</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="selectAgent('${a.id}'); switchTab('office');" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Lihat di Kantor</button>
+            <button onclick="selectAgent('${a.id}'); openAgentChatModal();" class="flex-1 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold">Chat AI</button>
+          </div>
         </div>
       `).join('');
     }
 
-    function openWADigestDetail(digestId) {
-      const item = waAutoDigests.find(d => d.id === digestId);
-      if (!item) return;
-      document.getElementById('waDigestDetailMeta').textContent = `${item.source || 'Grup WA'} • ${ensureDateIncluded(item.time)}`;
-      document.getElementById('waDigestDetailBody').innerHTML = `<div class="bg-navy-950/85 p-4 rounded-xl border border-teal-500/40 text-xs sm:text-sm text-slate-100">${formatSummaryHTML(item.summary)}</div>`;
-      document.getElementById('waDigestDetailModal').classList.remove('hidden');
+    let pendingChatFiles = [];
+
+    const ROLE_RULES = {
+      direktur: {
+        outputDefault: 'pdf',
+        columns: ['Prioritas', 'Divisi', 'Keputusan_atau_Isu', 'Tenggat', 'Tindak_Lanjut'],
+        instruction: 'Susun ringkasan eksekutif yang tajam, soroti risiko utama, prioritas lintas divisi, dan opsi keputusan strategis.'
+      },
+      it_content: {
+        outputDefault: 'doc',
+        columns: ['Platform', 'Judul_Konten', 'Format', 'Tujuan', 'Jadwal_Tayang'],
+        instruction: 'Susun brief konten kreatif, copywriting, alur automasi, atau dokumentasi teknis yang rapi dan siap eksekusi.'
+      },
+      marketing1: {
+        outputDefault: 'xlsx',
+        columns: ['Kanal_Iklan', 'Kampanye', 'Biaya', 'Leads', 'CPL', 'Evaluasi'],
+        instruction: 'Fokus pada performa digital ads, CPL, segmentasi leads, dan rekomendasi optimasi kampanye tanpa mengarang angka.'
+      },
+      marketing2: {
+        outputDefault: 'xlsx',
+        columns: ['Nama_Prospek', 'Minat_Unit', 'Status_Follow_Up', 'Catatan_KPR', 'Langkah_Berikutnya'],
+        instruction: 'Bantu rekap pipeline prospek, simulasi KPR umum non-mengikat, dan draf pesan follow-up konsumen.'
+      },
+      marketing3: {
+        outputDefault: 'xlsx',
+        columns: ['Event_atau_Mitra', 'Tanggal', 'Target_Peserta', 'Kebutuhan', 'Status'],
+        instruction: 'Susun jadwal event open house, koordinasi agen properti, dan rekap kehadiran secara terstruktur.'
+      },
+      finance: {
+        outputDefault: 'xlsx',
+        columns: ['Tanggal', 'Keterangan', 'Kategori', 'Nominal', 'Status_Cek'],
+        instruction: 'Ekstrak angka, nota, dan selisih dari lampiran. Pisahkan item jelas vs item meragukan. Jangan mengarang nominal.'
+      },
+      legal: {
+        outputDefault: 'pdf',
+        columns: ['Dokumen', 'Poin_Klausul', 'Masa_Berlaku', 'Risiko', 'Tindak_Lanjut'],
+        instruction: 'Ringkas klausul penting, checklist kelengkapan berkas (PPJB/SHGB/perizinan), dan tanggal jatuh tempo.'
+      },
+      purchasing: {
+        outputDefault: 'xlsx',
+        columns: ['Vendor', 'Item_Material', 'Satuan', 'Harga', 'Lead_Time', 'Catatan'],
+        instruction: 'Bandingkan penawaran vendor, rincian PO, dan status pengiriman material secara objektif.'
+      },
+      pimpinan_proyek: {
+        outputDefault: 'pdf',
+        columns: ['Area_Blok', 'Milestone', 'Progres', 'Kendala', 'Rencana_Aksi'],
+        instruction: 'Fokus pada progres fisik proyek, deviasi jadwal, eskalasi kendala lapangan, dan koordinasi antar-tim konstruksi.'
+      },
+      qc: {
+        outputDefault: 'pdf',
+        columns: ['Lokasi', 'Temuan', 'Tingkat_Risiko', 'Tindak_Lanjut'],
+        instruction: 'Fokus pada temuan foto lapangan, deviasi mutu, dan langkah perbaikan teknis.'
+      },
+      pengawas_proyek: {
+        outputDefault: 'pdf',
+        columns: ['Lokasi', 'Temuan', 'Tingkat_Risiko', 'Tindak_Lanjut'],
+        instruction: 'Fokus pada temuan foto lapangan, deviasi mutu, dan langkah perbaikan teknis.'
+      },
+      engineering: {
+        outputDefault: 'pdf',
+        columns: ['Kode_Gambar', 'Elemen_Teknis', 'Spesifikasi', 'Revisi', 'Catatan'],
+        instruction: 'Rangkum spesifikasi teknis, gambar kerja (DED), dan catatan revisi desain sipil/arsitektur secara akurat.'
+      },
+      konsultan: {
+        outputDefault: 'pdf',
+        columns: ['Aspek', 'Asumsi_Data', 'Analisis', 'Risiko', 'Rekomendasi'],
+        instruction: 'Berikan kajian kelayakan lahan, asumsi pasar, dan analisis risiko investasi berbasis data yang diberikan.'
+      },
+      admin: {
+        outputDefault: 'doc',
+        columns: ['Nomor_Dokumen', 'Tanggal', 'Perihal', 'Pihak_Terkait', 'Status_Arsip'],
+        instruction: 'Susun draf surat resmi, memo internal, notulensi rapat, dan pengarsipan administrasi perusahaan.'
+      },
+      admin_proj: {
+        outputDefault: 'xlsx',
+        columns: ['Material', 'Satuan', 'Jumlah', 'Sumber_Dokumen', 'Catatan'],
+        instruction: 'Rekap stok, surat jalan, dan kebutuhan material dari Excel/foto ke daftar terstruktur.'
+      },
+      admin_proyek: {
+        outputDefault: 'xlsx',
+        columns: ['Material', 'Satuan', 'Jumlah', 'Sumber_Dokumen', 'Catatan'],
+        instruction: 'Rekap stok, surat jalan, dan kebutuhan material dari Excel/foto ke daftar terstruktur.'
+      },
+      hrd: {
+        outputDefault: 'doc',
+        columns: ['Nama_atau_Tim', 'Topik', 'Tanggal', 'Status', 'Tindak_Lanjut'],
+        instruction: 'Bantu rekap absensi, administrasi SDM, SOP K3, dan poin evaluasi kinerja tim.'
+      },
+      reception: {
+        outputDefault: 'xlsx',
+        columns: ['Waktu', 'Nama_Tamu', 'Keperluan', 'Tujuan_Divisi', 'Status'],
+        instruction: 'Catat log tamu, jadwal kunjungan/akad, dan ringkasan pesan masuk dengan rapi dan sopan.'
+      }
+    };
+
+    function detectCommandIntent(userText, roleId, selectedFormat = 'auto') {
+      const t = String(userText || '').toLowerCase();
+      const rule = ROLE_RULES[roleId] || {};
+
+      let format = selectedFormat && selectedFormat !== 'auto' ? selectedFormat : (rule.outputDefault || 'xlsx');
+      if (selectedFormat === 'auto') {
+        if (/\b(word|docx|\.doc)\b/.test(t)) format = 'doc';
+        else if (/\b(foto|gambar|png|kartu ringkasan|infografis)\b/.test(t)) format = 'png';
+        else if (/\b(teks saja|text saja|chat saja)\b/.test(t)) format = 'text';
+        else if (/\b(pdf|laporan resmi|brief|memo|ringkasan eksekutif)\b/.test(t)) format = 'pdf';
+        else if (/\b(excel|xlsx|tabel|rekap|sheet|csv|stok|biaya|nota)\b/.test(t)) format = 'xlsx';
+      }
+
+      const wantsTable = format === 'xlsx' || /\b(tabel|matriks|rekap)\b/.test(t);
+      return { format, wantsTable, rule };
+    }
+
+    function ensureAgentSessions(agentId) {
+      if (!chatSessions[agentId]) chatSessions[agentId] = [];
+      if (chatSessions[agentId].length === 0) {
+        const legacy = Array.isArray(chatHistories[agentId]) ? chatHistories[agentId] : [];
+        if (legacy.length > 0) {
+          const firstUser = legacy.find(m => m.role === 'user');
+          const rawTitle = firstUser ? String(firstUser.text || '').split('\n')[0].trim() : 'Riwayat Lama';
+          chatSessions[agentId].push({
+            id: 'SES-' + Date.now(),
+            title: rawTitle.slice(0, 36) || 'Riwayat Lama',
+            updatedAt: getCurrentDateTimeStamp(),
+            messages: legacy
+          });
+        } else {
+          chatSessions[agentId].push({
+            id: 'SES-' + Date.now(),
+            title: 'Chat Baru',
+            updatedAt: getCurrentDateTimeStamp(),
+            messages: []
+          });
+        }
+        saveJsonStore(SESSIONS_KEY, chatSessions);
+      }
+      if (!activeSessionId || !chatSessions[agentId].some(s => s.id === activeSessionId)) {
+        activeSessionId = chatSessions[agentId][0].id;
+      }
+      return chatSessions[agentId].find(s => s.id === activeSessionId);
+    }
+
+    function createNewChatSession(agentId) {
+      if (!agentId) agentId = selectedAgentId || agents[0]?.id;
+      const newSession = {
+        id: 'SES-' + Date.now(),
+        title: 'Chat Baru',
+        updatedAt: getCurrentDateTimeStamp(),
+        messages: []
+      };
+      if (!chatSessions[agentId]) chatSessions[agentId] = [];
+      chatSessions[agentId].unshift(newSession);
+      activeSessionId = newSession.id;
+      saveJsonStore(SESSIONS_KEY, chatSessions);
+      renderChatSessionList(agentId);
+      renderChatMessages();
+    }
+
+    function selectChatSession(agentId, sessionId) {
+      activeSessionId = sessionId;
+      renderChatSessionList(agentId);
+      renderChatMessages();
+    }
+
+    function deleteChatSession(agentId, sessionId, ev) {
+      if (ev) ev.stopPropagation();
+      const list = chatSessions[agentId] || [];
+      chatSessions[agentId] = list.filter(s => s.id !== sessionId);
+      if (activeSessionId === sessionId) activeSessionId = null;
+      saveJsonStore(SESSIONS_KEY, chatSessions);
+      ensureAgentSessions(agentId);
+      renderChatSessionList(agentId);
+      renderChatMessages();
+      showToast('Sesi chat dihapus.');
+    }
+
+    function renameChatSession(agentId, sessionId, ev) {
+      if (ev) ev.stopPropagation();
+      const list = chatSessions[agentId] || [];
+      const session = list.find(s => s.id === sessionId);
+      if (!session) return;
+
+      const current = session.title || 'Chat Baru';
+      const nextTitle = prompt('Ganti nama riwayat chat:', current);
+      if (nextTitle === null) return; // batal
+
+      const cleaned = nextTitle.trim().slice(0, 48);
+      if (!cleaned) return;
+
+      session.title = cleaned;
+      session.customTitle = true; // tanda agar tidak tertimpa auto-rename
+      saveJsonStore(SESSIONS_KEY, chatSessions);
+      renderChatSessionList(agentId);
+      showToast('Nama riwayat chat berhasil diubah.');
+    }
+
+    function autoTitleFromText(text) {
+      const clean = String(text || '')
+        .replace(/```[\s\S]*?```/g, '')
+        .replace(/[#*_`>~-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!clean) return 'Chat Baru';
+      const words = clean.split(' ').slice(0, 6).join(' ');
+      return words.length > 40 ? words.slice(0, 40) + '...' : words;
+    }
+
+    function renderChatSessionList(agentId) {
+      const listEl = document.getElementById('chatSessionList');
+      if (!listEl) return;
+      ensureAgentSessions(agentId);
+      const sessions = chatSessions[agentId] || [];
+      listEl.innerHTML = sessions.map(s => {
+        const isActive = s.id === activeSessionId;
+        return `<div onclick="selectChatSession('${agentId}', '${s.id}')" class="group flex items-center justify-between gap-1 w-full text-left px-2.5 py-2 rounded-xl border cursor-pointer transition-colors ${isActive ? 'bg-amber-500/15 border-amber-500/50 text-amber-200' : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:bg-slate-800/80'}">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold truncate">${escapeHTML(s.title || 'Chat Baru')}</div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHTML(s.updatedAt || '')}</div>
+          </div>
+          <div class="flex items-center gap-0.5 flex-shrink-0">
+            <button type="button" onclick="renameChatSession('${agentId}', '${s.id}', event)" class="opacity-60 group-hover:opacity-100 p-1 rounded-lg hover:bg-sky-500/20 text-slate-400 hover:text-sky-300 transition-colors" title="Ganti nama chat">
+              <i class="fa-solid fa-pen text-[10px]"></i>
+            </button>
+            <button type="button" onclick="deleteChatSession('${agentId}', '${s.id}', event)" class="opacity-60 group-hover:opacity-100 p-1 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 transition-colors" title="Hapus sesi ini">
+              <i class="fa-solid fa-trash-can text-[10px]"></i>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function getRoleMemory(roleId) {
+      return roleMemories[roleId] || '';
+    }
+
+    function saveCurrentRoleMemory() {
+      const inp = document.getElementById('roleMemoryInput');
+      if (!inp || !selectedAgentId) return;
+      roleMemories[selectedAgentId] = inp.value.trim();
+      saveJsonStore(MEMORY_KEY, roleMemories);
+      showToast('Memori divisi tersimpan!');
+    }
+
+    function resetCurrentRoleChat() {
+      createNewChatSession(selectedAgentId);
+      showToast('Sesi chat baru dibuat — riwayat lama tetap tersimpan.');
+    }
+
+    function buildAgentSystemPrompt(agent, intent = { wantsTable: false, rule: {} }) {
+      const extra = intent.rule?.instruction || 'Kerjakan perintah sesuai tugas divisi secara langsung dan terstruktur.';
+      const mem = getRoleMemory(agent.id) || '-';
+      const userLabel = (document.getElementById('userLabelInput')?.value || '').trim();
+      const suggestedCols = (intent.rule?.columns || ['Item', 'Jumlah', 'Satuan', 'Status_Dokumen', 'Catatan']).join(', ');
+      const schemaHint = intent.wantsTable
+        ? `Jika menyajikan rekap/tabel, gunakan tabel Markdown (| Kolom | ... |) yang kolomnya sesuai isi data (misalnya: ${suggestedCols}), dan opsional sertakan blok \`\`\`json\n{"rows":[{...}]}\n\`\`\` di akhir jawaban.`
+        : '';
+
+      return [
+        `Kamu adalah asisten AI divisi ${agent.name} (${agent.role}) di ORCA Virtual Office PT Modern Jayaland.`,
+        `Fokus: ${agent.task?.title || agent.role}`,
+        userLabel ? `Pengguna aktif: ${userLabel}.` : '',
+        `Memori tetap divisi: ${mem}`,
+        `Instruksi kerja: ${extra}`,
+        'Jawab langsung tanpa menahan respons untuk ACC di VO. Gunakan riwayat chat & data lampiran yang sudah ada.',
+        'Aturan Penting: Output di VO bersifat DRAF / REKAPAN KERJA INTERNAL (bukan pengesahan final). Jangan mengarang angka/harga/legalitas. Bila butuh ACC/revisi resmi, teruskan ke WhatsApp.',
+        schemaHint
+      ].filter(Boolean).join('\n');
+    }
+
+    function stripJsonFence(text) {
+      return String(text || '').replace(/```json\s*[\s\S]*?```/gi, '').trim();
+    }
+
+    function stripMarkdownForPlainText(text) {
+      return stripJsonFence(text)
+        .replace(/^###\s+/gm, '')
+        .replace(/\*\*(.*?)\*\*/g, '$1')
+        .replace(/__(.*?)__/g, '$1')
+        .replace(/\*(.*?)\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .trim();
+    }
+
+    function parseMarkdownTableRows(text) {
+      const lines = String(text || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('|') && l.endsWith('|'));
+      if (lines.length < 3) return null;
+      const headers = lines[0].slice(1, -1).split('|').map(h => h.trim());
+      const rows = [];
+      for (let i = 2; i < lines.length; i++) {
+        const cols = lines[i].slice(1, -1).split('|').map(c => c.trim());
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h || `Kolom_${idx + 1}`] = cols[idx] ?? ''; });
+        rows.push(obj);
+      }
+      return rows.length ? rows : null;
+    }
+
+    function extractRowsFromReply(replyText) {
+      const tableRows = parseMarkdownTableRows(replyText);
+      if (tableRows) return tableRows;
+      const match = String(replyText || '').match(/```json\s*([\s\S]*?)```/i);
+      if (match) {
+        try {
+          const parsed = JSON.parse(match[1]);
+          if (Array.isArray(parsed.rows) && parsed.rows.length) return parsed.rows;
+        } catch (e) {}
+      }
+      return parseSectionsFromReply(stripJsonFence(replyText));
+    }
+
+    function renderChatMarkdownHTML(text) {
+      const cleaned = stripJsonFence(text);
+      const lines = cleaned.split('\n');
+      let html = '';
+      let inTable = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i];
+        const trimmed = raw.trim();
+
+        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+          if (/^\|[\s\-:|]+\|$/.test(trimmed)) continue;
+          const cells = trimmed.slice(1, -1).split('|').map(c => escapeHTML(c.trim()).replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>'));
+          if (!inTable) {
+            html += '<div class="overflow-x-auto my-2"><table class="w-full border-collapse text-[11px] border border-slate-700"><thead><tr class="bg-slate-900/90 text-amber-200">';
+            html += cells.map(c => `<th class="border border-slate-700 px-2 py-1 text-left font-bold">${c}</th>`).join('');
+            html += '</tr></thead><tbody>';
+            inTable = true;
+          } else {
+            html += '<tr class="odd:bg-slate-800/40">';
+            html += cells.map(c => `<td class="border border-slate-700 px-2 py-1 text-slate-200">${c}</td>`).join('');
+            html += '</tr>';
+          }
+          continue;
+        } else if (inTable) {
+          html += '</tbody></table></div>';
+          inTable = false;
+        }
+
+        if (!trimmed) {
+          html += '<div class="h-2"></div>';
+          continue;
+        }
+
+        const formattedLine = escapeHTML(raw)
+          .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')
+          .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-900 text-amber-200 text-[11px]">$1</code>');
+
+        if (/^###\s+/.test(trimmed)) {
+          html += `<div class="font-bold text-amber-300 mt-2 mb-1">${formattedLine.replace(/^###\s+/, '')}</div>`;
+        } else if (/^[-*]\s+/.test(trimmed)) {
+          html += `<div class="pl-3 flex gap-1.5"><span class="text-amber-400">•</span><span>${formattedLine.replace(/^\s*[-*]\s+/, '')}</span></div>`;
+        } else {
+          html += `<div>${formattedLine}</div>`;
+        }
+      }
+      if (inTable) html += '</tbody></table></div>';
+      return html;
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chatMessagesBox');
+      const agent = agents.find(x => x.id === selectedAgentId) || agents[0];
+      if (!box || !agent) return;
+      const session = ensureAgentSessions(agent.id);
+      const list = session ? session.messages : [];
+      if (!list.length) {
+        box.innerHTML = `<div class="bg-slate-800/90 text-slate-200 p-3.5 rounded-2xl text-xs leading-relaxed">Upload foto/Excel/dokumen atau ketik perintah untuk mulai membuat rekapan &amp; draf dokumen pada peran <strong>${escapeHTML(agent.name)}</strong>.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((m, idx) => {
+        const docHtml = m.doc && m.doc.format !== 'text' ? `
+          <div class="mt-2.5 p-2.5 rounded-xl bg-navy-950/80 border border-dashed border-amber-500/60 flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-[11px] text-amber-200"><strong>Dokumen siap unduh:</strong> ${escapeHTML(m.doc.filename)}</div>
+            <button type="button" onclick="downloadChatDoc('${agent.id}', ${idx})" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-[11px]">Download</button>
+          </div>` : '';
+        if (m.role === 'user') {
+          return `<div class="flex justify-end"><div class="bg-sky-600/30 border border-sky-500/40 text-slate-100 px-3.5 py-2.5 rounded-2xl text-xs max-w-[88%] whitespace-pre-wrap">${escapeHTML(m.text)}</div></div>`;
+        }
+        return `<div class="bg-slate-800/95 border border-slate-700 text-slate-100 px-3.5 py-2.5 rounded-2xl text-xs max-w-[92%] leading-relaxed">${renderChatMarkdownHTML(m.text)}<div class="mt-2 flex items-center justify-end"><button type="button" onclick="copyChatReplyText('${agent.id}', ${idx})" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-700 text-slate-200 border border-slate-600 text-[10px] font-semibold flex items-center gap-1"><i class="fa-regular fa-copy"></i> Copy Teks</button></div>${docHtml}</div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function copyChatReplyText(agentId, idx) {
+      const session = ensureAgentSessions(agentId);
+      const msg = session?.messages?.[idx];
+      if (!msg) return;
+      const clean = stripMarkdownForPlainText(msg.text);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(clean)
+          .then(() => showToast('Teks balasan AI berhasil disalin!'))
+          .catch(() => fallbackCopyText(clean));
+      } else {
+        fallbackCopyText(clean);
+      }
+    }
+
+    function fallbackCopyText(clean) {
+      const ta = document.createElement('textarea');
+      ta.value = clean;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Teks balasan AI berhasil disalin!');
+      } catch (e) {
+        showToast('Gagal menyalin teks.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function parseSectionsFromReply(text) {
+      const lines = String(text || '').split('\n');
+      const rows = [];
+      let currentSection = 'Ringkasan';
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith('### ')) {
+          currentSection = line.replace(/^###\s+/, '');
+          continue;
+        }
+        rows.push({ bagian: currentSection, isi: line.replace(/^[-*]\s+/, '') });
+      }
+      return rows.length ? rows : [{ bagian: 'Rekapan', isi: text }];
+    }
+
+    function buildChatExportPayload(agent, userText, files, replyText, fmt) {
+      const safeRole = agent.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const stamp = new Date().toISOString().slice(0, 10);
+      const rows = extractRowsFromReply(replyText);
+      const cleanText = stripMarkdownForPlainText(replyText);
+      const ext = (fmt === 'docx' || fmt === 'doc') ? 'doc' : fmt;
+
+      return {
+        filename: fmt === 'text' ? '' : `rekapan_${safeRole}_${stamp}.${ext}`,
+        format: fmt === 'docx' ? 'doc' : fmt,
+        roleName: agent.name,
+        roleTitle: agent.role,
+        prompt: userText || '(Rekap lampiran)',
+        files: files.map(f => f.name),
+        rows,
+        rawText: cleanText || stripJsonFence(replyText)
+      };
+    }
+
+    function downloadWordDoc(doc) {
+      const rowsHtml = (doc.rows || []).map(r => {
+        const cells = Object.values(r).map(v => `<td style="border:1px solid #cbd5e1;padding:6px 8px;">${escapeHTML(String(v ?? ''))}</td>`).join('');
+        return `<tr>${cells}</tr>`;
+      }).join('');
+
+      const headersHtml = (doc.rows && doc.rows.length)
+        ? `<tr>${Object.keys(doc.rows[0]).map(k => `<th style="border:1px solid #cbd5e1;padding:6px 8px;background:#0f172a;color:#ffffff;text-align:left;">${escapeHTML(k)}</th>`).join('')}</tr>`
+        : '';
+
+      const htmlContent = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>${escapeHTML(doc.filename)}</title></head>
+        <body style="font-family:Arial,sans-serif;color:#1e293b;line-height:1.5;">
+          <h2 style="color:#0f172a;margin-bottom:4px;">ORCA Virtual Office — ${escapeHTML(doc.roleName)}</h2>
+          <p style="font-size:12px;color:#475569;margin-top:0;">
+            <strong>Peran:</strong> ${escapeHTML(doc.roleTitle)} |
+            <strong>Lampiran:</strong> ${escapeHTML(doc.files.join(', ') || '-')}
+          </p>
+          <hr style="border:0;border-top:1px solid #cbd5e1;margin:12px 0;" />
+          <p style="white-space:pre-wrap;font-size:13px;">${escapeHTML(doc.rawText)}</p>
+          ${headersHtml ? `<h3 style="margin-top:18px;">Tabel Ringkasan</h3><table style="border-collapse:collapse;width:100%;font-size:12px;">${headersHtml}${rowsHtml}</table>` : ''}
+          <p style="font-size:11px;color:#64748b;margin-top:24px;"><em>Catatan: Dokumen ini adalah draf/rekapan internal dari ORCA VO. Finalisasi &amp; ACC diproses di WhatsApp.</em></p>
+        </body></html>`;
+
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = doc.filename.endsWith('.doc') ? doc.filename : doc.filename.replace(/\.[^.]+$/, '') + '.doc';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    function downloadSummaryPNG(doc) {
+      const canvas = document.createElement('canvas');
+      const width = 1080;
+      const padding = 56;
+      const maxTextWidth = width - padding * 2;
+      const ctx = canvas.getContext('2d');
+
+      ctx.font = '24px Inter, sans-serif';
+      const paragraphs = String(doc.rawText || '').split('\n');
+      const wrappedLines = [];
+      for (const para of paragraphs) {
+        if (!para.trim()) { wrappedLines.push(''); continue; }
+        const words = para.split(' ');
+        let line = '';
+        for (const word of words) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width > maxTextWidth && line) {
+            wrappedLines.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+        }
+        if (line) wrappedLines.push(line);
+      }
+
+      const lineHeight = 36;
+      const headerHeight = 165;
+      const footerHeight = 95;
+      canvas.width = width;
+      canvas.height = Math.max(620, headerHeight + wrappedLines.length * lineHeight + footerHeight);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(0, 0, canvas.width, 10);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.fillText('ORCA VIRTUAL OFFICE — PT MODERN JAYALAND', padding, 66);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 36px Inter, sans-serif';
+      ctx.fillText(doc.roleName, padding, 114);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '20px Inter, sans-serif';
+      ctx.fillText(`${doc.roleTitle}  •  ${new Date().toLocaleDateString('id-ID')}`, padding, 148);
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padding, 168);
+      ctx.lineTo(width - padding, 168);
+      ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '24px Inter, sans-serif';
+      let y = 216;
+      for (const line of wrappedLines) {
+        ctx.fillText(line, padding, y);
+        y += lineHeight;
+      }
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '18px Inter, sans-serif';
+      ctx.fillText('Draf / Rekapan Kerja Internal — Finalisasi & ACC diproses di WhatsApp', padding, canvas.height - 36);
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = doc.filename.endsWith('.png') ? doc.filename : doc.filename.replace(/\.[^.]+$/, '') + '.png';
+      a.click();
+    }
+
+    function downloadChatDoc(agentId, idx) {
+      const session = ensureAgentSessions(agentId);
+      const doc = session?.messages?.[idx]?.doc;
+      if (!doc || doc.format === 'text') return;
+
+      if (doc.format === 'xlsx' && window.XLSX) {
+        const wb = XLSX.utils.book_new();
+        const metaSheet = XLSX.utils.json_to_sheet([{
+          Divisi: doc.roleName,
+          Jabatan: doc.roleTitle,
+          Instruksi: doc.prompt,
+          Lampiran: doc.files.join(', ') || '-',
+          Catatan_ACC: 'Verifikasi angka & keputusan sensitif oleh manusia'
+        }]);
+        const detailSheet = XLSX.utils.json_to_sheet(doc.rows);
+        XLSX.utils.book_append_sheet(wb, metaSheet, 'Ringkasan');
+        XLSX.utils.book_append_sheet(wb, detailSheet, 'Detail_Rekap');
+        XLSX.writeFile(wb, doc.filename);
+        return;
+      }
+
+      if (doc.format === 'pdf' && window.jspdf?.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+        const marginX = 42, maxWidth = 510;
+        let y = 52;
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(14);
+        pdf.text(`ORCA Virtual Office — ${doc.roleName}`, marginX, y);
+        y += 20;
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(10);
+        pdf.text(`Peran: ${doc.roleTitle} | Lampiran: ${doc.files.join(', ') || '-'}`, marginX, y);
+        y += 24;
+        const wrapped = pdf.splitTextToSize(doc.rawText, maxWidth);
+        for (const line of wrapped) {
+          if (y > 780) { pdf.addPage(); y = 52; }
+          pdf.text(line, marginX, y);
+          y += 14;
+        }
+        pdf.save(doc.filename);
+        return;
+      }
+
+      if (doc.format === 'doc' || doc.format === 'docx') {
+        downloadWordDoc(doc);
+        return;
+      }
+
+      if (doc.format === 'png') {
+        downloadSummaryPNG(doc);
+        return;
+      }
+    }
+
+    async function callGeminiChatIfConfigured(agent, userText, files, intent) {
+      const proxyUrl = getStoredVal('orca_gemini_proxy_url', '').trim();
+      const apiKey = getStoredVal('orca_ai_key', '').trim();
+      const model = getStoredVal('orca_ai_model', 'gemini-3.5-flash-lite').trim() || 'gemini-3.5-flash-lite';
+      if (!proxyUrl && !apiKey) return null;
+
+      // Multi-turn: kirim hingga 8 giliran terakhir tanpa mengulang Base64 foto lama
+      const session = ensureAgentSessions(agent.id);
+      const history = (session?.messages || []).slice(-8, -1);
+      const contents = history.map(m => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: String(m.text || '') }]
+      }));
+
+      const parts = [];
+      const textParts = files
+        .filter(f => f.textSnippet)
+        .map(f => `=== ISI FILE: ${f.name} ===\n${f.textSnippet}`);
+
+      parts.push({
+        text: [
+          userText || 'Baca dan rekap seluruh lampiran sesuai peranmu.',
+          textParts.length ? `\n\n${textParts.join('\n\n')}` : ''
+        ].join('')
+      });
+
+      for (const f of files) {
+        if (f.inlineData) {
+          parts.push({ inlineData: f.inlineData });
+        }
+      }
+
+      contents.push({ role: 'user', parts });
+
+      const targetUrl = proxyUrl
+        ? proxyUrl
+        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const payload = {
+        system_instruction: { parts: [{ text: buildAgentSystemPrompt(agent, intent) }] },
+        contents
+      };
+      if (proxyUrl) payload.model = model;
+
+      const headers = { 'Content-Type': 'application/json' };
+      const pin = getStoredVal('orca_office_pin', '').trim();
+      if (proxyUrl && pin) headers['X-ORCA-PIN'] = pin;
+
+      const res = await fetch(targetUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') || '';
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          resolve(result.split(',')[1] || '');
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleChatFileChange(event) {
+      pendingChatFiles = [];
+      const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // Batas foto 2 MB agar hemat token
+      const MAX_EXCEL_ROWS = 50; // Batas baris Excel per sheet
+      const MAX_TEXT_CHARS = 4000; // Batas karakter teks/CSV
+      const fileList = Array.from(event?.target?.files || []);
+      for (const file of fileList) {
+        const entry = {
+          name: file.name,
+          size: file.size,
+          type: file.type || 'application/octet-stream',
+          textSnippet: '',
+          inlineData: null
+        };
+
+        try {
+          if (/\.(xlsx|xls)$/i.test(file.name) && window.XLSX) {
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(buf, { type: 'array' });
+            const chunks = [];
+            for (const sheetName of wb.SheetNames.slice(0, 2)) {
+              const csv = XLSX.utils.sheet_to_csv(wb.Sheets[sheetName]);
+              const lines = csv.split('\n');
+              const trimmed = lines.slice(0, MAX_EXCEL_ROWS).join('\n');
+              const note = lines.length > MAX_EXCEL_ROWS ? `\n[...dipotong: menampilkan ${MAX_EXCEL_ROWS} dari ${lines.length} baris]` : '';
+              chunks.push(`[Sheet: ${sheetName}]\n${trimmed}${note}`);
+            }
+            entry.textSnippet = chunks.join('\n\n').slice(0, MAX_TEXT_CHARS);
+          } else if (/\.(csv|txt|md)$/i.test(file.name)) {
+            entry.textSnippet = (await file.text()).slice(0, MAX_TEXT_CHARS);
+          } else if (file.type.startsWith('image/')) {
+            if (file.size > MAX_IMAGE_BYTES) {
+              entry.textSnippet = `[Foto dilewati karena ukuran ${(file.size / (1024 * 1024)).toFixed(2)} MB melebihi batas 2 MB. Kompres foto lalu unggah ulang.]`;
+            } else {
+              const b64 = await fileToBase64(file);
+              entry.inlineData = { mimeType: file.type, data: b64 };
+            }
+          }
+        } catch (err) {
+          entry.textSnippet = `[Gagal membaca isi file: ${err.message}]`;
+        }
+
+        pendingChatFiles.push(entry);
+      }
+
+      const preview = document.getElementById('chatAttachmentsPreview');
+      if (preview) {
+        preview.innerHTML = pendingChatFiles
+          .map(f => {
+            const status = f.inlineData ? 'Foto siap dibaca' : (f.textSnippet ? 'Isi terbaca' : 'Nama file saja');
+            return `<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-300">${escapeHTML(f.name)} — ${status}</span>`;
+          })
+          .join('');
+      }
+    }
+
+    function openAgentChatModal() {
+      const a = agents.find(x => x.id === selectedAgentId) || agents[0];
+      pendingChatFiles = [];
+      const fileInp = document.getElementById('chatFileInput');
+      if (fileInp) fileInp.value = '';
+      const preview = document.getElementById('chatAttachmentsPreview');
+      if (preview) preview.innerHTML = '';
+
+      document.getElementById('chatModalTitle').textContent = `${a.name} — ${a.role}`;
+      const scopeEl = document.getElementById('chatModalScope');
+      if (scopeEl) scopeEl.textContent = a.task?.title || a.role;
+      const memInp = document.getElementById('roleMemoryInput');
+      if (memInp) memInp.value = getRoleMemory(a.id);
+      document.getElementById('chatModalAvatar').innerHTML = generateAvatarSVG(a);
+      ensureAgentSessions(a.id);
+      renderChatSessionList(a.id);
+      renderChatMessages();
+      document.getElementById('chatModal').classList.remove('hidden');
+    }
+
+    async function handleChatSubmit(e) {
+      e.preventDefault();
+      const agent = agents.find(x => x.id === selectedAgentId) || agents[0];
+      const inp = document.getElementById('chatInputField');
+      const btn = document.getElementById('chatSendBtn');
+      const text = inp.value.trim();
+      const files = [...pendingChatFiles];
+      if (!text && !files.length) return;
+
+      const session = ensureAgentSessions(agent.id);
+      if (!session.customTitle && session.messages.length === 0 && (text || files.length)) {
+        session.title = text
+          ? autoTitleFromText(text)
+          : `Rekap ${files[0].name}`;
+      }
+      session.updatedAt = getCurrentDateTimeStamp();
+
+      const labelFiles = files.length ? `\nLampiran: ${files.map(f => f.name).join(', ')}` : '';
+      session.messages.push({ role: 'user', text: (text || '(Rekap lampiran)') + labelFiles });
+      saveJsonStore(SESSIONS_KEY, chatSessions);
+      renderChatSessionList(agent.id);
+
+      inp.value = '';
+      pendingChatFiles = [];
+      const fileInp = document.getElementById('chatFileInput');
+      if (fileInp) fileInp.value = '';
+      const fmtSelect = document.getElementById('chatOutputFormat');
+      const selectedFormat = fmtSelect?.value || 'auto';
+      const intent = detectCommandIntent(text, agent.id, selectedFormat);
+      const fmt = intent.format || 'xlsx';
+      if (btn) btn.disabled = true;
+
+      let replyText = '';
+      try {
+        replyText = await callGeminiChatIfConfigured(agent, text, files, intent);
+      } catch (err) {
+        replyText = `Gagal memanggil Gemini API (${err.message}). Menampilkan draf lokal.`;
+      }
+
+      if (!replyText) {
+        replyText = [
+          '### Ringkasan Cepat',
+          `- Diproses oleh ${agent.name} (${agent.role}).`,
+          `- Instruksi: ${text || 'Rekap lampiran yang diunggah.'}`,
+          '',
+          '### Detail & Ekstraksi Lampiran',
+          files.length
+            ? files.map(f => `- ${f.name} (${Math.round(f.size / 1024)} KB)${f.textSnippet ? ' — cuplikan teks/CSV terbaca' : ' — butuh OCR/parser backend untuk konten penuh'}`).join('\n')
+            : '- Tidak ada lampiran yang diproses.',
+          '',
+          '### Rekomendasi / Tindak Lanjut',
+          '- Bisa diproses langsung: simpan rekapan ke arsip divisi.',
+          '- Butuh ACC / Konfirmasi Manusia: angka final, pembayaran, atau komitmen eksternal.'
+        ].join('\n');
+      }
+
+      const doc = fmt === 'text' ? null : buildChatExportPayload(agent, text, files, replyText, fmt);
+
+      session.messages.push({
+        role: 'assistant',
+        text: replyText,
+        doc
+      });
+      if (!session.customTitle && session.messages.filter(m => m.role === 'user').length === 1) {
+        const headingMatch = String(replyText || '').match(/^###\s+(.+)$/m);
+        if (headingMatch && headingMatch[1]) {
+          const suggested = autoTitleFromText(headingMatch[1]);
+          if (suggested && suggested !== 'Ringkasan Cepat') {
+            session.title = suggested;
+          }
+        }
+      }
+      session.updatedAt = getCurrentDateTimeStamp();
+      saveJsonStore(SESSIONS_KEY, chatSessions);
+
+      if (btn) btn.disabled = false;
+      renderChatSessionList(agent.id);
+      renderChatMessages();
     }
 
     async function syncMakeAuditLogs() {
@@ -2045,34 +2871,38 @@
     }
 
     function onAIProviderChange(provider) {
-      const m = { gemini: 'gemini-3-flash-preview', groq: 'llama-3.3-70b-versatile', openai: 'gpt-4o-mini', custom: 'deepseek-chat' }[provider] || 'gemini-3-flash-preview';
-      document.getElementById('aiModelNameInput').value = m;
-      document.getElementById('customEndpointWrapper').classList.toggle('hidden', provider !== 'custom');
+      const m = { gemini: 'gemini-3.5-flash-lite', groq: 'llama-3.3-70b-versatile', openai: 'gpt-4o-mini', custom: 'deepseek-chat' }[provider] || 'gemini-3.5-flash-lite';
+      setStoredVal('orca_ai_provider', provider);
+      setStoredVal('orca_ai_model', m);
+      const modelEl = document.getElementById('aiModelNameInput');
+      if (modelEl) modelEl.value = m;
+      const endpointWrap = document.getElementById('customEndpointWrapper');
+      if (endpointWrap) endpointWrap.classList.toggle('hidden', provider !== 'custom');
     }
 
     function loadAIConfig() {
-      document.getElementById('aiProviderSelect').value = getStoredVal('orca_ai_provider', 'gemini');
-      document.getElementById('aiModelNameInput').value = getStoredVal('orca_ai_model', 'gemini-3-flash-preview');
-      document.getElementById('geminiApiKeyInput').value = getStoredVal('orca_ai_key', '');
-      document.getElementById('waTargetPhoneInput').value = getStoredVal('orca_wa_phone', '');
-      document.getElementById('waGatewayTokenInput').value = getStoredVal('orca_wa_token', '');
-      document.getElementById('waGatewayUrlInput').value = getStoredVal('orca_wa_url', 'https://gate.whapi.cloud/messages/text');
-      document.getElementById('cloudDbUrlInput').value = getStoredVal('orca_cloud_db_url', '');
-      document.getElementById('waIncomingWebhookInput').value = getStoredVal('orca_wa_incoming_webhook', '');
-      document.getElementById('securityLogUrlInput').value = getStoredVal('orca_security_log_url', '');
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+      setVal('userLabelInput', getStoredVal('orca_user_label', ''));
+      setVal('geminiProxyUrlInput', getStoredVal('orca_gemini_proxy_url', ''));
+      setVal('officePinInput', getStoredVal('orca_office_pin', ''));
+      setVal('waIncomingWebhookInput', getStoredVal('orca_wa_incoming_webhook', ''));
     }
 
     function saveAIConfig(silent = false) {
-      setStoredVal('orca_ai_provider', document.getElementById('aiProviderSelect').value);
-      setStoredVal('orca_ai_model', document.getElementById('aiModelNameInput').value.trim());
-      setStoredVal('orca_ai_key', document.getElementById('geminiApiKeyInput').value.trim());
-      setStoredVal('orca_wa_phone', document.getElementById('waTargetPhoneInput').value.trim());
-      setStoredVal('orca_wa_token', document.getElementById('waGatewayTokenInput').value.trim());
-      setStoredVal('orca_wa_url', document.getElementById('waGatewayUrlInput').value.trim());
-      setStoredVal('orca_cloud_db_url', document.getElementById('cloudDbUrlInput').value.trim());
-      setStoredVal('orca_wa_incoming_webhook', document.getElementById('waIncomingWebhookInput').value.trim());
-      setStoredVal('orca_security_log_url', document.getElementById('securityLogUrlInput').value.trim());
-      if (!silent) { showToast('Konfigurasi AI, Whapi & 3 URL Apps Script tersimpan!'); syncDBAsistenWA(true); }
+      const getVal = (id) => (document.getElementById(id)?.value || '').trim();
+      setStoredVal('orca_user_label', getVal('userLabelInput'));
+      setStoredVal('orca_gemini_proxy_url', getVal('geminiProxyUrlInput'));
+      setStoredVal('orca_office_pin', getVal('officePinInput'));
+      setStoredVal('orca_wa_incoming_webhook', getVal('waIncomingWebhookInput'));
+      setStoredVal('orca_ai_key', '');
+      setStoredVal('orca_wa_token', '');
+      if (!silent) {
+        showToast('Pengaturan VO tersimpan!');
+        syncDBAsistenWA(true);
+      }
     }
 
     function exportStandaloneHTML() {
@@ -2088,20 +2918,6 @@
 
     function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
     function toggleNotifications() { document.getElementById('notifPopover')?.classList.toggle('hidden'); }
-    function openAgentChatModal() {
-      const a = agents.find(x => x.id === selectedAgentId) || agents[0];
-      document.getElementById('chatModalTitle').textContent = `Chat dengan ${a.name}`;
-      document.getElementById('chatModalAvatar').innerHTML = generateAvatarSVG(a);
-      document.getElementById('chatMessagesBox').innerHTML = `<div class="bg-slate-800/95 text-slate-100 p-3 rounded-2xl text-xs">Halo Pak Direktur! Saya <strong>${a.name}</strong>. Ada instruksi khusus?</div>`;
-      document.getElementById('chatModal').classList.remove('hidden');
-    }
-    function handleChatSubmit(e) {
-      e.preventDefault();
-      const inp = document.getElementById('chatInputField');
-      if (!inp.value.trim()) return;
-      document.getElementById('chatMessagesBox').innerHTML += `<div class="flex justify-end"><div class="bg-amber-500 text-navy-950 font-semibold px-3 py-2 rounded-2xl text-xs">${escapeHTML(inp.value)}</div></div>`;
-      inp.value = '';
-    }
     function openNewTaskModal() {
       document.getElementById('newTaskAgentSelect').innerHTML = agents.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
       document.getElementById('newTaskModal').classList.remove('hidden');
@@ -2126,6 +2942,26 @@
     }
     function openMeetingScheduleModal() { document.getElementById('meetingScheduleModal').classList.remove('hidden'); }
     function openWASummarizerModal() { document.getElementById('waSummarizerModal').classList.remove('hidden'); }
+    function openWADigestDetail(digestId) {
+      const digest = waAutoDigests.find(d => d.id === digestId);
+      if (!digest) return showToast('Detail rangkuman WA tidak ditemukan.');
+      const metaEl = document.getElementById('waDigestDetailMeta');
+      const bodyEl = document.getElementById('waDigestDetailBody');
+      if (metaEl) metaEl.textContent = `${digest.source || 'WhatsApp'} • ${ensureDateIncluded(digest.time || '')}`;
+      if (bodyEl) {
+        const rawBlock = digest.rawMessage && digest.rawMessage !== digest.summary
+          ? `<div class="space-y-1.5"><div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pesan Asli</div><div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 text-slate-300 whitespace-pre-wrap leading-relaxed">${escapeHTML(digest.rawMessage)}</div></div>`
+          : '';
+        bodyEl.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Ringkasan / Isi Laporan</div>
+            <div class="bg-navy-950/85 p-3.5 rounded-xl border border-teal-500/30 text-slate-100 leading-relaxed">${formatSummaryHTML(digest.summary)}</div>
+          </div>
+          ${rawBlock}
+        `;
+      }
+      document.getElementById('waDigestDetailModal')?.classList.remove('hidden');
+    }
     function summarizeWhatsAppChat() {
       const raw = document.getElementById('waRawChatInput').value.trim();
       if (!raw) return showToast('Tempel isi chat WA dulu.');
