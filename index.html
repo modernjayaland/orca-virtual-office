@@ -606,9 +606,9 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
                 <label for="chatFileInput" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5">
-                  <i class="fa-solid fa-paperclip text-amber-400"></i> Upload Foto / Excel / Dokumen
+                  <i class="fa-solid fa-paperclip text-amber-400"></i> Upload Foto / PDF / Excel / Dokumen
                 </label>
-                <input id="chatFileInput" type="file" multiple accept="image/*,.csv,.txt,.md,.xlsx,.xls" onchange="handleChatFileChange(event)" class="hidden" />
+                <input id="chatFileInput" type="file" multiple accept="image/*,application/pdf,.pdf,.csv,.txt,.md,.xlsx,.xls" onchange="handleChatFileChange(event)" class="hidden" />
                 <select id="chatOutputFormat" class="bg-slate-900 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-400">
                   <option value="auto">Output: Otomatis</option>
                   <option value="text">Output: Teks Saja</option>
@@ -2618,6 +2618,7 @@
     async function handleChatFileChange(event) {
       pendingChatFiles = [];
       const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // Batas foto 2 MB agar hemat token
+      const MAX_PDF_BYTES = 8 * 1024 * 1024;   // Batas PDF 8 MB untuk inline Base64
       const MAX_EXCEL_ROWS = 50; // Batas baris Excel per sheet
       const MAX_TEXT_CHARS = 4000; // Batas karakter teks/CSV
       const fileList = Array.from(event?.target?.files || []);
@@ -2631,6 +2632,7 @@
         };
 
         try {
+          const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
           if (/\.(xlsx|xls)$/i.test(file.name) && window.XLSX) {
             const buf = await file.arrayBuffer();
             const wb = XLSX.read(buf, { type: 'array' });
@@ -2645,6 +2647,13 @@
             entry.textSnippet = chunks.join('\n\n').slice(0, MAX_TEXT_CHARS);
           } else if (/\.(csv|txt|md)$/i.test(file.name)) {
             entry.textSnippet = (await file.text()).slice(0, MAX_TEXT_CHARS);
+          } else if (isPdf) {
+            if (file.size > MAX_PDF_BYTES) {
+              entry.textSnippet = `[PDF dilewati karena ukuran ${(file.size / (1024 * 1024)).toFixed(2)} MB melebihi batas 8 MB.]`;
+            } else {
+              const b64 = await fileToBase64(file);
+              entry.inlineData = { mimeType: 'application/pdf', data: b64 };
+            }
           } else if (file.type.startsWith('image/')) {
             if (file.size > MAX_IMAGE_BYTES) {
               entry.textSnippet = `[Foto dilewati karena ukuran ${(file.size / (1024 * 1024)).toFixed(2)} MB melebihi batas 2 MB. Kompres foto lalu unggah ulang.]`;
@@ -2664,7 +2673,9 @@
       if (preview) {
         preview.innerHTML = pendingChatFiles
           .map(f => {
-            const status = f.inlineData ? 'Foto siap dibaca' : (f.textSnippet ? 'Isi terbaca' : 'Nama file saja');
+            const status = f.inlineData
+              ? (f.inlineData?.mimeType === 'application/pdf' ? 'PDF siap dibaca' : 'Foto siap dibaca')
+              : (f.textSnippet ? 'Isi terbaca' : 'Nama file saja');
             return `<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] text-slate-300">${escapeHTML(f.name)} — ${status}</span>`;
           })
           .join('');
