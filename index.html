@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ORCA Virtual Office — PT Modern Jayaland</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230f172a'/%3E%3Cpath d='M8 29C11 19 20 13 31 15C36 16 40 20 42 24C37 23 33 25 30 28C25 32 17 34 8 29Z' fill='%23f8fafc'/%3E%3Cpath d='M21 15L24 7L28 15' fill='%23f8fafc'/%3E%3Cpath d='M5 27C7 25 9 27 8 30C6 31 4 29 5 27Z' fill='%23f59e0b'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -227,7 +228,7 @@
           </div>
 
           <div class="hidden xl:flex items-center gap-2 text-[11px] text-slate-400 bg-navy-950/70 px-3 py-1.5 rounded-xl border border-slate-800">
-            <span><strong class="text-amber-300">Klik Lantai</strong>: Gerakkan Direktur</span>
+            <span><strong class="text-amber-300">Klik Lantai</strong>: Gerakkan Karakter Terpilih</span>
             <span>•</span>
             <span><strong class="text-sky-300">WASD / Panah</strong>: Jalan</span>
             <span>•</span>
@@ -430,47 +431,39 @@
     <section id="view-reports" class="tab-view hidden flex-1 p-4 lg:p-6 max-w-[1500px] w-full mx-auto space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Laporan Kinerja &amp; Rangkuman Diskusi WA</h2>
-          <p class="text-xs sm:text-sm text-slate-400">Rekap harian diskusi WhatsApp (grup &amp; pribadi), Audit Log Make.com, serta metrik output PT Modern Jayaland.</p>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Laporan &amp; Agenda Operasional</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Jadwal rapat tersinkronisasi dan ringkasan progres per divisi PT Modern Jayaland.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="syncDBAsistenWA(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5">
+          <button type="button" onclick="syncDBAsistenWA(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5">
             <i class="fa-solid fa-rotate"></i> Sinkronkan WA
           </button>
-          <button onclick="openWASummarizerModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs flex items-center gap-1.5">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> + Rangkum Manual
+          <button type="button" onclick="openMeetingScheduleModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-users-rectangle"></i> Ruang Meeting 3D
           </button>
         </div>
       </div>
 
-      <!-- Panel Audit Log Make.com (Log_Sistem) -->
-      <div class="glass-panel rounded-2xl p-5 border border-amber-500/40 space-y-3">
+      <!-- Panel 1: List Jadwal Rapat -->
+      <div class="glass-panel rounded-2xl p-5 border border-emerald-500/40 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
-          <h3 class="font-display font-bold text-base text-amber-300">
-            <i class="fa-solid fa-shield-halved"></i> Audit Log Make.com (Log_Sistem)
+          <h3 class="font-display font-bold text-base text-emerald-300 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-days"></i> List Jadwal Rapat
           </h3>
-          <button type="button" onclick="syncMakeAuditLogs()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-500/40 text-xs font-bold">
-            Refresh Log
-          </button>
+          <span id="reportMeetingCount" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300">0 Jadwal</span>
         </div>
-        <div id="makeAuditLogList" class="space-y-2 text-xs max-h-[260px] overflow-y-auto pr-1"></div>
+        <div id="reportMeetingsList" class="space-y-2.5 text-xs"></div>
       </div>
 
-      <!-- Kotak Rangkuman Diskusi WA Masuk -->
-      <div class="glass-panel rounded-2xl p-5 border border-teal-500/40 space-y-3">
-        <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
-          <div>
-            <h3 class="font-display font-bold text-base text-teal-300 flex items-center gap-2">
-              <i class="fa-brands fa-whatsapp text-lg"></i> Rangkuman Diskusi WA Masuk (Terbaru di Atas)
-            </h3>
-            <p class="text-xs text-slate-400">Klik salah satu kartu untuk membaca ringkasan &amp; pesan asli secara lengkap.</p>
+      <!-- Panel 2: Status Progres per Divisi -->
+      <div class="glass-panel rounded-2xl p-5 border border-slate-700/70 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/70 pb-3">
+          <h3 class="font-bold text-base text-white">Status Progres per Divisi</h3>
+          <div class="flex items-center gap-1.5 bg-navy-950/80 p-1 rounded-xl border border-slate-800 text-xs">
+            <button type="button" id="btnProgressActive" onclick="setProgressFilter('active')" class="px-3 py-1 rounded-lg font-bold text-slate-300 hover:text-white">Aktif</button>
+            <button type="button" id="btnProgressAll" onclick="setProgressFilter('all')" class="px-3 py-1 rounded-lg font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">Semua</button>
           </div>
         </div>
-        <div id="waAutoDigestList" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
-      </div>
-
-      <div class="glass-panel rounded-2xl p-5">
-        <h3 class="font-bold text-base text-white mb-4">Status Progres per Divisi</h3>
         <div id="divisionReportBars" class="space-y-3"></div>
       </div>
     </section>
@@ -1282,12 +1275,15 @@
             return;
           }
           const floorHits = raycaster.intersectObject(floorPlaneMesh, false);
-          if (floorHits.length > 0 && ceoAvatar) {
-            const pt = floorHits[0].point;
-            const cx = Math.max(-19.5, Math.min(19.5, pt.x));
-            const cz = Math.max(-14.5, Math.min(14.5, pt.z));
-            ceoAvatar.targetPos = new THREE.Vector3(cx, 0, cz);
-            if (targetRingMesh) { targetRingMesh.position.set(cx, 0.05, cz); targetRingMesh.visible = true; }
+          if (floorHits.length > 0) {
+            const activeChar = getActiveControlChar();
+            if (activeChar) {
+              const pt = floorHits[0].point;
+              const cx = Math.max(-19.5, Math.min(19.5, pt.x));
+              const cz = Math.max(-14.5, Math.min(14.5, pt.z));
+              activeChar.targetPos = new THREE.Vector3(cx, 0, cz);
+              if (targetRingMesh) { targetRingMesh.position.set(cx, 0.05, cz); targetRingMesh.visible = true; }
+            }
           }
         }
       });
@@ -1297,11 +1293,19 @@
       }, { passive: false });
     }
 
+    function getActiveControlChar() {
+      if (selectedAgentId === 'direktur' || !agent3DMap[selectedAgentId]) return ceoAvatar;
+      return agent3DMap[selectedAgentId];
+    }
+
     function setMoveInput(dir, active) { moveKeys[dir] = active; }
-    function ceoJump() { if (ceoAvatar && ceoAvatar.root.position.y <= 0.05) ceoAvatar.vy = 6.2; }
+    function ceoJump() {
+      const activeChar = getActiveControlChar();
+      if (activeChar && activeChar.root.position.y <= 0.05) activeChar.vy = 6.2;
+    }
     function toggleCameraFollowMode() {
       cameraFollowCEO = !cameraFollowCEO;
-      document.getElementById('cameraModeText').textContent = cameraFollowCEO ? 'Kamera: Ikuti Direktur' : 'Kamera: Orbit Bebas';
+      document.getElementById('cameraModeText').textContent = cameraFollowCEO ? 'Kamera: Ikuti Karakter' : 'Kamera: Orbit Bebas';
       if (!cameraFollowCEO && camLookAt) camLookAt.set(0, 1.2, 0);
     }
     function toggleAutoSimulation(enabled) {
@@ -1356,19 +1360,24 @@
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
 
+      const activeChar = getActiveControlChar();
+      let moveX = (moveKeys.right ? 1 : 0) - (moveKeys.left ? 1 : 0);
+      let moveZ = (moveKeys.down ? 1 : 0) - (moveKeys.up ? 1 : 0);
+      let manualMoving = false;
+
+      if (activeChar && (moveX !== 0 || moveZ !== 0)) {
+        activeChar.targetPos = null;
+        if (targetRingMesh) targetRingMesh.visible = false;
+        const angle = Math.atan2(moveX, moveZ) + camYaw;
+        activeChar.root.position.x = Math.max(-19.5, Math.min(19.5, activeChar.root.position.x + Math.sin(angle) * activeChar.speed * dt));
+        activeChar.root.position.z = Math.max(-14.5, Math.min(14.5, activeChar.root.position.z + Math.cos(angle) * activeChar.speed * dt));
+        activeChar.root.rotation.y = angle;
+        manualMoving = true;
+      }
+
       if (ceoAvatar) {
-        let moveX = (moveKeys.right ? 1 : 0) - (moveKeys.left ? 1 : 0);
-        let moveZ = (moveKeys.down ? 1 : 0) - (moveKeys.up ? 1 : 0);
-        let isMoving = false;
-        if (moveX !== 0 || moveZ !== 0) {
-          ceoAvatar.targetPos = null;
-          if (targetRingMesh) targetRingMesh.visible = false;
-          const angle = Math.atan2(moveX, moveZ) + camYaw;
-          ceoAvatar.root.position.x = Math.max(-19.5, Math.min(19.5, ceoAvatar.root.position.x + Math.sin(angle) * ceoAvatar.speed * dt));
-          ceoAvatar.root.position.z = Math.max(-14.5, Math.min(14.5, ceoAvatar.root.position.z + Math.cos(angle) * ceoAvatar.speed * dt));
-          ceoAvatar.root.rotation.y = angle;
-          isMoving = true;
-        } else if (ceoAvatar.targetPos) {
+        let isMoving = (activeChar === ceoAvatar && manualMoving);
+        if (!isMoving && ceoAvatar.targetPos) {
           const dx = ceoAvatar.targetPos.x - ceoAvatar.root.position.x;
           const dz = ceoAvatar.targetPos.z - ceoAvatar.root.position.z;
           if (Math.hypot(dx, dz) > 0.25) {
@@ -1379,13 +1388,35 @@
             isMoving = true;
           } else {
             ceoAvatar.targetPos = null;
-            if (targetRingMesh) targetRingMesh.visible = false;
+            if (activeChar === ceoAvatar && targetRingMesh) targetRingMesh.visible = false;
           }
         }
         if (ceoAvatar.root.position.y > 0 || ceoAvatar.vy !== 0) {
           ceoAvatar.root.position.y += ceoAvatar.vy * dt;
           ceoAvatar.vy -= 18 * dt;
           if (ceoAvatar.root.position.y <= 0) { ceoAvatar.root.position.y = 0; ceoAvatar.vy = 0; }
+        }
+        if (!isMoving && !ceoAvatar.targetPos && autoSimEnabled) {
+          ceoAvatar.idleTimer = (ceoAvatar.idleTimer ?? 4) - dt;
+          if (ceoAvatar.idleTimer <= 0) {
+            if (isMeetingMode) {
+              ceoAvatar.targetPos = new THREE.Vector3(-2.5, 0, -14.4);
+              ceoAvatar.idleTimer = 6;
+            } else if (isBreakTime) {
+              ceoAvatar.targetPos = getRandomBreakStrollTarget(0);
+              ceoAvatar.idleTimer = 5 + Math.random() * 4;
+            } else {
+              const ceoSpots = [
+                { x: -13.5, z: -11.5 }, // ruang direktur
+                { x: -2.5,  z: -11.2 }, // depan ruang meeting
+                { x: 0.0,   z: -5.5 },  // atrium / cek tim
+                { x: -5.5,  z: 4.5 }    // area operasional
+              ];
+              const pick = ceoSpots[Math.floor(Math.random() * ceoSpots.length)];
+              ceoAvatar.targetPos = new THREE.Vector3(pick.x, 0, pick.z);
+              ceoAvatar.idleTimer = 7 + Math.random() * 6;
+            }
+          }
         }
         if (isMoving) {
           ceoAvatar.walkPhase += dt * 11;
@@ -1396,8 +1427,8 @@
           ceoAvatar.leftLegPivot.rotation.x *= 0.85; ceoAvatar.rightLegPivot.rotation.x *= 0.85;
           ceoAvatar.leftArmPivot.rotation.x *= 0.85; ceoAvatar.rightArmPivot.rotation.x *= 0.85;
         }
-        if (cameraFollowCEO && camLookAt) {
-          camLookAt.lerp(new THREE.Vector3(ceoAvatar.root.position.x, 1.4, ceoAvatar.root.position.z), 0.12);
+        if (cameraFollowCEO && activeChar && camLookAt) {
+          camLookAt.lerp(new THREE.Vector3(activeChar.root.position.x, 1.4, activeChar.root.position.z), 0.12);
         }
       }
 
@@ -1408,31 +1439,45 @@
         char.halo.visible = (agent.id === selectedAgentId);
         if (char.halo.visible) char.halo.rotation.z += dt * 2.2;
 
-        if (isBreakTime && !isMeetingMode && !char.targetPos) {
-          char.idleTimer -= dt;
-          if (char.idleTimer <= 0) {
-            char.targetPos = getRandomBreakStrollTarget(Math.floor(Math.random() * breakWalkZones3D.length));
-            char.idleTimer = 1.5 + Math.random() * 3.0;
-          }
-        } else if (autoSimEnabled && !isMeetingMode && !isBreakTime && !char.targetPos) {
-          char.idleTimer -= dt;
-          if (char.idleTimer <= 0) {
-            char.idleTimer = 4 + Math.random() * 7;
-            if (Math.random() < 0.45 && agent.id !== 'reception') {
-              const wanderAngles = [{ x: -3.8, z: 3.4 }, { x: 3.8, z: 3.4 }, { x: 0, z: -4.2 }, { x: 0, z: 4.2 }];
-              const pick = wanderAngles[Math.floor(Math.random() * wanderAngles.length)];
-              char.targetPos = new THREE.Vector3(pick.x + (Math.random() - 0.5) * 1.8, 0, pick.z + (Math.random() - 0.5) * 1.8);
-              setTimeout(() => {
-                if (!isMeetingMode && !isBreakTime && agent.home3D) {
-                  char.targetPos = new THREE.Vector3(agent.home3D.x, 0, agent.home3D.z);
-                }
-              }, 4500);
+        if (char.root.position.y > 0 || char.vy !== 0) {
+          char.root.position.y += char.vy * dt;
+          char.vy -= 18 * dt;
+          if (char.root.position.y <= 0) { char.root.position.y = 0; char.vy = 0; }
+        }
+
+        const isManualAgent = (activeChar === char && manualMoving);
+        if (!isManualAgent) {
+          if (isBreakTime && !isMeetingMode && !char.targetPos) {
+            char.idleTimer -= dt;
+            if (char.idleTimer <= 0) {
+              char.targetPos = getRandomBreakStrollTarget(Math.floor(Math.random() * breakWalkZones3D.length));
+              char.idleTimer = 1.5 + Math.random() * 3.0;
+            }
+          } else if (autoSimEnabled && !isMeetingMode && !isBreakTime && !char.targetPos) {
+            char.idleTimer -= dt;
+            if (char.idleTimer <= 0) {
+              char.idleTimer = 4 + Math.random() * 7;
+              if (Math.random() < 0.45 && agent.id !== 'reception') {
+                const wanderSpots = [
+                  { x: -3.8, z: 3.4 },
+                  { x: 3.8, z: 3.4 },
+                  { x: 0, z: -4.2 },
+                  { x: 0, z: 4.2 }
+                ];
+                const pick = wanderSpots[Math.floor(Math.random() * wanderSpots.length)];
+                char.targetPos = new THREE.Vector3(pick.x + (Math.random() - 0.5) * 1.8, 0, pick.z + (Math.random() - 0.5) * 1.8);
+                setTimeout(() => {
+                  if (!isMeetingMode && !isBreakTime && agent.home3D) {
+                    char.targetPos = new THREE.Vector3(agent.home3D.x, 0, agent.home3D.z);
+                  }
+                }, 4500);
+              }
             }
           }
         }
 
-        let agentMoving = false;
-        if (char.targetPos) {
+        let agentMoving = isManualAgent;
+        if (!agentMoving && char.targetPos) {
           const dx = char.targetPos.x - char.root.position.x;
           const dz = char.targetPos.z - char.root.position.z;
           if (Math.hypot(dx, dz) > 0.2) {
@@ -1444,6 +1489,7 @@
             agentMoving = true;
           } else {
             char.targetPos = null;
+            if (activeChar === char && targetRingMesh) targetRingMesh.visible = false;
             if (!isBreakTime) char.root.rotation.y = Math.PI;
           }
         }
@@ -1483,7 +1529,13 @@
       if (ceoAvatar) {
         const pos = ceoAvatar.root.position.clone().add(new THREE.Vector3(0, 2.85, 0)).project(camera);
         if (pos.z < 1) {
-          html += `<div style="left:${(pos.x * 0.5 + 0.5) * w}px;top:${(-pos.y * 0.5 + 0.5) * h}px;transform:translate(-50%,-100%);" class="absolute px-2 py-0.5 rounded-full bg-amber-500 text-navy-950 font-extrabold text-[10px] shadow-lg whitespace-nowrap border border-white/60">👑 Direktur (Anda)</div>`;
+          const ceoActivityBubble = isMeetingMode
+            ? '📝 Memantau Rapat'
+            : (isBreakTime ? '☕ Istirahat' : '');
+          html += `<div style="left:${(pos.x * 0.5 + 0.5) * w}px;top:${(-pos.y * 0.5 + 0.5) * h}px;transform:translate(-50%,-100%);" class="absolute flex flex-col items-center">
+            ${ceoActivityBubble ? `<span class="mb-0.5 px-1.5 py-0.5 rounded bg-navy-950/90 text-amber-200 border border-amber-400/40 text-[9px] whitespace-nowrap">${ceoActivityBubble}</span>` : ''}
+            <div class="px-2 py-0.5 rounded-full bg-amber-500 text-navy-950 font-extrabold text-[10px] shadow-lg whitespace-nowrap border border-white/60">👑 Direktur</div>
+          </div>`;
         }
       }
       agents.forEach(agent => {
@@ -1568,7 +1620,7 @@
       });
       if (tabName === 'tasks') renderKanbanBoard();
       if (tabName === 'approvals') renderApprovalsView();
-      if (tabName === 'reports') { renderReportsView(); syncMakeAuditLogs(); }
+      if (tabName === 'reports') renderReportsView();
       if (tabName === 'agents') renderAgentsDirectory();
     }
 
@@ -1773,19 +1825,64 @@
       showToast('🗑️ Pengajuan dihapus dari Meja Persetujuan Direksi.');
     }
 
+    let reportProgressFilter = 'all';
+
+    function setProgressFilter(mode) {
+      reportProgressFilter = mode === 'active' ? 'active' : 'all';
+      const activeBtn = document.getElementById('btnProgressActive');
+      const allBtn = document.getElementById('btnProgressAll');
+      const activeCls = 'px-3 py-1 rounded-lg font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      const idleCls = 'px-3 py-1 rounded-lg font-bold text-slate-300 hover:text-white';
+      if (activeBtn) activeBtn.className = reportProgressFilter === 'active' ? activeCls : idleCls;
+      if (allBtn) allBtn.className = reportProgressFilter === 'all' ? activeCls : idleCls;
+      renderReportsView();
+    }
+
     function renderReportsView() {
-      const digestList = document.getElementById('waAutoDigestList');
-      if (digestList) {
-        digestList.innerHTML = waAutoDigests.map(d => `
-          <div onclick="openWADigestDetail('${d.id}')" class="bg-navy-950/80 hover:bg-slate-900/95 p-3.5 rounded-xl border border-slate-700/70 hover:border-teal-400/60 space-y-1.5 cursor-pointer transition-all">
-            <div class="flex items-center justify-between text-xs"><span class="font-bold text-teal-300"><i class="fa-brands fa-whatsapp"></i> ${escapeHTML(d.source)}</span><span class="text-amber-300/90 text-[11px]">${escapeHTML(ensureDateIncluded(d.time))}</span></div>
-            <p class="text-xs text-slate-200 line-clamp-3">${formatSummaryHTML(d.summary)}</p>
-          </div>
-        `).join('') || '<p class="text-xs text-slate-500 text-center py-4">Belum ada rangkuman diskusi WA baru.</p>';
+      const meetingsEl = document.getElementById('reportMeetingsList');
+      const countEl = document.getElementById('reportMeetingCount');
+      const list = Array.isArray(scheduledMeetings) ? scheduledMeetings : [];
+      if (countEl) countEl.textContent = `${list.length} Jadwal`;
+
+      if (meetingsEl) {
+        meetingsEl.innerHTML = list.length
+          ? list.map(m => `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-navy-950/80 border border-slate-800">
+                <div class="min-w-0 space-y-0.5">
+                  <div class="font-bold text-white">${escapeHTML(m.Judul_Rapat || m.judul || 'Rapat Divisi')}</div>
+                  <div class="text-[11px] text-slate-400">
+                    ${escapeHTML(m.Tanggal || '-')} • ${escapeHTML(m.Jam || '-')}
+                    ${m.Sumber_Grup ? ` • ${escapeHTML(m.Sumber_Grup)}` : ''}
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
+                  ${escapeHTML(m.Status_Reminder || m.status || 'Terjadwal')}
+                </span>
+              </div>
+            `).join('')
+          : '<p class="text-xs text-slate-500 text-center py-4">Belum ada jadwal rapat tersinkronisasi.</p>';
       }
+
       const bars = document.getElementById('divisionReportBars');
       if (bars) {
-        bars.innerHTML = agents.filter(a => a.id !== 'direktur').map(a => `<div class="space-y-1"><div class="flex justify-between text-xs"><span class="text-slate-200">${a.name}</span><span class="text-amber-300">${a.task.progress}%</span></div><div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full" style="width:${a.task.progress}%; background:${a.accentColor}"></div></div></div>`).join('');
+        const divisions = agents.filter(a => a.id !== 'direktur');
+        const filtered = reportProgressFilter === 'active'
+          ? divisions.filter(a => (a.task?.progress || 0) > 0 || a.status === 'Bekerja' || a.status === 'Review')
+          : divisions;
+
+        bars.innerHTML = filtered.length
+          ? filtered.map(a => `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-200 font-medium">${escapeHTML(a.name)} <span class="text-slate-400">(${escapeHTML(a.status)})</span></span>
+                  <span class="text-amber-300 font-bold">${a.task?.progress || 0}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full transition-all duration-300" style="width:${a.task?.progress || 0}%; background:${a.accentColor}"></div>
+                </div>
+              </div>
+            `).join('')
+          : '<p class="text-xs text-slate-500 text-center py-4">Tidak ada divisi yang sedang aktif.</p>';
       }
     }
 
@@ -2064,7 +2161,7 @@
       const userLabel = (document.getElementById('userLabelInput')?.value || '').trim();
       const suggestedCols = (intent.rule?.columns || ['Item', 'Jumlah', 'Satuan', 'Status_Dokumen', 'Catatan']).join(', ');
       const schemaHint = intent.wantsTable
-        ? `Jika menyajikan rekap/tabel, gunakan tabel Markdown (| Kolom | ... |) yang kolomnya sesuai isi data (misalnya: ${suggestedCols}), dan opsional sertakan blok \`\`\`json\n{"rows":[{...}]}\n\`\`\` di akhir jawaban.`
+        ? `Jika menyajikan rekap/tabel, buat kolom yang paling sesuai dengan data dari user (gunakan tabel Markdown | Kolom | ... |; saran kolom bila user tidak menentukan struktur: ${suggestedCols}).`
         : '';
 
       return [
@@ -2375,16 +2472,41 @@
 
       if (doc.format === 'xlsx' && window.XLSX) {
         const wb = XLSX.utils.book_new();
-        const metaSheet = XLSX.utils.json_to_sheet([{
-          Divisi: doc.roleName,
-          Jabatan: doc.roleTitle,
-          Instruksi: doc.prompt,
-          Lampiran: doc.files.join(', ') || '-',
-          Catatan_ACC: 'Verifikasi angka & keputusan sensitif oleh manusia'
-        }]);
-        const detailSheet = XLSX.utils.json_to_sheet(doc.rows);
-        XLSX.utils.book_append_sheet(wb, metaSheet, 'Ringkasan');
-        XLSX.utils.book_append_sheet(wb, detailSheet, 'Detail_Rekap');
+        const rows = Array.isArray(doc.rows) && doc.rows.length
+          ? doc.rows
+          : [{ Keterangan: doc.rawText || '-' }];
+
+        const sheet = XLSX.utils.json_to_sheet(rows);
+        const headers = Object.keys(rows[0] || {});
+
+        // 1. Hitung lebar kolom otomatis
+        sheet['!cols'] = headers.map((key) => {
+          const maxLen = rows.reduce((acc, row) => {
+            const val = String(row[key] ?? '');
+            return Math.max(acc, val.length);
+          }, String(key).length);
+          return { wch: Math.min(44, Math.max(14, maxLen + 4)) };
+        });
+
+        // 2. Hitung tinggi baris otomatis (termasuk baris header di index 0)
+        sheet['!rows'] = [
+          { hpt: 24 },
+          ...rows.map((row) => {
+            const maxLines = headers.reduce((lines, key, colIdx) => {
+              const val = String(row[key] ?? '');
+              const colWidth = (sheet['!cols'][colIdx]?.wch || 16) - 2;
+              const wrapped = Math.ceil(Math.max(1, val.length) / Math.max(10, colWidth));
+              return Math.max(lines, wrapped);
+            }, 1);
+            return { hpt: Math.max(22, maxLines * 18) };
+          })
+        ];
+
+        const safeSheetName = String(doc.roleName || 'Detail_Rekap')
+          .replace(/[\\/?*[\]:]/g, '_')
+          .slice(0, 31) || 'Detail_Rekap';
+
+        XLSX.utils.book_append_sheet(wb, sheet, safeSheetName);
         XLSX.writeFile(wb, doc.filename);
         return;
       }
@@ -2601,6 +2723,19 @@
       const fmt = intent.format || 'xlsx';
       if (btn) btn.disabled = true;
 
+      // Saat sedang memproses di Chat AI VO
+      agent.status = 'Bekerja';
+      agent.task = Object.assign({}, agent.task, {
+        title: text || `Rekap ${files[0]?.name || 'lampiran'}`,
+        progress: 35,
+        startTime: getCurrentDateTimeStamp(),
+        estTime: 'Sedang diproses AI',
+        taskSource: 'vo_chat'
+      });
+      selectAgent(agent.id);
+      renderKanbanBoard();
+      renderAgentsDirectory();
+
       let replyText = '';
       try {
         replyText = await callGeminiChatIfConfigured(agent, text, files, intent);
@@ -2643,6 +2778,18 @@
       }
       session.updatedAt = getCurrentDateTimeStamp();
       saveJsonStore(SESSIONS_KEY, chatSessions);
+
+      // Setelah balasan AI keluar, status langsung Selesai (100%)
+      agent.status = 'Siap';
+      agent.task = Object.assign({}, agent.task, {
+        progress: 100,
+        estTime: 'Selesai di Chat AI VO',
+        taskSource: 'vo_chat'
+      });
+      updateRightDrawer();
+      renderBottomRoster();
+      renderKanbanBoard();
+      renderAgentsDirectory();
 
       if (btn) btn.disabled = false;
       renderChatSessionList(agent.id);
@@ -2770,6 +2917,7 @@
         const json = await res.json();
         if (!json || !json.ok) return;
         const grup = Array.isArray(json.grup) ? json.grup : [];
+        scheduledMeetings = Array.isArray(json.rapat) ? json.rapat : [];
         waAutoDigests = grup.map((g, i) => ({
           id: g.Msg_ID || `GRUP-${i}`,
           source: `${g.Nama_Grup || 'Grup WA'} (${g.Pengirim || '-'})`,
@@ -2798,6 +2946,7 @@
           const agent = agents.find(a => a.id === divKey) || agents.find(a => a.id === 'admin');
 
           const st = statusSheet.toUpperCase();
+          const hasLocalCompletedVoChat = agent && agent.task && agent.task.taskSource === 'vo_chat' && agent.task.progress === 100;
           if (st.includes('MENUNGGU') || st.includes('REVIEW') || st === 'ACC') {
             // Tahap 2: Menunggu Review / ACC Direksi
             if (agent) {
@@ -2831,12 +2980,12 @@
                 time: ensureDateIncluded(String(t.Dibuat_Pada || ''))
               });
             }
-            if (agent && agent.task && agent.task.title === judul) {
+            if (agent && !hasLocalCompletedVoChat && agent.task && agent.task.title === judul) {
               agent.status = 'Siap';
               agent.task.progress = 100;
             }
-          } else {
-            // Tahap 1: Sedang Dikerjakan
+          } else if (st.includes('REVISI') || st.includes('KERJA') || st.includes('PROSES')) {
+            // Tahap 1: Sedang Dikerjakan / Revisi aktif dari WA
             if (agent) {
               agent.status = 'Bekerja';
               agent.task = {
